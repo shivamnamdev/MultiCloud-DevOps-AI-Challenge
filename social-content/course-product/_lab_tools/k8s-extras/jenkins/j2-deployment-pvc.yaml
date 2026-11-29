@@ -1,0 +1,46 @@
+# Jenkins as a Deployment with a PVC for /var/jenkins_home.
+# Strategy Recreate: a ReadWriteOnce volume cannot be used by an old and a new pod at once.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata: {name: jenkins-home}
+spec:
+  accessModes: [ReadWriteOnce]
+  resources: {requests: {storage: 2Gi}}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: jenkins}
+spec:
+  replicas: 1
+  strategy: {type: Recreate}
+  selector: {matchLabels: {app: jenkins}}
+  template:
+    metadata: {labels: {app: jenkins}}
+    spec:
+      securityContext: {fsGroup: 1000}      # Jenkins runs as user 1000; fsGroup makes a fresh volume writable by it
+      containers:
+      - name: jenkins
+        image: jenkins/jenkins:lts
+        imagePullPolicy: IfNotPresent
+        ports: [{containerPort: 8080}, {containerPort: 50000}]
+        resources:
+          requests: {memory: 512Mi, cpu: 250m}
+          limits: {memory: 1Gi}
+        volumeMounts: [{name: home, mountPath: /var/jenkins_home}]
+        readinessProbe:
+          httpGet: {path: /login, port: 8080}
+          initialDelaySeconds: 20
+          periodSeconds: 5
+      volumes:
+      - name: home
+        persistentVolumeClaim: {claimName: jenkins-home}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: jenkins}
+spec:
+  type: ClusterIP
+  selector: {app: jenkins}
+  ports:
+  - {name: web, port: 8080, targetPort: 8080}
+  - {name: agent, port: 50000, targetPort: 50000}

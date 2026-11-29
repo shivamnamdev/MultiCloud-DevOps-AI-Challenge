@@ -9,5 +9,6 @@ Tools: kind v0.33.0 (checksum verified), kubectl client v1.36.1, node image Kube
 | `c-php-apache.yaml`, `c-hpa-run.sh` | HPA scale-up, scale-down stabilization window |
 | `d-blue-green.yaml` | blue-green switch and canary by replica ratio on a plain Service |
 | `e-sidecar.yaml`, `e-sidecar-job.yaml` | classic sidecar, native sidecar, sidecar in a Job |
+| `jenkins/j1-deployment-no-volume.yaml`, `jenkins/j2-deployment-pvc.yaml` | Jenkins as a bare pod, a Deployment without a volume, and a Deployment with a PVC (tested 29 November 2026, `jenkins/kind-2nodes.yaml`: one control plane, one worker) |
 
 Results are in `findings.md` (root of the course) under "Kind tests, 27 November 2026".

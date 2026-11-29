@@ -1,0 +1,15 @@
+# Jenkins as a Deployment with NO volume: the pod comes back, the data does not.
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: jenkins-nodisk}
+spec:
+  replicas: 1
+  selector: {matchLabels: {app: jenkins-nodisk}}
+  template:
+    metadata: {labels: {app: jenkins-nodisk}}
+    spec:
+      containers:
+      - name: jenkins
+        image: jenkins/jenkins:lts
+        imagePullPolicy: IfNotPresent
+        ports: [{containerPort: 8080}, {containerPort: 50000}]

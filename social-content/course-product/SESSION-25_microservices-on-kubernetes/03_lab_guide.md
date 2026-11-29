@@ -371,6 +371,105 @@ What we saw: while the pod used it, the claim sat in **`Terminating`**. After th
 
 With a fresh `manual` volume (`1Gi`, `ReadWriteOnce`), we made one claim asking for `ReadWriteMany` and another asking for `2Gi`. Both stayed `Pending` (the volume stayed `Available`). The event on the claim also said `storageclass.storage.k8s.io "manual" not found`: that is only noise from the cluster trying to provision for a class name that has no provisioner. Clean up all test volumes and claims before moving on: `kubectl delete pvc --all -n atithi` would also delete Postgres' claim, so delete by name and check with `kubectl get pv,pvc -A`.
 
+### C6. Optional: Jenkins on Kubernetes, with a volume (tested on `kind`)
+
+The trainers' demo runs Jenkins with `kubectl run jenkins --image=jenkins/jenkins:lts`. That works for a demo and fails for real use. We tested three designs on a local `kind` cluster (one control plane, one worker, Kubernetes v1.37.0, `kind` v0.33.0, `jenkins/jenkins:lts` for arm64). Files are in `_lab_tools/k8s-extras/jenkins/`.
+
+**Getting the image in.** The image is large (the arm64 export was 246 MB). Pulling it inside the node was very slow for us (after 12 minutes only about 49 MB had arrived). `kind load docker-image` failed on our Docker 29 with `ctr: content digest sha256:...: not found`. This worked, for each node:
+
+```bash
+docker save --platform linux/arm64 -o jenkins.tar jenkins/jenkins:lts
+docker exec -i --privileged lab-worker ctr --namespace=k8s.io images import --digests --snapshotter=overlayfs - < jenkins.tar
+```
+
+Then use `imagePullPolicy: IfNotPresent` so the node uses the copy it has.
+
+**Design 1: a bare pod (the demo).**
+
+```bash
+kubectl run jenkins --image=jenkins/jenkins:lts --image-pull-policy=IfNotPresent
+kubectl exec jenkins -- sh -c 'ls /var/jenkins_home/secrets/initialAdminPassword; id -u'
+kubectl get pod jenkins -o jsonpath='{.metadata.ownerReferences}'
+kubectl delete pod jenkins; kubectl get pods
+```
+
+What we saw: the pod was `Running` and the file `initialAdminPassword` existed (33 bytes; Jenkins runs as user `1000`). `ownerReferences` was **empty**: no controller owns the pod. After `delete pod`, `kubectl get pods` said `No resources found`. **A deleted bare pod does not come back.** (Do not print the password into a shared screen or chat; read it with `kubectl exec` only when you log in.)
+
+**Design 2: a Deployment, no volume.** `j1-deployment-no-volume.yaml`. We wrote `marker.txt` into `/var/jenkins_home`, deleted the pod, and the Deployment made a new one within seconds. `cat marker.txt` then failed with exit code `1`. **The pod came back, the data did not**: jobs, plugins and the admin password are all in `/var/jenkins_home`.
+
+**Design 3: a Deployment with a claim.** Save as `jenkins-pvc.yaml`:
+
+```yaml
+# Jenkins as a Deployment with a PVC for /var/jenkins_home.
+# Strategy Recreate: a ReadWriteOnce volume cannot be used by an old and a new pod at once.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata: {name: jenkins-home}
+spec:
+  accessModes: [ReadWriteOnce]
+  resources: {requests: {storage: 2Gi}}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: jenkins}
+spec:
+  replicas: 1
+  strategy: {type: Recreate}
+  selector: {matchLabels: {app: jenkins}}
+  template:
+    metadata: {labels: {app: jenkins}}
+    spec:
+      securityContext: {fsGroup: 1000}      # Jenkins runs as user 1000; fsGroup makes a fresh volume writable by it
+      containers:
+      - name: jenkins
+        image: jenkins/jenkins:lts
+        imagePullPolicy: IfNotPresent
+        ports: [{containerPort: 8080}, {containerPort: 50000}]
+        resources:
+          requests: {memory: 512Mi, cpu: 250m}
+          limits: {memory: 1Gi}
+        volumeMounts: [{name: home, mountPath: /var/jenkins_home}]
+        readinessProbe:
+          httpGet: {path: /login, port: 8080}
+          initialDelaySeconds: 20
+          periodSeconds: 5
+      volumes:
+      - name: home
+        persistentVolumeClaim: {claimName: jenkins-home}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: jenkins}
+spec:
+  type: ClusterIP
+  selector: {app: jenkins}
+  ports:
+  - {name: web, port: 8080, targetPort: 8080}
+  - {name: agent, port: 50000, targetPort: 50000}
+```
+
+```bash
+kubectl apply -f jenkins-pvc.yaml
+kubectl rollout status deploy/jenkins
+kubectl exec deploy/jenkins -- sh -c 'echo job-data > /var/jenkins_home/marker.txt'
+kubectl delete pod -l app=jenkins
+kubectl rollout status deploy/jenkins
+kubectl exec deploy/jenkins -- cat /var/jenkins_home/marker.txt
+```
+
+What we saw: the claim was `Bound` (`2Gi`, `RWO`, class `standard`, provisioner `rancher.io/local-path`). The pod was ready after about 21 seconds (the probe waits 20 s first). After deleting the pod the new one printed `job-data`, and the checksum of `initialAdminPassword` was **the same** before and after. We checked this twice, the second time from a clean start with the file above. **The data survives the pod.**
+
+Four things we saw that matter:
+
+1. **The volume ties the pod to a node.** The PV had `nodeAffinity` for `lab34j-worker`. With a local disk, if that node is drained or lost, the pod cannot start elsewhere (we read the affinity, we did not test a second worker). Cloud disks (Session 24) behave differently, and we did not test them.
+2. **`strategy: Recreate` matters.** With the default `RollingUpdate`, a change (`kubectl set env deploy/jenkins X=1`) started the new pod while the old one was still `1/1 Running`, for about 20 seconds, both using the same home folder (on `kind` there is one worker, so both could mount it). Two Jenkins on one home is a corruption risk. `Recreate` stops the old pod first. The cost is a short gap with no Jenkins.
+3. **Memory is a real limit.** Jenkins used about 570 MB just after it started, and about 330 MB later. With `limits.memory: 256Mi` it ran, sitting at the limit (268,173,312 of 268,435,456 bytes) without being killed in our 45 seconds. With `128Mi` it was `OOMKilled` (exit `137`, 3 restarts in 75 seconds). The data survived the crash loop. The file above asks for `512Mi` and limits to `1Gi`.
+4. **A `LoadBalancer` Service stays `<pending>` on `kind`** (`EXTERNAL-IP <pending>` after 10 seconds). There is no cloud to give it an address. Use `kubectl port-forward svc/jenkins 8080:8080`. Without the unlock step, `/` answers `403` and `/login` answers `200`.
+
+Clean up: `kubectl delete -f jenkins-pvc.yaml` (the claim goes too, and so does the data) and `kind delete cluster`.
+
+**Not tested:** the official Jenkins Helm chart, the Kubernetes plugin that starts a pod per build, the disk of a real cloud (GKE) and its permissions (the file sets `fsGroup: 1000`, and on `kind` the folder was already writable), a `LoadBalancer` on a real cloud, moving the pod to another node, a StatefulSet version, backups of `/var/jenkins_home`, and Jenkins and plugin upgrades.
+
 **Check yourself:**
 
 - [ ] You saw a PV appear on its own after a claim was used by a pod.
