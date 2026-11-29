@@ -55,6 +55,8 @@ Har kaam ke liye Terraform zaroori nahi. Ek din ka experiment ho, jise kal hatan
 
 **(Voiceover):**
 Lab. Terraform ko official docs ke steps se install karo aur `terraform version` chalao. Bina cloud ke practice ke liye:
+
+Is session ka ticket, ATITHI-027. Mrs. Mehta kehti hain: "Agar kal poora campus dobara banana pade to ek hi din mein ho jaye, bilkul waisa hi." Done when: plan mein dus cheezein add hoti dikhein, apply ke baad dobara plan karo to koi badlaav na ho, galat size mana ho jaye, haath ka badlaav plan mein dikhe, aur destroy sab hata de. Ant mein handover note likhna aur usme saaf likhna ki register abhi sirf aapke laptop par hai.
 ```hcl
 resource "local_file" "hello" {
   filename = "${path.module}/hello.txt"

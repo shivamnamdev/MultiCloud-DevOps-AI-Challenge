@@ -45,6 +45,8 @@ Register shuru karne se pehle ek chhota setup. `git --version` se dekho ki Git h
 **(Voiceover):**
 Lab. Pehle dastakhat: `git config --global user.name "Aapka Naam"` aur `user.email`. Phir `mkdir atithi-booking`, andar jao, aur `git init -b main`. Isse ek chhupa hua `.git` folder banta hai, wahi register hai. `echo "<h1>Atithi Hotels: Book Now</h1>" > index.html`. Ab `git status`: file untracked hai, yaani table par padi hai aur Git ne abhi use apnaya nahi. `git add index.html`, phir `git status`: ab wo tray mein hai. `git commit -m "Add booking homepage"`: pehla revision darj. Isi tarah `contact.html` banao aur commit karo. `git add .` table ki saari badli hui files ek saath tray mein rakhta hai. Aur ek file abhi bana lo, `.gitignore`: isme wo naam likho jo register mein kabhi nahi jaane chahiye, jaise `.env`, passwords wali files aur `node_modules/`.
 
+Is session ka ticket, ATITHI-016. Mrs. Mehta kehti hain: "Naya feature jaldi aaye, par agar kuch bigde to mujhe pata ho kisne, kab aur kya badla, aur hum purane din par wapas ja sakein." Done when: do commits ka log newest first dikhe, typo wala commit log, diff, show aur blame se pakda jaaye, conflict ko tum padh kar suljha sako, aur adhoora kaam branch badalte waqt kho na jaaye. Ant mein handover note likhna: abhi register sirf laptop par hai.
+
 ### [09:05 – 11:20] Scene 5: Lab: Galti, aur Status ki Aadat
 **[VISUAL: `echo "BROKEN" > index.html`, `git status` shows "modified". `git restore index.html` brings the page back. Then `git add experiment.html`, `git restore --staged experiment.html`. Two commit messages side by side: "update" (crossed out) and "Fix wrong phone number on contact page" (ticked).]**
 

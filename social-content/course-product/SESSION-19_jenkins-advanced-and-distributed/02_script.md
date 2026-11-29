@@ -56,6 +56,8 @@ Multibranch ka ek aur faayda: ek hi Jenkinsfile alag alag branches par alag alag
 **(Voiceover):**
 Lab. Ek naya Multibranch Pipeline banao, source vault ka repo, credentials ke saath. "Scan Repository Now" dabao, aur dekho ki `main` ke saath jitni branches hain, utni conveyors ban gayi. Ab ek branch `feature/demo` banao, chhota change karo aur pull request kholo. Jenkins ka check pull request par dikhega. Ek test jaan boojh kar tod do, aur check laal hote dekho. Phir use theek karo aur check hara hote dekho. Ab branch protection mein ye check required karo, aur dekho ki laal check par merge nahi hota. Aakhir mein `feature/demo` ko merge karke hatao, aur dekho ki agli scan par Jenkins ki folder se uski conveyor ghaib ho jaati hai.
 
+Is session ka ticket, ATITHI-019. Mrs. Mehta kehti hain: "Agar Jenkins wala server gir jaye to sab kuch khatam na ho, aur chaabiyan kisi ko dikhni nahi chahiye." Done when: har branch ka apna conveyor ho, secret mask ho par tum jaano ki mask sirf sahi text par lagta hai, backup ban kar restore ho jaye, aur controller par koi build na chale. Ant mein handover note likhna: secrets folder ke bina restore adhoora hai.
+
 ### [15:00 – 15:30] Scene 7: Recap aur Bridge
 **[VISUAL: A card: "branch + PR discovery · check on the pull request · required check on master · fork trust: Contributors · tag builds · orphan cleanup".]**
 

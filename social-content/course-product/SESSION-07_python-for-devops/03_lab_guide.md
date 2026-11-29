@@ -10,6 +10,32 @@ Companion to `02_script.md`. The script teaches the ideas; this guide is the han
 | **Cost** | Free. Parts A, B and D need only internet for `example.com`. Part C runs on your own machine against `moto`. |
 | **Skill check before you start** | Session 6 (exit codes, `cron`, `set -euo pipefail`), and the basics from the "Think in Python" course. |
 
+## Ticket ATITHI-007: the same routine work, in Python
+
+**Client asks (Mrs. Mehta):** "Ye kaam ab Python mein ho, taaki doosre servers aur AWS par bhi chale. Aur galti ho to chupchap na nikal jaye."
+
+**Constraints:** no real AWS account: the AWS part runs against `moto`, a free emulator on your own machine; keys are fake; internet only for `example.com`; always use a virtual environment.
+
+**Deliver:** a project with its own environment, a health checker, a building report through `boto3` (against the emulator), and a small tool with logging, options and tests.
+
+**Done when** (what we tested):
+
+| Check | How | Expected |
+|---|---|---|
+| The environment is isolated | `pip install requests` outside a venv, then inside `.venv` | `externally-managed-environment` first; inside the venv `which python` points to `.venv/bin/python` |
+| The health checker reports all three outcomes | `python health_checker.py` | `UP booking-home`, `DOWN booking-api HTTPError`, `DOWN not-a-site ConnectionError` |
+| YAML is loaded safely | a file with `!!python/object/apply:os.getcwd []` | `safe_load` refused it; `UnsafeLoader` ran it |
+| A call cannot hang | `requests.get` with `timeout=2` against a slow server | `ReadTimeout after 2.0s` |
+| The building report flags a gap | seed three buildings, run the report | three lines, with `<- no Owner tag` on the one that has none |
+| Both beginner errors are met | run with no region, then no credentials | `NoRegionError`, then `NoCredentialsError` |
+| A dry run is safe | `stop_instances(..., DryRun=True)` | `DryRunOperation`, and the building is still `running` |
+| Retries and logging work | `reliable.py` and `check.py --json` | waits of 1 s and 2 s, answered on the third call; JSON on standard output, the log on standard error, exit 1 when over the limit |
+| Tests pass and injection is seen | `pytest -q`; `shell=True` with `hello; echo INJECTED` | `2 passed`; the injected command ran with `shell=True` and did not with the list form |
+
+The handover note is at the end, before the final cleanup.
+
+---
+
 ## Before you start
 
 Use an Ubuntu 24.04 machine, or the practice container from Sessions 5 and 6 (its Dockerfile is in `lab_files/`):
@@ -260,6 +286,19 @@ Expected: `2 passed in 0.01s` (`test_pass` and `test_fail`), and the tool still 
 - [ ] Your `pytest` shows two passes.
 
 ---
+
+### Handover note for ATITHI-007
+
+```
+Ticket:        ATITHI-007 The same work in Python
+Built:         a venv project, sysinfo.py, health_checker.py, an EC2 report and DryRun script (against moto), reliable.py, check.py with options, JSON and a pytest test
+Reach it:      python in the project's .venv; the emulator on 127.0.0.1:5555
+Behaviour:     always safe_load; always pass timeout; catch only the error you have a plan for; a script must guard main() with if __name__ == "__main__" or pytest will run it on import; unset AWS_ENDPOINT_URL when finished or the next real script will talk to the emulator
+Cost running:  free, all local
+Undo:          kill the moto server; unset AWS_ENDPOINT_URL and the fake keys; deactivate; docker rm -f atithi-web1
+Known gaps:    a real AWS account (real credentials, roles, UnauthorizedOperation, real waiter delays), a rate-limited API (429) under load, running the tool from cron, YAML anchors and multiple documents, and Python on Lambda (Session 15) were not tested
+Next ticket:   ATITHI-008 the first server on AWS (Session 8)
+```
 
 ## Clean up
 

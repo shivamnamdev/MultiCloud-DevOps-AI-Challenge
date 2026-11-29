@@ -50,6 +50,8 @@ Session 16 ke hooks yaad hain? Designer apni laptop par ek `pre-push` hook se te
 **(Voiceover):**
 Lab ki taiyaari. Ek Ubuntu building lo, EC2 ya apni VM, kam se kam do GB RAM, jaise `t3.small`. Naam ka tag `jenkins-lab` lagao, Session 8 ki tarah. `sudo apt update && sudo apt install -y openjdk-17-jre git maven` chalao (Jenkins ke naye versions Java 17 ya 21 maangte hain, Java ka version Jenkins ke docs se milao), aur `java -version` aur `mvn -v` se check karo. Jenkins ke supported Java versions release ke saath badalte hain, isliye install se pehle official documentation dekh lo. Jenkins ka default port 8080 hai. Security group mein 8080 sirf apne IP se kholo, poori duniya ke liye nahi. Session 14 ka niyam yahan bhi: jo darwaza staff ke liye hai, use sabke liye mat kholo.
 
+Is session ka ticket, ATITHI-017. Mrs. Mehta kehti hain: "Naya feature jaldi aaye, par site tootay nahi. Har baar koi insaan haath se build aur test chalaye, ye mujhe nahi chalega." Done when: Jenkins chale aur root par na chale, booking-service ka build do tests ke saath pass ho aur jar bane, ek toota hua test build ko laal kare aur revert use hara, aur poora conveyor Jenkinsfile mein likha ho. Ant mein handover note likhna.
+
 ### [13:35 – 14:15] Scene 6: Recap aur Bridge
 **[VISUAL: A card: "CI = merge often + auto fabricate + inspect · hook = local, CI = shared · controller plans, workbenches build · plugins = attachments".]**
 

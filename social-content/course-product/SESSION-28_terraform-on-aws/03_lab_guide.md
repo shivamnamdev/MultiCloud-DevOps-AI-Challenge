@@ -25,6 +25,30 @@ lab_files/
   emulator/       provider.tf        <- swap in for the emulator
 ```
 
+## Ticket ATITHI-028: two campuses from one standard design, checked by a robot
+
+**Client asks (Mrs. Mehta):** "Dev aur staging ek jaise hone chahiye, aur koi ek galti se poora campus na bigaad de."
+
+**Constraints:** region `ap-south-1`; the state register in an S3 bucket with a lock; do not add a NAT gateway, load balancer or database to Part C unless you accept hourly charges; clean up at the end.
+
+**Deliver:** a shared register in S3, a reusable network module used for two environments, a whole dev environment composed from modules, and a pull-request check that rejects open SSH.
+
+**Done when** (what we saw):
+
+| Check | How | Expected |
+|---|---|---|
+| The register is shared and locked | two applies at once | the second fails with `StatusCode: 412 ... PreconditionFailed` and `Lock Info` (ID, Who, Created) |
+| The register is backed up | list the object versions | older versions are kept |
+| A bad input is stopped | `banana` as the environment name, or `10.20.0.0` as the range | `Invalid value for variable` |
+| A module rename is safe | rename inside the module, with a `moved` block | 0 to change |
+| A whole environment | `terraform plan` of `envs/dev` | `Plan: 29 to add, 0 to change, 0 to destroy.` |
+| It really works | apply, then `curl` the load balancer | the page `Atithi Hotels: Book Now`, served from a private building; no password in the state |
+| Risky settings are caught | `trivy config --exit-code 1` | the bad folder exits 1, the good folder exits 0 |
+
+The handover note is at the end, before the final cleanup.
+
+---
+
 ## Before you start
 
 - Terraform 1.10 or newer (the lock-file lock needs 1.10+): `terraform version`.
@@ -342,6 +366,19 @@ Optional, for real AWS: add a `plan` step that signs in with an OIDC role instea
 - [ ] The check is required on `main`.
 
 ---
+
+### Handover note for ATITHI-028
+
+```
+Ticket:        ATITHI-028 Standard design for two campuses
+Built:         an S3 bucket for the register (with versions and a lock file), a network module used twice, a dev environment of 29 resources, a Trivy check
+Reach it:      through the load balancer address in terraform output; the database is private
+Behaviour:     one apply at a time (the lock); plans are read before apply; the state holds no database password (it is in Secrets Manager)
+Cost running:  Parts A and B: almost nothing. The full dev environment has a NAT gateway, a load balancer and a database, which bill hourly, so we built it for about 8 minutes and destroyed it in about 6
+Undo:          terraform destroy in each folder; delete the bucket last, with all versions; check for leftovers
+Known gaps:    the CI workflow on GitHub and keyless login (OIDC) were not tested; a staging range that overlaps dev is accepted by the plan, so check ranges by eye
+Next ticket:   ATITHI-029 set up every building the same way (Session 29)
+```
 
 ## Final checklist for Session 28
 

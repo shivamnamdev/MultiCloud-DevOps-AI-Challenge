@@ -43,6 +43,8 @@ Chaar commands, chaar disha. `git push -u origin main` aapke revisions vault mei
 **(Voiceover):**
 Lab. GitHub par ek naya public repo banao, `atithi-booking`, bina README ke. Local folder mein `git remote add origin` aur URL, phir `git push -u origin main`. Browser refresh karo: aapki files aur poori history wahan hain. Ab ek teammate ban jao: GitHub par hi pencil icon se README mein ek line jodo aur commit karo. Wapas terminal mein `git fetch`. Kuch badla nahi dikhta, par `git log --oneline main..origin/main` batata hai ki vault mein ek revision hai jo aapke paas nahi. `git diff main origin/main` se dekho kya hai, aur phir `git pull`. Ab wo aapki table par bhi hai. Aakhir mein ek doosre folder mein `git clone` karo aur `git log --oneline` chalao: naya laptop, poori history.
 
+Is session ka ticket, ATITHI-016B. Mrs. Mehta kehti hain: "Kam se kam do log ek saath kaam karenge. Ek ki galti poori site tak na pahunche, aur kuch bigde to uska asar wapas ho sake." Done when: purana push refuse ho, main par seedha push na ho, failing check merge rok de, merged PR ko revert minus em one se wapas lo, aur fork se upstream ko PR jaaye. Ant mein handover note likhna aur saaf likhna ki reviewer approval hamne test nahi kiya.
+
 ### [11:20 – 13:00] Scene 5: Recap aur Bridge
 **[VISUAL: A card: "`origin` = vault ka naam · push = bhejo · fetch = laao aur dekho · pull = laao aur lagao · clone = poora utaaro".]**
 

@@ -57,6 +57,8 @@ Practice ke liye Linux chahiye, aur teen raaste hain. Ek: cloud ki VM, yaani asl
 **(Voiceover):**
 Lab. Terminal kholo, yaani instruction desk par aao. `whoami` batata hai aap kaun ho. `hostname` machine ka naam, yaani is building ka naam. `uname -a` kernel ki jaankari. `cat /etc/os-release` batata hai kaun sa distribution aur version chal raha hai. Phir `ls --help` aur `man ls` kholkar dekho. Ye chaaron commands har naye server par sabse pehle chalte hain, kyunki kisi bhi machine par kaam karne se pehle pata hona chahiye ki aap kahan ho. Screenshot lo aur apni notebook mein output likh lo.
 
+Is session ka ticket, ATITHI-003. Mrs. Mehta kehti hain: "Pehli building mil gayi hai. Mujhe bharosa chahiye ki aap isme ghoom-phir sakte ho, kaam ki cheezein dhoondh sakte ho, aur galti se kuch mita nahi doge." Done when: demo folder bane, cp aur cp -i ka fark tumne dekha ho, naam mein space wali galti samajh aaye, aur log mein se do ERROR wali line grep, sort aur uniq se nikle. Ant mein handover note likhna: abhi asli VM par nahi, container mein kiya hai, ye gap likh dena.
+
 ### [14:05 – 15:30] Scene 7: Recap aur Bridge
 **[VISUAL: A mini diagram: You → Shell → Kernel → Hardware. Under it, small: "you → instruction desk → management office → machines".]**
 

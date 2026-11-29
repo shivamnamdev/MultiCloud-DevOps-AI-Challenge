@@ -55,6 +55,8 @@ Kabhi register hi bigad jaata hai: koi apply beech mein toot gaya, ya kisi ne `s
 
 **(Voiceover):**
 Lab:
+
+Is session ka ticket, ATITHI-028. Mrs. Mehta kehti hain: "Dev aur staging ek jaise hone chahiye, aur koi ek galti se poora campus na bigaad de." Done when: register S3 mein ho aur do apply ek saath chalne par doosra lock ki wajah se ruke, ek module do campus banaye, galat input pehle hi pakda jaaye, aur pull request mein khula SSH rok diya jaaye. Ant mein handover note likhna: kya hourly paisa leta hai aur kya jaanch abhi nahi hui.
 ```bash
 aws s3api create-bucket --bucket YOUR-STATE-BUCKET --region YOUR_REGION \
   --create-bucket-configuration LocationConstraint=YOUR_REGION

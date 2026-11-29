@@ -19,6 +19,29 @@ lab_files/
                                   ApplicationSet, and one Application that should be refused
 ```
 
+## Ticket ATITHI-031B: the vault is the truth
+
+**Client asks (Mrs. Mehta):** "Naya feature jaldi aaye, par site tootay nahi. Aur raat ko koi haath se kuch badal de to wo apne aap theek ho jaye."
+
+**Constraints:** everything on a local `kind` cluster, free; a practice Git server inside the cluster (no GitHub account); delete the cluster at the end.
+
+**Deliver:** Argo CD running, one Application that follows a Git folder, dev and prod from one design, and a way back from a bad release.
+
+**Done when** (what we saw):
+
+| Check | How | Expected |
+|---|---|---|
+| The app follows Git | the first sync | `Synced` and `Healthy`, two pods in the `atithi` wing |
+| Drift is noticed | scale by hand to 5 | `OutOfSync`; with `selfHeal` back to the Git value within seconds |
+| One commit, one environment | change the dev overlay | dev shows the new tag, prod keeps the old one |
+| A bad release is visible | a tag that does not exist | `Synced` but `Progressing`, one pod `ImagePullBackOff`, the old pods still serve |
+| The way back is Git | `git revert` and push | `Healthy` again within seconds; `argocd app rollback` is refused while auto-sync is on |
+| A guard rail holds | an Application aimed at `kube-system` | refused by the project |
+
+The handover note is at the end, before the final cleanup.
+
+---
+
 ## Where does the config vault live?
 
 GitOps needs a Git repository that holds the Kubernetes manifests, the "config vault". You have two choices:
@@ -325,6 +348,56 @@ argocd app get rooms-prod
 
 Expected: `Healthy` again within a few seconds of the refresh, and three `1/1 Running` pods. `argocd app history rooms-prod` lists each sync. The mistake and the fix are both in the Git history.
 
+### Optional: blue-green and canary (tested on plain Kubernetes, not through Argo CD)
+
+Two ways to release a new version without a big bang. Both use only a Deployment and a Service, so you can try them on any kind cluster. Save as `shop.yaml`:
+
+```yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: shop-blue}
+spec:
+  replicas: 2
+  selector: {matchLabels: {app: shop, color: blue}}
+  template:
+    metadata: {labels: {app: shop, color: blue}}
+    spec:
+      containers: [{name: c, image: hashicorp/http-echo:1.0, args: ["-text=v1 BLUE", "-listen=:5678"]}]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: shop-green}
+spec:
+  replicas: 2
+  selector: {matchLabels: {app: shop, color: green}}
+  template:
+    metadata: {labels: {app: shop, color: green}}
+    spec:
+      containers: [{name: c, image: hashicorp/http-echo:1.0, args: ["-text=v2 GREEN", "-listen=:5678"]}]
+---
+apiVersion: v1
+kind: Service
+metadata: {name: shop}
+spec:
+  selector: {app: shop, color: blue}
+  ports: [{port: 80, targetPort: 5678}]
+```
+
+**Blue-green:** both versions run; the Service points at one. Count answers from a throwaway pod:
+
+```bash
+kubectl apply -f shop.yaml
+kubectl run probe --rm -it --restart=Never --image=busybox:1.36 -- sh -c 'for i in $(seq 20); do wget -qO- http://shop; done | sort | uniq -c'
+kubectl patch svc shop -p '{"spec":{"selector":{"app":"shop","color":"green"}}}'
+# repeat the probe
+```
+
+Expected (ours): all 40 requests answered `v2 GREEN` after the patch, and patching back moved all of them back to blue. That is your instant rollback. Once, a check made **right after** the patch still showed green: wait a few seconds before you call a rollback done. In GitOps the patch is a one-line change of the selector in Git.
+
+**Canary by replica ratio:** change the Service selector to `{app: shop}` only (both colours match) and set the replicas so that one green pod sits among many. Ours: 1 green of 10 pods gave **17 of 200 requests (8.5%)**; 1 of 3 pods gave **32 of 90 (36%)**. A plain Service can only split **by pod count**, so a 5% canary needs 1 pod in 20. Exact percentages (1%, 5%, 10% whatever the pod count) need a Gateway API route with weights or a service mesh. We did not test those.
+
+Clean up: `kubectl delete -f shop.yaml`.
+
 ### Check yourself
 
 - [ ] Dev changed and prod did not, from one commit.
@@ -412,6 +485,19 @@ Deleting the cluster removes Argo CD, your applications and the Git server. Dele
 - [ ] The cluster and port-forwards are gone.
 
 ---
+
+### Handover note for ATITHI-031B
+
+```
+Ticket:        ATITHI-031B GitOps with Argo CD
+Built:         Argo CD on kind, a practice Git server, Applications for dev and prod from a base and overlays, an AppProject, an ApplicationSet
+Reach it:      port-forward to the Argo CD UI; the argocd CLI
+Behaviour:     Git is the truth: hand edits are undone with selfHeal; rollback is a git revert
+Cost running:  free (Docker on your laptop)
+Undo:          kind delete cluster --name argo (the practice Git server goes with it)
+Known gaps:    practice Git server only, secrets must never be stored in the vault (sealed or external secrets are the next step), blue-green and canary are only a short optional lab, not wired into Argo CD
+Next ticket:   none (optional bonus); the main line continues with ATITHI-031 the capstone
+```
 
 ## Final checklist for Session 31B
 

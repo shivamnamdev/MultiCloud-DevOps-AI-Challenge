@@ -26,6 +26,30 @@ hatch/            hatch.py  rbac.yaml  Dockerfile  test_hatch.py  client_test.py
 
 ---
 
+## Ticket ATITHI-033: a night-duty helper that cannot break the hotel
+
+**Client asks (Mrs. Mehta):** "Raat ko do hazaar alert aate hain aur koi dekhta nahi. Mujhe ek madadgaar chahiye jo pehle batayen ki asli baat kya hai, par wo khud kuch bigad na sake."
+
+**Constraints:** everything on a laptop (a local `kind` cluster, Prometheus in Docker); no AI assistant or model is called, so nothing is billed; the helper may only read, and any restart needs a human.
+
+**Deliver:** a grouped incident card on paper, an anomaly detector, an approve-first restart helper with a log, and a read-only MCP hatch for pods, logs and Prometheus.
+
+**Done when** (what we tested):
+
+| Check | How | Expected |
+|---|---|---|
+| Twenty alerts become one incident | the paper sheet, then `ANSWER_KEY.md` | you find the first alert, the noise and the repeats |
+| The detector behaves | `pytest` in `aiops` | 7 tests pass: one spike gives no alarm, a sustained jump does |
+| The detector works on real data | `flaky.py` and a real Prometheus | 0 hits when calm, 4 hits after errors go to 40 percent, and quiet again later |
+| Restarts are guarded | `safe_restart_v2.py` | exit 2 dry run, 3 refused (allow-list, recent restart, kill switch), 0 done; each attempt is logged with who |
+| The cluster itself says no | `kubectl auth can-i` as the `hatch` account | yes for get pods and logs; no for delete, exec, secrets, deployments and `kube-system` |
+| The hatch refuses bad input | 33 tests with a fake `kubectl` | wrong wings and bad names refused before `kubectl` runs; `tail` clamped to 1 to 200 |
+| The hatch speaks the real protocol | `client_test.py` against the real cluster | three tools listed; refusals come back as `isError=True`; a secret in a log is redacted |
+
+The handover note is at the end, before the final cleanup.
+
+---
+
 ## Part A: night duty on paper (Episode 1)
 
 Open `incident-sheet/alerts_sample.csv` (20 alerts from one made-up night). Before reading the key:
@@ -242,6 +266,19 @@ The script's pattern catches `password=abc123`, `Password: abc123`, `token=...`,
 Run the loop of Episode 4, Scene 6 by hand: the detector flags the error burst (B2); you (playing the assistant) use `list_pods`, `get_pod_logs` and `query_prometheus` through the client to build an incident card with evidence and a runbook link; you decide; the duty manager runs `safe_restart_v2.py ... --approve --by NAME`; read `aiops-actions.log`. Count how many times a human is in the loop: at least twice.
 
 ---
+
+### Handover note for ATITHI-033
+
+```
+Ticket:        ATITHI-033 Night-duty helper
+Built:         a z-score detector, safe_restart_v2.py with an allow-list, cooldown, kill switch and audit log, and an MCP hatch with three read-only tools running under a read-only Kubernetes service account
+Reach it:      the hatch image atithi-hatch:lab through an MCP client over stdio; the log is aiops-actions.log
+Behaviour:     the detector says when something changed, not that it is still broken, so keep an absolute alert too; the hatch cannot stop a model from obeying text inside a log, so it has no write tool and its identity is read-only; --approve and --by are typed by whoever runs the command
+Cost running:  free, all local
+Undo:          kind delete cluster --name lab33; docker rm -f flaky det-prom; remove hatch-kubeconfig (it holds a token) and aiops-actions.log
+Known gaps:    no real assistant or chat app used the hatch; the MCP Inspector, the HTTP transport with login, resources and prompts, a hatch running inside the cluster, an LLM-written incident summary, the same-hour-last-week comparison on real history, and automatic restarts were not tested; the MCP SDK needs Python 3.10 or newer and version 2 renames FastMCP
+Next ticket:   none: this is the last ticket of the course
+```
 
 ## Clean up
 

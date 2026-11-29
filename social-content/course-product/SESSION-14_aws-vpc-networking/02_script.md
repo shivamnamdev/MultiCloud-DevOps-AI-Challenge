@@ -49,6 +49,8 @@ Private networks ke liye teen range alag rakhi gayi hain: `10.0.0.0/8`, `172.16.
 
 **(Voiceover):**
 Lab. Paanch CIDR haath se likho: `10.0.0.0/16`, `10.0.1.0/24`, `10.0.2.0/25`, `10.0.3.0/28`, `192.168.1.0/30`. Har ek ke addresses ki ginti aur pehla aur aakhri address. Phir Python se check:
+
+Is session ka ticket, ATITHI-014. Mrs. Mehta kehti hain: "Guest ka data aise kamre mein rahe jahan bahar se koi seedha na pahunch sake, par hamari team andar kaam kar sake." Done when: galat address range mana ho, private building NAT ke zariye bahar jaye aur uska bahar ka address wahi Elastic IP ho, bahar se seedha dena time out ho, database ka darwaza sirf app ke liye khule, aur delete sahi order mein ho. Ant mein handover note likhna: NAT aur Elastic IP ghante ke hisaab se paisa lete hain.
 ```python
 import ipaddress
 n = ipaddress.ip_network("10.0.2.0/25")

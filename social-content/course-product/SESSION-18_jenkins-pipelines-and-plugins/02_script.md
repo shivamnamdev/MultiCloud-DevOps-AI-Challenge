@@ -62,6 +62,8 @@ Jenkinsfile mein ek bracket chhoot jaaye, to tabhi pata chalta hai jab build cha
 **(Voiceover):**
 Lab. Apni `Jenkinsfile` mein ye jodo. Ek `ENV` choice parameter. Dhyaan: Jenkins ko parameters pehli run ke baad hi pata chalte hain, to pehli build bina parameter ke chalegi, aur uske baad `Build with Parameters` dikhega. Ek `Checks` station jisme `Unit` aur `Lint` `parallel` mein hon, `Lint` ke liye abhi `sh 'echo lint ok'` bhi chalega. Phir ek `Approval` station: `agent none` ke saath `input` aur ek ghante ka timeout. Aur ek `Deploy` station jo `when { expression { params.ENV == 'staging' } }` ke saath chale, aur abhi sirf `echo "deploying ${env.APP_NAME} to ${params.ENV}"` kare. Asli deploy hum capstone mein karenge. `Build with Parameters` se chalao, aur Stage View mein dekho ki parallel boxes saath chalte hain aur approval par conveyor ruk jaati hai. Dev chuno aur dekho ki Deploy skip hota hai.
 
+Is session ka ticket, ATITHI-018. Mrs. Mehta kehti hain: "Koi code daale to build apne aap chale, aur toot jaye to mujhe pata chale, theek hone par bhi." Done when: parameter aur approval kaam karein aur staging par build rukkar insaan ka intezaar kare, push par build apne aap shuru ho, FAILED aur FIXED dono message aayein, aur shared library tag se pin ho. Ant mein handover note likhna: webhook ka secret abhi test nahi hua.
+
 ### [16:30 – 17:00] Scene 8: Recap aur Bridge
 **[VISUAL: A card: "parameters · environment · options (timeout, discard) · when (branch only in multibranch) · parallel · input outside an agent · post fixed".]**
 

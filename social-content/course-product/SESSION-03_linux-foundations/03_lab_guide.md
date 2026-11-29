@@ -8,6 +8,29 @@ Companion to `02_script.md`. The script teaches the ideas; this guide is the han
 | **Cost** | Free if you use the practice container below or a VM on your laptop. A cloud VM can bill: stop or delete it after the lab. |
 | **Skill check before you start** | None. You need to be able to open a terminal. |
 
+## Ticket ATITHI-003: walk the first building without breaking anything
+
+**Client asks (Mrs. Mehta):** "Pehli building mil gayi hai. Mujhe bharosa chahiye ki aap isme ghoom-phir sakte ho, kaam ki cheezein dhoondh sakte ho, aur galti se kuch mita nahi doge."
+
+**Constraints:** the practice container (free); work as a normal user, not root; use a throwaway folder; no `rm -rf` on anything you have not read twice.
+
+**Deliver:** a small project folder you built from the terminal, and the one error line you found in a log.
+
+**Done when** (what we tested):
+
+| Check | How | Expected |
+|---|---|---|
+| The folder is built | `mkdir -p demo/{src,logs,config}`, `cp`, `mv`, `ls -R demo` | `config` holds `app.conf` and `app.conf.bak`, `logs` is empty, `src` holds `main.py` |
+| You know the overwrite trap | `cp b a`, then `cp -i b a` answering `n` | plain `cp` replaces `a` with no warning; `cp -i` asks `overwrite 'a'?` and `a` stays |
+| Names with spaces are understood | `ls My Notes.txt`, then `ls "My Notes.txt"` | the first fails twice (`cannot access 'My'`, `cannot access 'Notes.txt'`), the second works |
+| The error is found in a log | `grep ERROR app.log, sort, uniq -c` | `2 ERROR db timeout` |
+| Redirects are clear | `>`, `>>` and `2>` | `>>` added a third line; the `ls` error landed in `err.txt` |
+| `uniq` limit is seen | `printf "x\ny\nx\n" with uniq -c` | `1 x`, `1 y`, `1 x`: only neighbours are merged, so `sort` first |
+
+The handover note is at the end, before the final cleanup.
+
+---
+
 ## Before you start
 
 The script wants an Ubuntu VM. If you do not have one yet, the quickest practice "building" is a container: Ubuntu 24.04 with systemd, an SSH door and the tools of Sessions 3 to 5. You need only Docker.
@@ -228,6 +251,19 @@ The script's SSH step (a first connection and the `yes` to trust the machine's f
 - [ ] You saw `uniq -c` miss a non-adjacent repeat.
 
 ---
+
+### Handover note for ATITHI-003
+
+```
+Ticket:        ATITHI-003 First walk through the building
+Built:         a practice Ubuntu 24.04 server (container), a demo project folder, a sample log analysed with grep, sort and uniq
+Reach it:      docker exec -it -u ubuntu atithi-web1 bash
+Behaviour:     cp and mv overwrite without asking; the shell expands wildcards, not the command; uniq only merges neighbouring lines
+Cost running:  free, everything is local
+Undo:          rm -r demo (from your home folder, path read twice); docker rm -f atithi-web1
+Known gaps:    a real VM, VirtualBox, UTM, WSL and a cloud free tier were not tested; rm -rf / and rm -rf ~ claims were not run; Tab, Ctrl+R, man paging and the editors nano and vi were not driven interactively; macOS zsh and the Red Hat family (Session 5B) differ
+Next ticket:   ATITHI-004 staff, locks and the SSH gate (Session 4)
+```
 
 ## Clean up
 

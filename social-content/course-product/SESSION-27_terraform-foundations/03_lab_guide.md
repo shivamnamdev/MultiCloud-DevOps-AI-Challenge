@@ -22,6 +22,31 @@ lab_files/
   emulator/      provider.tf        <- swap this in for practice without an AWS account
 ```
 
+## Ticket ATITHI-027: build the campus from a document
+
+**Client asks (Mrs. Mehta):** "Pichhli baar kisi ne haath se kuch banaya aur ab koi nahi jaanta kaise. Agar kal poora campus dobara banana pade to ek hi din mein ho jaye, bilkul waisa hi."
+
+**Constraints:** region `ap-south-1`; instance type `t3.micro`, `t3.small` or `t3.medium` only; tag everything with `Project`; destroy at the end. You can practise on a free local emulator, or on real AWS (a few cents per hour).
+
+**Deliver:** a Terraform folder that builds a VPC, a subnet, an internet gateway, a route table, a security group and one server, and that can remove them all again.
+
+**Done when** (what we saw on real AWS):
+
+| Check | How | Expected |
+|---|---|---|
+| The plan is readable | `terraform plan` | `Plan: 10 to add, 0 to change, 0 to destroy.` |
+| It builds | `terraform apply` | `Apply complete! Resources: 10 added` in about 26 seconds |
+| Running it again does nothing | a second `terraform plan` | `No changes` |
+| The size rule holds | set `m5.24xlarge` | refused with `Use t3.micro, t3.small or t3.medium.` |
+| The server is reachable | SSH to the public IP | login works |
+| Drift is visible | change a tag by hand with `aws ec2 create-tags`, then `plan` | `~ "Owner" = "someone-else" -> "atithi"`, and one apply puts it back |
+| A rename does not rebuild | rename a resource with a `moved` block | `has moved to`, 0 changes, same instance id |
+| Clean removal | `terraform destroy` | all 10 removed in about 35 seconds; `terraform state list` prints nothing |
+
+The handover note is at the end, before the final cleanup.
+
+---
+
 ## Before you start
 
 Install Terraform from the official HashiCorp docs and check it:
@@ -334,6 +359,19 @@ terraform state list        # expect no output
 - [ ] The cloud console (or emulator) shows nothing left.
 
 ---
+
+### Handover note for ATITHI-027
+
+```
+Ticket:        ATITHI-027 Campus from a document
+Built:         10 resources in ap-south-1: VPC, subnet, internet gateway, route table and association, security group, one t3 server
+Reach it:      SSH to the output public IP, from your own IP only
+Behaviour:     terraform plan shows the change before it happens; the state file (the register) records what exists
+Cost running:  one small server, a few cents per hour; the other resources are free
+Undo:          terraform destroy (about 35 seconds); then check that no tagged VPC or instance is left
+Known gaps:    the register is a local file (Session 28 moves it to S3 with a lock); one design, not yet a reusable module; no CI check
+Next ticket:   ATITHI-028 two campuses from one standard design (Session 28)
+```
 
 ## Final checklist for Session 27
 

@@ -189,6 +189,52 @@ What we saw: the new pod sat at `0/1 Running`, the two old pods stayed `1/1`, th
 
 A liveness probe that never passes (we patched path `/nope` and a 3 second period, waited 25 seconds): both pods showed `RESTARTS 2` and one flipped to `0/1`. Same undo afterwards.
 
+### B6b. A helper in the same pod: the sidecar
+
+A **sidecar** is a second container in the same pod that helps the main one: shipping logs, refreshing certificates, proxying traffic. The two share the pod's network and can share a volume. Save as `sidecar.yaml`:
+
+```yaml
+apiVersion: v1
+kind: Pod
+metadata: {name: sidecar-classic}
+spec:
+  containers:
+  - name: app
+    image: busybox:1.36
+    command: ["/bin/sh","-c","i=0; while true; do echo \"$(date +%T) booking $i\" >> /var/log/app/app.log; i=$((i+1)); sleep 2; done"]
+    volumeMounts: [{name: logs, mountPath: /var/log/app}]
+  - name: log-shipper
+    image: busybox:1.36
+    command: ["/bin/sh","-c","tail -n+1 -F /var/log/app/app.log"]
+    volumeMounts: [{name: logs, mountPath: /var/log/app}]
+  volumes: [{name: logs, emptyDir: {}}]
+```
+
+```bash
+kubectl apply -f sidecar.yaml
+kubectl logs sidecar-classic -c app           # empty: the app writes to a file, not to stdout
+kubectl logs sidecar-classic -c log-shipper   # the lines, read from the shared volume
+```
+
+Expected (ours): the first command prints nothing and the second prints `... booking 0`, `... booking 1`, and so on. The shipper reads what the app wrote, through the shared `emptyDir`. `READY` shows `2/2`.
+
+**Native sidecar (Kubernetes 1.29 and later, on by default in the 1.37 we used).** Put the helper under `initContainers` with `restartPolicy: Always`:
+
+```yaml
+spec:
+  initContainers:
+  - name: log-shipper
+    image: busybox:1.36
+    restartPolicy: Always          # this one line makes it a native sidecar
+    command: ["/bin/sh","-c","touch /var/log/app/app.log; tail -n+1 -F /var/log/app/app.log"]
+    volumeMounts: [{name: logs, mountPath: /var/log/app}]
+  containers:
+  - name: app
+    # the same app container as above
+```
+
+It works the same way and is listed under `initContainerStatuses` in `kubectl get pod -o yaml`. It starts **before** the app and stops **after** it. That matters most in a **Job**. With a classic sidecar, our Job stayed `Running 0/1` and its pod stayed `1/2 NotReady` for 45 seconds after the work container had finished, because the helper never exits. With a native sidecar the same Job showed `Complete 1/1`. Clean up: `kubectl delete pod sidecar-classic` (and any Job you made).
+
 ### B7. A service calls a service, and fails fast
 
 ```bash

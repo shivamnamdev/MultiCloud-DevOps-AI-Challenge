@@ -47,6 +47,8 @@ Virtualization ke baad ek aur idea: container. VM ek poori alag building hai, ap
 **(Voiceover):**
 Hypervisor do tarah ke hote hain. Type-1 seedha hardware par chalta hai, jaise KVM ya VMware ESXi, aur data center mein yahi use hota hai. Type-2 aapke laptop ke OS ke upar app ki tarah chalta hai, jaise VirtualBox. Seekhne ke liye Type-2 kaafi hai. Aaj ka lab: VirtualBox install karo, ek naya VM banao, 2 GB RAM aur 20 GB disk do (Apple chip wale Mac par VirtualBox sirf ARM Linux chalata hai, to ARM wali ISO lo), aur dekho ki aapke laptop ke andar ek alag computer boot ho raha hai. Cloud mein jab aap ek server launch karte ho, peeche ye hi idea bade scale par chal raha hota hai.
 
+Is session ka ticket, ATITHI-001. Mrs. Mehta kehti hain: "Sale ke din hazaar ki jagah pachaas hazaar guest aate hain. Saal bhar ke liye itne bade servers kharidna mujhe samajh nahi aata. Kahan se kiraye par lein, aur kharcha bina bataye na badhe." Done when: idle server ka hisaab dhai percent aaye, container aur VM ka fark tumne naap kar dekha ho, tumhare region ke zones gine hon, aur zero-spend budget ka plan likha ho. Ant mein handover note likhna: abhi koi VM boot nahi ki, ye gap likhna.
+
 ### [12:30 – 14:20] Scene 6: Recap aur Bridge
 **[VISUAL: Three-line recap card: "Problem: slow, costly servers → Fix: virtualization → Next: rent them over the internet".]**
 

@@ -49,6 +49,8 @@ Kisi kaam ko rokna ho to use signal bheja jaata hai. `ps aux | grep nginx` se pr
 **(Voiceover):**
 Lab. Ek terminal mein `yes > /dev/null &` chalao. Ye ek process background mein CPU khaata rahega. Doosre terminal mein `top` kholo aur `yes` ko sabse upar dekho. Ab `ps -o pid,ppid,stat,cmd -C yes` chalao: token number, supervisor ka token aur haalat, teeno ek line mein. Haalat `R` hogi. `kill -STOP PID` chalao aur wahi `ps` dobara dekho, ab `T` hai, kaam ruka hua hai aur CPU neeche aa gaya. `kill -CONT PID` se wo phir chal padta hai. Aakhir mein `kill PID` se use band karo. Ab aapne ek load ko dekha, pehchana, roka aur khatm kiya. Ye ek mini incident hai. Dhyaan rahe: production par kisi bhi process ko kill karne se pehle pata karo wo kya hai aur uska parent kaun hai.
 
+Is session ka ticket, ATITHI-005. Mrs. Mehta kehti hain: "Kabhi site na khule ya building dheemi lage, to aap batao ki kyun, aur ek chhoti jaanch roz chale jo pehle hi bata de." Done when: CPU chadhane wala process R se T se R hokar band ho, zombie ko kill -9 se nahi, parent ko rokne se hataya jaaye, nginx ki toote hue config log se pakdi jaaye, aur health-check script theek par exit zero, kharab par exit one de. Ant mein handover note likhna: asli VM par memory pressure abhi nahi dekha, ye gap likh dena.
+
 ### [13:40 – 14:15] Scene 6: Recap aur Bridge
 **[VISUAL: A health card: uptime/load · top · free -h · df -h · ps (PID, PPID, STAT) · kill. Under it, small: "workforce · desks · overflow room · work order · token".]**
 

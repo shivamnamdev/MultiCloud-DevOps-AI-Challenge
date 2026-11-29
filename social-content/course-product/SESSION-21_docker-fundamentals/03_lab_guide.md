@@ -8,6 +8,30 @@ Companion to `02_script.md`. The script teaches the ideas; this guide is the han
 | **Cost** | Free. Everything runs on your own laptop or on a building you already have. If you use a cloud building, stop it when you finish. |
 | **Skill check before you start** | You can use a terminal, and you know what a process and a signal are (Session 5). |
 
+## Ticket ATITHI-021: the same truck everywhere
+
+**Client asks (Mrs. Mehta):** "Mere developer ke laptop par chalta hai, par server par nahi chalta. Aisa dobara nahi hona chahiye."
+
+**Constraints:** everything on your own laptop or a building you already have (free); stop any cloud building afterwards.
+
+**Deliver:** the rooms service running in a container, with a memory and CPU limit, a restart policy, settings from a file, and the habit of reading a failure from its exit code.
+
+**Done when** (what we saw):
+
+| Check | How | Expected |
+|---|---|---|
+| Docker works | `docker run hello-world` | `Hello from Docker!` and the numbered list of what Docker did |
+| A truck is isolated | `docker top` and `ps` inside | one process on the host, and inside it is PID 1 |
+| Limits are real | start with `--memory 64m --cpus 0.5` | `67108864` bytes and `50000 100000` read back from the control files |
+| Size is a choice | `docker images` | `nginx:alpine` 94.1 MB against `nginx:latest` 261 MB |
+| Edits do not last | change a file inside, then start a new truck | the edit is gone: fix the design, not the running truck |
+| An out-of-memory kill is provable | a 32 MB cap and `tail /dev/zero` | exit `137` and `OOMKilled=true` |
+| Settings come from outside | `--env-file prod.env` | `prod hello`; one design, many settings |
+
+The handover note is at the end, before the final cleanup.
+
+---
+
 ## Before you start
 
 You need Docker Engine (Linux) or Docker Desktop (Mac, Windows), and a terminal. Check:
@@ -462,6 +486,19 @@ Expected: `volume gone`. `-v` removed the locker room, and every booking with it
 - [ ] You can say what `down -v` deletes that `down` does not.
 
 ---
+
+### Handover note for ATITHI-021
+
+```
+Ticket:        ATITHI-021 Same truck everywhere
+Built:         containers for nginx and the rooms practice, a limits and restart-policy example, an env-file example
+Reach it:      docker ps; published ports on localhost
+Behaviour:     a truck is disposable; changes inside it are lost; a limit hit shows as exit 137 with OOMKilled true
+Cost running:  free on a laptop
+Undo:          docker rm -f for the trucks, docker system prune after checking docker system df
+Known gaps:    the Linux firewall bypass (Docker rules run before ufw) was not tested on a Mac; no image of our own yet (Session 22); no orchestration (Session 23)
+Next ticket:   ATITHI-022 ship the image (Session 22)
+```
 
 ## Clean up
 

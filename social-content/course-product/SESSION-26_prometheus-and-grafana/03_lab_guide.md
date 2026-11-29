@@ -8,6 +8,28 @@ Companion to `02_script.md`. The script teaches the ideas; this guide is the han
 | **Cost** | Free on your laptop, but the monitoring stack is heavy: give Docker at least 6 GB of memory (our Docker had 7.7 GB and the cluster used about 2.2 GB with the stack running). Delete the cluster at the end. |
 | **Skill check before you start** | Sessions 21 to 25: Docker networks, Deployments, Services, Helm. |
 
+## Ticket ATITHI-026: tell me before the guest notices
+
+**Client asks (Mrs. Mehta):** "Guest ko problem dikhne se pehle mujhe pata chal jaye."
+
+**Constraints:** everything on your laptop (free), but give Docker at least 6 GB of memory; delete the cluster at the end.
+
+**Deliver:** a monitoring stack that scrapes the rooms service, a dashboard panel, and an alert that fires when the error rate is high.
+
+**Done when** (what we saw):
+
+| Check | How | Expected |
+|---|---|---|
+| Prometheus sees the service | Status, Targets | `prometheus` and `rooms` both `UP`; stop `rooms` and its `up` goes to `0` within about 35 s |
+| You can ask a real question | the rate and 95th percentile queries | about 10.85 requests/s for status 200 and about 4.7 ms for the 95th percentile |
+| The cluster scrapes it too | a `ServiceMonitor` with `release: monitoring` | the target appears; without that label there is no target and no error |
+| The alert works | release a broken version | `RoomsHighErrorRate` goes pending, then firing, with a runbook link |
+| It resolves | silence it, then roll back | the alert goes back to `inactive` after about 291 s |
+
+The handover note is at the end, before the final cleanup.
+
+---
+
 ## Before you start
 
 You need Docker, `kubectl`, `kind` and `helm`. We tested with Docker `29.8.2` (Docker Desktop, Mac, arm64), `kubectl` `v1.36.1`, `kind` `v0.33.0` (Kubernetes `v1.37.0`), Helm `v4.3.2`, chart `kube-prometheus-stack-93.4.0` (operator `v0.95.2`), Prometheus `3.16.0`, Alertmanager `0.35.0` and Grafana `13.3.1`.
@@ -340,6 +362,19 @@ The **blackbox exporter** probe of the public address and its certificate expiry
 - [ ] You silenced it, then rolled back, and watched it resolve.
 
 ---
+
+### Handover note for ATITHI-026
+
+```
+Ticket:        ATITHI-026 Alert before the guest notices
+Built:         Prometheus and Grafana (kube-prometheus-stack), a ServiceMonitor for rooms, one alert rule with a runbook link
+Reach it:      port-forward to Prometheus (9090), Grafana and Alertmanager (9093)
+Behaviour:     alert needs about 10 minutes (the rule's wait plus the error window); after a rollback it needs about 5 more minutes to clear
+Cost running:  free on a laptop; on a cloud cluster the nodes and disks bill
+Undo:          kind delete cluster, stop the Docker containers from Part B
+Known gaps:    Prometheus data sits in an emptyDir by default (lost with the pod); alerts are not sent to a phone or chat (Alertmanager routing to a receiver was not tested); no logs yet
+Next ticket:   ATITHI-027 build the campus from a document (Session 27)
+```
 
 ## Clean up
 

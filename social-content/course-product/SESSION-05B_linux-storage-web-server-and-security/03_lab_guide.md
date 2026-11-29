@@ -10,6 +10,31 @@ Companion to `02_script.md`. The script teaches the ideas; this guide is the han
 | **Cost** | Free on a laptop VM or the practice container. A cloud VM with extra disks bills while it exists. |
 | **Skill check before you start** | Sessions 3 to 5: paths, `sudo`, `systemctl`, `ufw` basics, reading `lsblk`. |
 
+## Ticket ATITHI-005B: more room, a second kind of building, and the extra locks
+
+**Client asks (Mrs. Mehta):** "Records badhte ja rahe hain, jagah kam padegi. Aur site ko ek doosre tarah ki building (Rocky Linux) par bhi chalana hai, bina site band kiye aur bina data khoye."
+
+**Constraints:** a Rocky Linux 9 practice container (free), or a real Rocky VM with two extra disks (that one bills while it exists: create it and delete it the same day); read each device name twice before you format it.
+
+**Deliver:** a disk with a partition, file system and mount; a swap area; a logical volume that grows; Apache behind `firewalld`; and the SELinux label fix for a new web folder.
+
+**Done when** (what we tested):
+
+| Check | How | Expected |
+|---|---|---|
+| A bad boot line is caught early | add a wrong `UUID=` line to `/etc/fstab`, then `mount -a` | `can't find UUID=0000...` while you are still logged in |
+| The volume grows with its file system | `lvextend -r -L +1G` | `Extended file system ext4`, and `df` says `2.0G` |
+| The `-r` flag matters | `lvextend -L 3G` without `-r` | the LV is 3G but `df` still says `2.0G` until `resize2fs` |
+| XFS cannot shrink | `lvreduce -r` on an XFS volume | `File system reduce is required and not supported (xfs)` |
+| The firewall has two diaries | `firewall-cmd --add-service=http --permanent`, then `--reload` | the live list changes only after `--reload`; the guest then gets the page |
+| `block` and `drop` differ | a guest in each zone | `block` refuses at once, `drop` waits for the 4 second timeout |
+| SELinux is the cause of a 403 (real VM) | a new `/web` folder with `Syntax OK`, then `ausearch -m AVC` | `403`, `avc: denied` with `default_t`; `setenforce 0` gives `200` |
+| The label fix lasts | `semanage fcontext -a`, `restorecon -R`, then reboot | `200` with SELinux still `Enforcing`, and the rule survives the reboot |
+
+The handover note is at the end, before the final cleanup.
+
+---
+
 ## Before you start
 
 The script wants a Rocky Linux or AlmaLinux 9 VM with two empty extra disks (5 GB and 10 GB). If you have that, use it, read `lsblk` first, and use your own device names (`/dev/sdb`, `/dev/vdb`, `/dev/nvme1n1`) wherever the guide says `/dev/loop0` or `/dev/loop1`.
@@ -399,6 +424,19 @@ firewall-cmd --reload
 - [ ] You saw port forwarding work from outside and not from `localhost`.
 
 ---
+
+### Handover note for ATITHI-005B
+
+```
+Ticket:        ATITHI-005B Space, Rocky Linux and SELinux
+Built:         a partition with ext4 and an fstab line by UUID, a swap area, a volume group and logical volumes, Apache and firewalld rules, a relabelled /web folder
+Reach it:      the Rocky container, or the Rocky VM (on AWS the disks are nvme1n1 and nvme2n1, not sdb and sdc)
+Behaviour:     a wrong fstab line can stop the next boot, so always run mount -a first; permanent firewall rules need a reload; a 403 with Syntax OK has more than one cause, so read the Apache error log first and ausearch next; ausearch reads standard input in a script, so add </dev/null
+Cost running:  free in the container; the real VM (t3.micro and two 2 GB disks, about 10 minutes) billed until terminated
+Undo:          umount, swapoff, lvremove, vgremove, pvremove, remove the fstab lines you added, make-disks.sh remove, docker rm -f atithi-rocky; terminate the VM and delete its disks
+Known gaps:    NAT between two machines, the system disk on LVM, MBR with gdisk, NetworkManager, AlmaLinux and Rocky 10, attaching or extending an EBS volume while running, and a deliberately wrong fstab line followed by a real boot were not tested; block against drop could not be shown on loopback
+Next ticket:   ATITHI-006 routine work written down and scheduled (Session 6)
+```
 
 ## Clean up
 

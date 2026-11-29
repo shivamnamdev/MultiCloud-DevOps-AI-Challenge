@@ -8,6 +8,28 @@ Companion to `02_script.md`. The script teaches the ideas; this guide is the han
 | **Cost** | Parts A to C: free (they run on your laptop). Part D: uses a real Google Cloud project. Autopilot bills by the CPU and memory your pods request, and the load balancer costs money while it exists. Do the cleanup in Part D the same day. |
 | **Skill check before you start** | You can run `docker run`, read a YAML file, and you have done Session 23 (kubectl and a first pod). |
 
+## Ticket ATITHI-024: the sale day, and a bad release
+
+**Client asks (Mrs. Mehta):** "Sale ke din trucks apne aap badh jaayein. Aur agar naya release kharab nikle to purana turant wapas aaye."
+
+**Constraints:** Parts A to C on a local `kind` cluster (free). Part D on a real GKE Autopilot cluster in your own Google Cloud project: it bills while it exists, so create it and delete it the same day.
+
+**Deliver:** the rooms service as a Deployment behind a Service, a rollback that works, and an autoscaler that adds pods under load.
+
+**Done when** (what we saw):
+
+| Check | How | Expected |
+|---|---|---|
+| You can name why a pod is sick | `get`, `describe` Events, logs, exit code | five pods, five causes (`not found`, exit 1, `OOMKilled` 137, `Insufficient cpu`, exit 127) |
+| A bad release is undone | `set image` to a tag that does not exist, then `rollout undo` | the old pods keep serving; the image is back to the old tag |
+| One name reaches the pods | a Service with a selector | the name answers from any wing |
+| The autoscaler works | `kubectl autoscale`, then load | on GKE, 2 to 5 replicas in about 40 s under heavy load |
+| Nothing is left billing | the cleanup in Part D | no cluster, no load balancer, no disks |
+
+The handover note is at the end, before the final cleanup.
+
+---
+
 ## Before you start
 
 You need, for Parts A to C:
@@ -154,6 +176,53 @@ kubectl get pods
 ```
 
 Expected: `two-trucks   1/2   Error   2 (17s ago)`. One of two containers is ready. Pods do not count the pod, they count the trucks inside it.
+
+### A sixth sick pod: Pending because of a taint, and a label that does not exist
+
+The five sick pods above are the pod's own fault. The next two are the *node's* rules. A **taint** on a node says "keep out unless you carry the matching toleration". A **`nodeSelector`** on a pod says "only run on nodes with this label".
+
+This needs more than one node (a taint that blocks the only node leaves nothing to compare). Use the 3-node cluster from Session 23 (`kind create cluster --name lab24b --config kind-3nodes.yaml`), or add workers to your own. Check `kubectl config current-context` first.
+
+```bash
+# taint every worker (list your own worker names with: kubectl get nodes)
+for n in lab24b-worker lab24b-worker2; do kubectl taint nodes $n dedicated=db:NoSchedule; done
+kubectl run plain --image=nginx:alpine
+kubectl get pod plain
+kubectl describe pod plain | grep -A3 Events
+```
+
+Expected (ours, on a 4-node cluster): `plain` stays `Pending`, and the event says `0/4 nodes are available: 4 node(s) had untolerated taint(s)`. (The control-plane node carries its own taint, so it counts too. The number is your node count.) Now a pod that carries the toleration:
+
+```yaml
+apiVersion: v1
+kind: Pod
+metadata: {name: tolerant}
+spec:
+  tolerations: [{key: dedicated, operator: Equal, value: db, effect: NoSchedule}]
+  containers: [{name: c, image: nginx:alpine}]
+```
+
+`tolerant` ran. Remove the taints (`kubectl taint nodes NODE dedicated=db:NoSchedule-`, note the final minus) and `plain` scheduled **by itself**, with no restart.
+
+Two effects, two behaviours (we tried both):
+
+| Effect | Pod already running there | New pods |
+|---|---|---|
+| `NoSchedule` | **left alone** | refused unless they tolerate it |
+| `NoExecute` | **evicted** (a bare pod with no Deployment was simply gone) | refused unless they tolerate it |
+
+Then the label case:
+
+```yaml
+apiVersion: v1
+kind: Pod
+metadata: {name: picky}
+spec:
+  nodeSelector: {disk: ssd}
+  containers: [{name: c, image: nginx:alpine}]
+```
+
+Expected: `Pending`, `3 node(s) didn't match Pod's node affinity/selector`. Label one node (`kubectl label node NODE disk=ssd`) and `picky` starts at once. A taint pushes pods *away*; a `nodeSelector` pulls a pod *toward* nodes. A dedicated node group usually needs both. Clean up: `kubectl delete pod plain tolerant picky`, and remove every taint and label you added.
 
 ### Known quirk on kind
 
@@ -485,6 +554,31 @@ kubectl get hpa -w
 
 What we saw the first time: CPU at 121 percent, then replicas went from 2 to 5 in about 40 seconds. **How hard you push decides the numbers.** In the second run one load pod gave only `cpu: 31%/50%` and the replicas stayed at 2. With three load pods the HPA showed `57%/50%` and the Event `SuccessfulRescale ... New size: 3; reason: cpu resource utilization (percentage of request) above target`. If your HPA does not move, add more load pods (`loadgen2`, `loadgen3`). After stopping the load (`kubectl delete pod loadgen`), the replicas came back down slowly: 5 to 3 after about 9 minutes and 3 to 2 after about 13. Scale-down is slow on purpose, so a brief dip in traffic does not make Kubernetes throw capacity away. You do not need to wait for it. Go straight to the cleanup.
 
+**Why it waits, and how to change it.** The wait is the HPA's *stabilization window*: it scales down only to the highest replica count it wanted during the last 300 seconds. We measured it on a local kind cluster (not on GKE) with a `php-apache` Deployment, target 50% CPU, min 1, max 6:
+
+| What | Result |
+|---|---|
+| Scale-up under two busy loops | 6 replicas in about 100 s |
+| Default scale-down | load stopped at 16:22:43, but the HPA still wanted 6 until **16:27:58 (about 5 minutes)**, then 6 to 3 to 1 within 30 s |
+| With the window set to 30 s | first drop **about 40 s** after the load stopped, 1 replica by about 66 s |
+
+The setting (the `autoscaling/v2` form; `kubectl autoscale` cannot set it):
+
+```yaml
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata: {name: rooms}
+spec:
+  scaleTargetRef: {apiVersion: apps/v1, kind: Deployment, name: rooms}
+  minReplicas: 2
+  maxReplicas: 5
+  metrics: [{type: Resource, resource: {name: cpu, target: {type: Utilization, averageUtilization: 50}}}]
+  behavior:
+    scaleDown: {stabilizationWindowSeconds: 30}
+```
+
+Shorter saves money but risks **flapping** (scaling down, then straight back up, when traffic comes in bursts). We did not test a bursty load, so treat 30 s as a classroom value, not a production one.
+
 ### Cleanup (do not skip)
 
 ```bash
@@ -517,6 +611,19 @@ Every list should be empty (or contain only things that were there before the la
 - [ ] The cleanup checks above all came back empty.
 
 ---
+
+### Handover note for ATITHI-024
+
+```
+Ticket:        ATITHI-024 Sale day and rollback
+Built:         Deployment and Service for rooms, namespaces for dev and staging, an HPA (target 50% CPU, 2 to 5 pods); on GKE a real Autopilot cluster
+Reach it:      kubectl on the kind cluster; on GKE the Service's external IP
+Behaviour:     bad release undone with kubectl rollout undo; scale-down waits about 5 minutes by default (a setting)
+Cost running:  kind is free; GKE bills for requested CPU and memory and for the load balancer, so read the current prices and delete the cluster the same day
+Undo:          delete the cluster and the load balancer, then check the Disks and Load balancing pages
+Known gaps:    no database or persistent disk yet, no TLS, no monitoring (Sessions 25 and 26)
+Next ticket:   ATITHI-025 services together on Kubernetes (Session 25)
+```
 
 ## Final checklist for Session 24
 

@@ -19,6 +19,28 @@ lab_files/
   backup/       jenkins-backup.sh
 ```
 
+## Ticket ATITHI-019: do not lose the foreman's office
+
+**Client asks (Mrs. Mehta):** "Agar Jenkins wala server gir jaye to sab kuch khatam na ho. Aur chaabiyan aur passwords kisi ko dikhne nahi chahiye."
+
+**Constraints:** the practice Jenkins in Docker, a local S3 emulator for the backup (free); on real servers an extra small VM for the workbench and one for the restore test, which bill hourly; set the lifecycle rule on the backup bucket.
+
+**Deliver:** one conveyor per branch, credentials kept in the key cabinet, a backup that has been restored at least once, and a separate workbench machine for the builds.
+
+**Done when** (what we saw):
+
+| Check | How | Expected |
+|---|---|---|
+| Each branch gets its own conveyor | a Multibranch job, Scan Repository Now | `Checking branch main`, `Met criteria`, `Scheduled build for branch: main` |
+| A secret is masked | print it in five forms | plain and base64 show `****`, but the reversed and spaced forms are readable: masking only matches the exact text |
+| A backup exists | the backup script | one file of about 190 MB in the bucket, containing `secrets/master.key` and `credentials.xml` |
+| A restore proves it | extract into an empty volume, once with and once without `secrets/` | with it everything works; without it the credential is an unreadable blob and the SSH node cannot start |
+| The controller does no builds | set executors to 0 | a build waits with `Waiting for next available executor`; with the workbench online (about 25 seconds) it runs there |
+
+The handover note is at the end, before the final cleanup.
+
+---
+
 ## Before you start
 
 **Option 1: Docker (free).**
@@ -322,6 +344,19 @@ Labels decide **where** work may go (`linux`, `maven`, `docker`); executors deci
 - [ ] You can say why `java` must be on the PATH of an SSH session.
 
 ---
+
+### Handover note for ATITHI-019
+
+```
+Ticket:        ATITHI-019 Keep the foreman's office safe
+Built:         a Multibranch pipeline, credentials, a backup script to S3 with a lifecycle rule, a restore test, an SSH agent called linux-agent
+Reach it:      the Jenkins page; backups under jenkins/ in the bucket
+Behaviour:     the backup role can add objects but not delete them (tested on real S3); builds run on the agent, not the controller
+Cost running:  practice is free; the extra VMs and the S3 storage (about 200 MB per backup) bill; stop the VMs
+Undo:          delete the workbench VM, the restore VM, the backup objects with all their versions, then the bucket
+Known gaps:    log masking is not a secret store; the 90-day expiry was set but not waited for; restoring needs the secrets folder from the same backup
+Next ticket:   ATITHI-020 a robot checks every change (Session 20)
+```
 
 ## Final checklist for Session 19
 

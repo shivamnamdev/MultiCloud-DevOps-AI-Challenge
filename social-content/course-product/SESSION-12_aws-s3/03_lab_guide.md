@@ -21,6 +21,29 @@ Companion to `02_script.md`. The script teaches the ideas; this guide is the han
 | **Cost** | Free here. Real S3 bills for storage, requests and data out. Delete test buckets, including every old version. |
 | **Skill check before you start** | Sessions 8 and 9 (the emulator setup, IAM policies and ARNs). Docker installed. |
 
+## Ticket ATITHI-012: a warehouse for photos, and a brochure stand that stays safe
+
+**Client asks (Mrs. Mehta):** "Hotel ki photos kahin safe rakho, galti se delete ho jaye to wapas mil jayein, aur bill na badhe. Website par brochure sab ko dikhna chahiye, par warehouse kholna nahi."
+
+**Constraints:** a new bucket `atithi-s12-<random>` in `ap-south-1`; keep Block Public Access on; empty every version before deleting the bucket; CloudFront bills for requests and data, so delete the distribution too.
+
+**Deliver:** a private versioned bucket with a lifecycle rule, a link that expires, an HTTPS-only rule, and a CloudFront stand with an origin access control.
+
+**Done when** (what we saw on real AWS):
+
+| Check | How | Expected |
+|---|---|---|
+| The bucket is private by default | request an object without a signature | `403 AccessDenied`; Block Public Access `True True True True`; default encryption `AES256` |
+| An undo exists | delete an object in a versioned bucket, then remove the delete marker | the file comes back |
+| A link can expire | a presigned link of 3 seconds, used after 6 | `AccessDenied ... Request has expired` |
+| HTTPS only is enforced | a signed link over https, then over http | https `200`, http `AccessDenied` |
+| The stand is the only way in | CloudFront with OAC and the bucket policy | the CloudFront URL serves the page (`200`); the direct S3 address gives `403`; `http://` redirects (`301`) |
+| Cheaper shelves | a lifecycle rule | objects under 128 KB are not moved by default |
+
+The handover note is at the end, before the final cleanup.
+
+---
+
 ## Before you start
 
 ```bash
@@ -246,6 +269,19 @@ On real AWS: disable then delete the distribution, empty the bucket **with all v
 - [ ] You know what you did **not** see: the page through CloudFront, and the 403 from a private bucket.
 
 ---
+
+### Handover note for ATITHI-012
+
+```
+Ticket:        ATITHI-012 Photos warehouse and brochure stand
+Built:         a private versioned bucket, a lifecycle rule, an HTTPS-only bucket policy, a CloudFront distribution with an origin access control
+Reach it:      the CloudFront address (the bucket itself stays private)
+Behaviour:     a missing page gives 403, not 404, because OAC has no list permission; a deleted object leaves a delete marker you can remove
+Cost running:  S3 bills storage, requests and data out; CloudFront bills requests and data
+Undo:          empty the bucket including every version (empty_versioned_bucket.sh), disable the distribution and wait about 3 minutes, delete it, then delete the OAC separately, then the bucket
+Known gaps:    a custom domain and certificate, replication, KMS keys, Object Lock and public website hosting were not tested
+Next ticket:   ATITHI-013 the records office (Session 13)
+```
 
 ## If something goes wrong
 

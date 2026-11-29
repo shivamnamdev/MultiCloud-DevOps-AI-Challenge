@@ -19,6 +19,30 @@ Starter files in `lab_files/`:
 branch-protection.json             the rule used with the API (same as the Settings screen)
 ```
 
+## Ticket ATITHI-016B: the shared vault, and rules so one person cannot break it
+
+**Client asks (Mrs. Mehta):** "Kam se kam do log ek saath kaam karenge. Ek ki galti poori site tak na pahunche, aur kuch bigde to uska asar wapas ho sake."
+
+**Constraints:** a free personal GitHub account and a **public** practice repo; use GitHub's private noreply email so your real address is not on every commit; a second human account was tested only for the fork part.
+
+**Deliver:** the repository on GitHub, a protected `main`, a pull request with a required check, a revert, and a fork with an upstream.
+
+**Done when** (what we saw on real GitHub):
+
+| Check | How | Expected |
+|---|---|---|
+| A stale push is refused | push while the remote is ahead | `! [rejected] main -> main (fetch first)`; pull, then push; never `--force` |
+| `main` is locked | `git push` straight to `main` | `GH006: Protected branch update failed ... Changes must be made through a pull request` |
+| A check can block the merge | a page with `<h2>` and no `<h1>` | the required `html-check` fails and the merge button stays blocked |
+| An old branch is caught | a PR made before another merged | `mergeStateStatus` shows `BEHIND`, and Update branch fixes it |
+| A merged PR can be undone | `git revert -m 1 MERGE_HASH` on a branch, then a PR | the change is gone, the history keeps both |
+| A teammate's work is protected | `git push --force-with-lease` after they pushed | rejected with `stale info` |
+| A fork works | fork someone else's repo, add `upstream`, open a PR | `isCrossRepository` is `true`; the author shows as `FIRST_TIME_CONTRIBUTOR` |
+
+The handover note is at the end, before the final cleanup.
+
+---
+
 ## Before you start: do not leak your email
 
 A public repo shows the email on every commit. Use GitHub's private "noreply" address in this practice repo:
@@ -336,6 +360,19 @@ Then branch, push to **your fork**, and open the PR to the upstream owner.
 **Tested with a real second account (25 November 2026):** the second account forked a public repo, edited a file on the web and opened a PR into the original. `gh pr list --json isCrossRepository` said `true`, and the API labelled the author `FIRST_TIME_CONTRIBUTOR` (a person with no earlier merged work and no write access). The PR page and the Jenkins side of it are in the Session 31 guide (fork trust). Two details: deleting the original repo does **not** delete the fork (it stays, as an ordinary independent repo), and a private repo cannot be forked by an outsider, so the base had to be public. `gh pr create` from the command line as the second account, and syncing the fork afterwards, were not tested.
 
 ---
+
+### Handover note for ATITHI-016B
+
+```
+Ticket:        ATITHI-016B Shared vault and team rules
+Built:         a GitHub repository (atithi-booking), a branch protection rule with a required html-check, pull requests, a revert PR, a fork with an upstream remote
+Reach it:      the repository on GitHub; clone with SSH
+Behaviour:     nobody pushes to main directly; a failing check blocks the merge; reverting a merged PR needs -m 1; BEHIND appears only when the rule needs an up-to-date branch AND a required check
+Cost running:  free (public repo, free Actions minutes)
+Undo:          delete the repository and the fork; remove the SSH key and tokens you made for the lab
+Known gaps:    reviewer approvals need a second human and were not tested (the approval count is 0 in our file); git rebase was not tested; we used the gh command for each button, so the screens were not tested
+Next ticket:   ATITHI-017 a robot that builds and tests every change (Session 17)
+```
 
 ## Clean up (do not skip)
 

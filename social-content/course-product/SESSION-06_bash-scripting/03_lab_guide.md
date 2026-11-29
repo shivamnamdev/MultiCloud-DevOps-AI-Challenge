@@ -8,6 +8,31 @@ Companion to `02_script.md`. The script teaches the ideas; this guide is the han
 | **Cost** | Free with the practice container. |
 | **Skill check before you start** | Sessions 3 to 5: paths, permissions, `systemctl`, the first `healthcheck.sh`. |
 
+## Ticket ATITHI-006: routine work, written down and scheduled
+
+**Client asks (Mrs. Mehta):** "Roz ke kaam mujhe haath se na karne padein. Raat ko backup apne aap bane, par ek galat backup mere achhe backup ko mita na de."
+
+**Constraints:** the practice container (free); never test a script with a real `rm -rf` in it (put `echo` in front); remove your test crontab at the end.
+
+**Deliver:** a report script, a roll call of buildings, a release script that stops on failure, an improved health check, and a backup run by `cron`.
+
+**Done when** (what we tested):
+
+| Check | How | Expected |
+|---|---|---|
+| Two classic slips are seen | `name = "Asha"` and an unquoted `$d` | `name: command not found`; `ls -d $d` splits `booking site` into two names |
+| A script stops on the first failure | `release_unsafe.sh` against `release_safe.sh` (with `set -euo pipefail`) | the unsafe one printed every step and exited `0` after a failed step; the safe one stopped with `exit=1` |
+| Number against text | `[[ 95 > 100 ]]` | true, because it compares letters; use `-gt` for numbers |
+| A loop is not eaten | `ssh` inside `while read`, with and without `-n` | without `-n` only `line: one`; with `-n` all three lines |
+| The backup is real and safe | `backup.sh`, then `tar -tzf`; the script's own version run twice with a wrong folder | the listing has `index.html` and `static/app.js`; the script's version shrank a good backup from 211 to 20 bytes; `backup2.sh` builds a `.part` file first and does not |
+| Old backups go | a 10 day old and a 3 day old file | the old one is removed, the newer one kept |
+| Cron behaves differently | a crontab with the backup and test lines | the backup line appeared in the log; `SHELL=/bin/sh`, working folder is the home; an unescaped `%` cuts the line, `\%` works |
+| Two runs do not overlap | `flock -n` on a second run | nothing printed and `exit=1` |
+
+The handover note is at the end, before the final cleanup.
+
+---
+
 ## Before you start
 
 Use an Ubuntu 24.04 machine, or the practice container (the Dockerfile in `lab_files/` adds `cron`, `shellcheck`, `jq` and Python to the one from Session 5):
@@ -299,6 +324,19 @@ Expected (ours): nothing printed and `exit=1` (the second run was refused while 
 - [ ] You removed the test crontab.
 
 ---
+
+### Handover note for ATITHI-006
+
+```
+Ticket:        ATITHI-006 Routine work, written and scheduled
+Built:         info.sh, rollcall.sh, release_safe.sh, an improved healthcheck.sh with a usage line and exit codes, backup2.sh (write to a .part file, check it, then move it), a crontab
+Reach it:      the scripts in lab_files/episode1 to episode4; the cron log is /tmp/backup.log
+Behaviour:     cron runs with SHELL=/bin/sh, your home as the working folder and a short PATH, so use full paths and redirect output to a log; a function whose output you capture must log to stderr; the script's own backup.sh can overwrite a good backup with an empty one, use backup2.sh
+Cost running:  free, all local
+Undo:          crontab -r and check with crontab -l; remove /tmp/backups and the log files; docker rm -f atithi-web1
+Known gaps:    Red Hat cron (crond, /var/log/cron), cron mail, ssh to a real second machine, backups to another disk or S3 (Session 12), and an interactive crontab -e were not tested; one cron run came much later than expected and the reason was not found
+Next ticket:   ATITHI-007 the same routine work in Python (Session 7)
+```
 
 ## Clean up
 

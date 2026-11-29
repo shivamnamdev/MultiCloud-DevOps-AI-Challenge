@@ -8,6 +8,31 @@ Companion to `02_script.md`. The script teaches the ideas; this guide is the han
 | **Cost** | Free with the practice container. If you use a cloud VM, stop it after the lab. |
 | **Skill check before you start** | Session 3: paths, `ls -l`, `cat`, redirects. |
 
+## Ticket ATITHI-004: staff, locks and the SSH gate
+
+**Client asks (Mrs. Mehta):** "Mere staff ko sirf utni hi chaabi mile jitni zaroori ho. Kisi ka kaam har kisi ko dikhna nahi chahiye, aur raat ko bina chaabi ke koi andar na aa sake."
+
+**Constraints:** the practice container (free); passwords are practice passwords only; back up `sshd_config` before editing and keep a second terminal logged in; never leave a broken file in `/etc/sudoers.d/`.
+
+**Deliver:** two staff users in departments, a password rule, `sudo` for one of them, a shared folder, key-only SSH login, and nginx installed.
+
+**Done when** (what we tested):
+
+| Check | How | Expected |
+|---|---|---|
+| The register is understood | `tail -1 /etc/passwd`, then `su asha -c "cat /etc/shadow"` | seven fields with a literal `x` for the password; `/etc/shadow` gives `Permission denied` to a normal user |
+| The group trap is seen | `usermod -G devs asha` without `-a` | `qa` disappears from `id asha` |
+| `sudo` is controlled and logged | `apt-get update` before and after `usermod -aG sudo asha` | `Permission denied` first, then it works; `auth.log` has `COMMAND=/usr/bin/apt-get update` |
+| A broken sudo rule is caught | `visudo -c -f` on a good and a bad file | `parsed OK`, then `syntax error` |
+| Files are locked | `chmod 600 secret.txt`, then `sudo -u kiran cat` | `Permission denied`; a folder with SGID gives new files the group `devs`; the sticky bit refuses a delete in `/tmp` |
+| The key opens the gate | `ssh-keygen`, `ssh-copy-id`, `ssh -o PasswordAuthentication=no` | `logged in as asha by key` |
+| Passwords are really off | set `PasswordAuthentication no`, then `sudo sshd -T` | the password attempt gives `Permission denied (publickey)`, and `sshd -T` says `passwordauthentication no` |
+| The web department answers | `apt-get install -y nginx`, `curl -sI localhost` | `HTTP/1.1 200 OK` |
+
+The handover note is at the end, before the final cleanup.
+
+---
+
 ## Before you start
 
 You need an Ubuntu 24.04 machine where you may use `sudo`. We tested in the practice container from Session 3. If you did not build it, build it now (the Dockerfile is in `lab_files/`):
@@ -333,6 +358,19 @@ Two things to know:
 The boot chain (firmware, GRUB, kernel and `initramfs`, systemd, services, login) is reading only in a container: PID 1 here is `systemd` (`ps -p 1 -o comm=` printed `systemd`), but there is no firmware or bootloader to look at. `/boot` is empty.
 
 ---
+
+### Handover note for ATITHI-004
+
+```
+Ticket:        ATITHI-004 Staff, locks and the SSH gate
+Built:         users asha and kiran, groups devs and qa, a sudo rule, an SGID shared folder, key login, password login off, nginx
+Reach it:      ssh with the key, as the user you made; sudo for asha
+Behaviour:     locking a password does not lock an SSH key (remove the key from authorized_keys to block someone fully); a drop-in file in /etc/ssh/sshd_config.d can override the main file, so always ask sshd -T; a new group needs a fresh login
+Cost running:  free, all local
+Undo:          userdel -r asha and kiran, groupdel devs and qa, remove /srv/devs, restore sshd_config from the backup, docker rm -f atithi-web1
+Known gaps:    the first-connection fingerprint question, chage expiry taking effect over days, a passphrase key and ssh-agent, a real Ubuntu Server VM and a real cloud image's sshd_config.d, and Red Hat differences were not tested; the key was only used locally, not on GitHub
+Next ticket:   ATITHI-005 when the building is slow or down (Session 5)
+```
 
 ## Clean up
 

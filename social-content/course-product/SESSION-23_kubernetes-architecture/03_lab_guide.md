@@ -8,6 +8,29 @@ Companion to `02_script.md`. The script teaches the ideas; this guide is the han
 | **Cost** | Free. The cluster runs inside Docker on your laptop and needs a few GB of memory. Delete it at the end. |
 | **Skill check before you start** | You did Sessions 21 and 22 (containers, the `rooms:slim` image) and can read YAML. |
 
+## Ticket ATITHI-023: one building falls, the site must not
+
+**Client asks (Mrs. Mehta):** "Sale wale din ek building gir jaaye to bhi site chalni chahiye. Aur jab aap patching karo, guest ko pata na chale."
+
+**Constraints:** a local `kind` cluster with three nodes (free, inside Docker); the `rooms:slim` image from Session 22; delete the cluster at the end.
+
+**Deliver:** a Deployment of four pods that survives losing one node, and a planned node maintenance that does not drop the site.
+
+**Done when** (what we saw):
+
+| Check | How | Expected |
+|---|---|---|
+| The cluster is up | `kubectl get nodes` | three nodes `Ready` |
+| A dead node is noticed | stop one worker container, watch `kubectl get nodes` | `NotReady` after about 50 s |
+| Its pods are replaced | `kubectl get pods -o wide` | new pods on the other worker after about 356 s (about 6 minutes) |
+| The control plane is not needed to keep serving | stop the control-plane container, `curl` a pod from a worker | still `200` |
+| Planned maintenance | `kubectl cordon`, then `drain --ignore-daemonsets` | pods recreated on other nodes; the node is `SchedulingDisabled` |
+| A budget protects you | PDB `minAvailable: 4` on 4 replicas | the drain waits until its timeout and moves nothing |
+
+The handover note is at the end, before the final cleanup.
+
+---
+
 ## Before you start
 
 You need Docker, `kubectl` and `kind`. Check:
@@ -148,6 +171,91 @@ So: about **50 seconds** for the cluster to mark the node `NotReady`, then about
 
 Notice the whole story: nobody typed a command to heal anything.
 
+### B3b. Planned maintenance: cordon, drain, and a PodDisruptionBudget
+
+B3 was an accident. Now do it on purpose. Before patching or rebooting a node, you tell Kubernetes to stop using it and to move its pods away **politely**. (Run this on the same `lab23` cluster; start the stopped node again first if you still have it stopped, and wait until `kubectl get nodes` shows all three `Ready`.)
+
+Save as `drain-lab.yaml`:
+
+```yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: web}
+spec:
+  replicas: 4
+  selector: {matchLabels: {app: web}}
+  template:
+    metadata: {labels: {app: web}}
+    spec:
+      containers:
+      - {name: nginx, image: nginx:alpine, readinessProbe: {httpGet: {path: /, port: 80}, periodSeconds: 2}}
+---
+apiVersion: v1
+kind: Pod
+metadata: {name: lonely}
+spec:
+  containers: [{name: c, image: nginx:alpine}]
+```
+
+```bash
+kubectl apply -f drain-lab.yaml
+kubectl rollout status deployment/web
+kubectl get pods -o wide
+```
+
+Pick one worker that runs a `web` pod (below it is `lab23-worker`, use yours):
+
+```bash
+kubectl cordon lab23-worker
+kubectl get nodes
+kubectl get pods -o wide
+```
+
+Expected (ours, on a 4-node test cluster): the node shows `Ready,SchedulingDisabled`, and **no pod moved**. `cordon` only closes the door to new pods. Now drain it:
+
+```bash
+kubectl drain lab23-worker
+```
+
+Our first try failed with `cannot delete DaemonSet-managed Pods (use --ignore-daemonsets to ignore)`. The two pods it names are `kindnet` and `kube-proxy`, which run on every node by design. Add the flag:
+
+```bash
+kubectl drain lab23-worker --ignore-daemonsets
+```
+
+Second failure, if the node runs the bare pod `lonely`: `cannot delete Pods that declare no controller (use --force to override)`. A pod with no Deployment behind it has nobody to recreate it. **We ran it with `--force` and the pod was deleted for good and never came back.** So `--force` is not routine: it means "I accept losing this pod". Check `kubectl get pods` before you use it.
+
+The pods of the Deployment were evicted and recreated on the other nodes. Now bring the node back:
+
+```bash
+kubectl uncordon lab23-worker
+kubectl get pods -o wide
+```
+
+**`uncordon` does not move anything back.** In our run six pods stayed on one node. New pods (we scaled to 8) went to the empty nodes. Spreading old pods again needs a restart (`kubectl rollout restart deployment/web`).
+
+A pod with an `emptyDir` volume has its own failure: `cannot delete Pods with local storage (use --delete-emptydir-data to override)`. Under a Deployment, the flag let the drain through and the new pod started with an **empty** volume, so anything in that volume is gone.
+
+**The PodDisruptionBudget (PDB): "never take more than this many away at once".**
+
+```bash
+kubectl apply -f - <<'EOF'
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata: {name: web-pdb}
+spec:
+  minAvailable: 3
+  selector: {matchLabels: {app: web}}
+EOF
+kubectl get pdb
+```
+
+With 4 replicas and `minAvailable: 3`, our drain moved the pods **one at a time**, waiting for each replacement to be ready. Now set `minAvailable: 4` (change the file and apply again; then the `ALLOWED DISRUPTIONS` column shows `0`) and run `kubectl drain NODE --ignore-daemonsets --timeout=30s`. Ours **kept retrying until the timeout, touched nothing, and left the node cordoned.** A PDB that allows zero disruptions blocks every drain, so in real life it blocks the patch window too. Uncordon the node, then relax or delete the PDB.
+
+Cleanup for B3b: `kubectl delete -f drain-lab.yaml`, `kubectl delete pdb web-pdb`, and `kubectl uncordon` every node you cordoned.
+
+Mnemonic (this mixes up easily): **cordon and drain** move *pods away from a node*; a **taint** (Session 24) is a rule on the node that pods must *accept*. They are different tools.
+
 ### B4. What the control plane going away does
 
 ```bash
@@ -167,6 +275,8 @@ In a first attempt we also stopped one nginx container directly on the worker wi
 - [ ] You can point to the four control-plane parts and the two things that run on every node.
 - [ ] You saw a pod answer while the control plane was off.
 - [ ] You can say, from the table, how long a dead node takes to be noticed and to be replaced.
+- [ ] You can say what `cordon`, `drain` and `uncordon` each do, and why `--force` can lose a pod.
+- [ ] You can say what a PDB with `minAvailable` equal to the replica count does to a drain.
 
 ---
 
@@ -340,6 +450,19 @@ kubectl describe pod two | grep -E '^\s+(web|bad):|State:|Ready:|Image:'
 Expected (ours): `two   1/2   CrashLoopBackOff   1`. In `describe`: container `web` is `Running`, `Ready: True`; container `bad` is `Waiting`, `Last State: Terminated`, `Ready: False`. `READY 1/2` counts containers inside the pod, not pods. Clean up: `kubectl delete pod two`.
 
 ---
+
+### Handover note for ATITHI-023
+
+```
+Ticket:        ATITHI-023 Survive a node failure
+Built:         kind cluster (1 control plane, 2 workers), Deployment of 4 pods, a PodDisruptionBudget for the drain test
+Reach it:      kubectl with context kind-lab23; the app pods answer on their pod IPs inside the cluster
+Behaviour:     dead node marked NotReady in about 50 s; pods replaced after about 6 minutes; uncordon does not move pods back
+Cost running:  free (Docker on your laptop)
+Undo:          kind delete cluster --name lab23 (your rooms:slim image stays)
+Known gaps:    one control plane, local only, no autoscaling, no real load balancer yet (Session 24 covers workloads and GKE)
+Next ticket:   ATITHI-024 sale ke din khud badhe (Session 24)
+```
 
 ## Clean up
 

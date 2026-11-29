@@ -50,6 +50,8 @@ Hamesha truck nahi, hamesha building nahi. Truck tab, jab ek app ko apni depende
 **(Voiceover):**
 Lab. Ubuntu building par Docker Engine ko official documentation ke steps se install karo, kyunki repository ke details badalte rehte hain. Phir `sudo usermod -aG docker $USER`, logout aur login, taaki har command par sudo na lage. Session 4 aur 18 ka sabak yaad rakho: docker group mein hona us building par root jaisa hai. `docker version` mein Client aur Server dono dikhne chahiye, aur `docker info` mein storage driver aur containers ki ginti. Phir `docker run hello-world`. Output dhyaan se padho: Docker ne image dhoondhi, download ki, container chalaya aur message print kiya. Mac par Docker Desktop ek chhoti Linux VM ke andar yahi karta hai.
 
+Is session ka ticket, ATITHI-021. Mrs. Mehta kehti hain: "Mere developer ke laptop par chalta hai, par server par nahi chalta, aisa dobara nahi hona chahiye." Done when: Docker chale, truck ke andar process PID ek dikhe, memory aur CPU ki limit sach mein lagein, memory kill par exit one thirty seven aur OOMKilled true dikhe, aur settings bahar ki file se aayein. Ant mein handover note likhna aur ye bhi ki Linux par ufw ka bypass humne Mac par test nahi kiya.
+
 ### [13:30 – 14:10] Scene 6: Recap aur Bridge
 **[VISUAL: A card: "truck = app + its equipment · shares the building's kernel · namespaces + cgroups · it is a process · docker group = root".]**
 

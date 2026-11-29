@@ -56,6 +56,8 @@ S3 ka bill teen hisson mein aata hai. Ek, storage: kitne box kitne din rakhe. Do
 **(Voiceover):**
 Lab. Console mein ek bucket banao. Naam unique rakho, jaise `atithi-photos-` ke baad apna naam aur ek number. Region wahi jo aapki lab buildings ka hai. Block Public Access on rehne do. Terminal mein `echo "room 101" > front.txt`, phir `aws s3 cp front.txt s3://YOUR-BUCKET/rooms/101/front.txt`, aur `aws s3 ls s3://YOUR-BUCKET/ --recursive` se check karo. Ab ek folder ki kuch photos banao aur `aws s3 sync ./photos s3://YOUR-BUCKET/rooms/` chalao. Sync sirf wo cheezein bhejta hai jo naye ya badli hui hain. Ek box ki jankari, bina use utaare, `aws s3api head-object --bucket YOUR-BUCKET --key rooms/101/front.txt` se dekho: `aws s3` roz ka aasaan aujaar hai, aur `s3api` S3 ki har call seedhi chalata hai. Aakhir mein console se ek object ka URL browser mein kholo. AccessDenied aayega, aur wahi sahi hai: S3 ka default jawab "nahi" hai, aur hum use jaan boojh kar badalenge.
 
+Is session ka ticket, ATITHI-012. Mrs. Mehta kehti hain: "Hotel ki photos safe rakho, galti se delete ho jaye to wapas mil jayein, aur brochure sab ko dikhe par warehouse khulna nahi chahiye." Done when: bina signature ke object par 403 aaye, delete marker hata kar file wapas aaye, presigned link expire ho, HTTPS ke bina signed link na chale, aur CloudFront se page dikhe par seedha S3 address band ho. Ant mein handover note likhna: bucket hatane se pehle har version khaali karna.
+
 ### [14:25 – 15:25] Scene 7: Recap aur Bridge
 **[VISUAL: A card: "bucket = unique name · object = file + info · key = label, not folder · put whole box · durability ≠ availability ≠ backup · bill = storage + requests + data out".]**
 

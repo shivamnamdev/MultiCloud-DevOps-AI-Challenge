@@ -218,7 +218,7 @@ Copy this into your notebook. Next to each need, write the session number when y
 | 5 | New features fast, without breaking the site. | Git, CI/CD, containers, GitOps | |
 | 6 | I must hear about a problem before the guest sees it. | Monitoring, alerts, logs | |
 
-## Ticket and handover note (used from Session 8 on)
+## Ticket and handover note (used from Session 1 on; the first one that needs a cloud account is Session 8)
 Every ticket has: **Client asks, Constraints, Deliver, Done when** (checks you run with commands). After the lab you write a **handover note**:
 
 ```

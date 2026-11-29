@@ -24,6 +24,30 @@ Companion to `02_script.md`. The script teaches the ideas; this guide is the han
 | **Cost** | Free here. On real AWS, alarms, custom metrics, log storage and Lambda calls each have a small charge. Remove the nightly schedule when you finish, or it keeps running. |
 | **Skill check before you start** | Sessions 7 (boto3, `requests`), 8, 9 (the emulator setup, roles), 12 (S3). Docker installed. |
 
+## Ticket ATITHI-015: tell me before guests notice, and do the small jobs for me
+
+**Client asks (Mrs. Mehta):** "Koi problem ho to pehle mujhe pata chale, guest ko nahi. Aur jo chhote kaam roz hote hain, jaise dev servers raat ko band karna, wo apne aap ho jayein."
+
+**Constraints:** region `ap-south-1`; Lambda roles with the basic execution policy, plus one narrow policy for stop-dev, which may stop only dev buildings; delete the alarms, functions, roles and topics the same day.
+
+**Deliver:** alarms that notify a topic, logs with a metric filter, and three small Lambda functions.
+
+**Done when** (what we saw on real AWS):
+
+| Check | How | Expected |
+|---|---|---|
+| A custom-metric alarm works | send a high, then a low value | `INSUFFICIENT_DATA`, then `ALARM` about 93 seconds after the high value, then `OK` about 63 seconds after the low one; the message lands in the queue |
+| A CPU alarm works | `stress-ng --cpu 2` with detailed monitoring | `ALARM` about 2 min 45 s after the load starts (`82.7`), `OK` about 3 minutes after it stops |
+| The topic needs permission | SNS to an SQS queue with no queue policy | the publish succeeds and nothing arrives; with the policy the message arrives |
+| Lambda runs | `invoke --log-type Tail` | cold call: `Init Duration 65 ms`, `Billed Duration 67 ms`; warm call: `Billed Duration 2 ms`; 512 MB is no faster |
+| The S3 trigger is precise | add the permission first, then the notification | only `uploads/*.jpg` fires it; `room 202.jpg` arrives decoded |
+| The nightly job is careful | run stop-dev with dev and prod buildings | only the running dev building is stopped |
+| Schedules are strict | a five-field cron | rejected; the six-field `cron(0 20 * * ? *)` is accepted |
+
+The handover note is at the end, before the final cleanup.
+
+---
+
 ## Before you start
 
 ```bash
@@ -232,6 +256,19 @@ Not tested: retries, dead-letter queues, idempotency, concurrency, and a loop wh
 - [ ] You know the function never ran **inside** the emulator.
 
 ---
+
+### Handover note for ATITHI-015
+
+```
+Ticket:        ATITHI-015 Early warning and small jobs
+Built:         CloudWatch alarms to an SNS topic, a log group with retention and a metric filter, three Lambda functions (greeting, S3 handler, stop-dev) with a basic role, a schedule
+Reach it:      CloudWatch alarms and log groups; the function logs
+Behaviour:     an alarm takes 1 to 3 minutes to move; a new S3 notification took several minutes to become active; a tiny function is not faster with more memory
+Cost running:  alarms and logs cost a little; Lambda is billed per call and per millisecond; the test buildings bill hourly
+Undo:          delete alarms, rules, functions, roles and policies, topics and queues, log groups, and the test buildings
+Known gaps:    email delivery, billing alarms and Budgets, dead-letter queues, retries and concurrency were not tested
+Next ticket:   ATITHI-016 the blueprints in Git (Session 16)
+```
 
 ## Clean up
 

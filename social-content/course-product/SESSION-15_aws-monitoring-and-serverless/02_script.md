@@ -50,6 +50,8 @@ Alarm ek meter par nazar rakhta hai aur ek shart likhta hai: "agar CPU 70 se upa
 **(Voiceover):**
 Lab. Ek lab building par CloudWatch mein alarm banao: `CPUUtilization` 60 se upar, ek minute ke period par, ek reading ke liye. Detailed monitoring on karo taaki jaldi dikhe, kyunki wo paisa leti hai. Building mein SSH karo, `sudo apt install -y stress`, phir `stress --cpu 2 --timeout 300`. Kuch minute mein alarm ALARM state mein chala jaayega. Stress band hone par wapas OK. Abhi action nahi laga, wo agle episode mein. Aakhir mein Session 10 ke Auto Scaling ki baat yaad karo: wahi alarm ka ghanta hai jo "ek aur building kholo" kehta hai. Test ke baad detailed monitoring band kar do.
 
+Is session ka ticket, ATITHI-015. Mrs. Mehta kehti hain: "Koi problem ho to pehle mujhe pata chale, guest ko nahi, aur chhote roz ke kaam apne aap ho jayein." Done when: custom metric ka alarm ALARM aur phir OK ho, CPU alarm load par jale, SNS se queue tak message aaye, Lambda chale aur uska cold start dikhe, aur stop-dev sirf chalti hui dev building band kare. Ant mein handover note likhna aur saaf likhna ki email delivery test nahi hui.
+
 ### [13:30 – 14:10] Scene 6: Recap aur Bridge
 **[VISUAL: A card: "metric = namespace + name + dimension · agent for memory and disk · four things to watch · alarm states · every alarm has an owner".]**
 

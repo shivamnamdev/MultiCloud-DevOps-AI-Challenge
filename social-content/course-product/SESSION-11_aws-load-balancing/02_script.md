@@ -49,6 +49,8 @@ Ek chhoti par aham baat. Jab marshal guest ko building tak bhejta hai, to buildi
 
 **(Voiceover):**
 Lab ki taiyaari. Do buildings launch karo, alag alag towers mein, yaani alag AZ mein. User data wahi jo Session 8 mein tha, par page mein building ka naam:
+
+Is session ka ticket, ATITHI-011. Mrs. Mehta kehti hain: "Guest ko ek hi address pata ho, aur ek building kharab ho jaye to guest ko pata na chale." Done when: load balancer active ho aur das requests do buildings mein paanch paanch baantein, buildings sirf load balancer se hi sunein, ek building ka nginx band karo to kuch der baad saari requests doosri se aayein, aur group use badal de. Ant mein handover note likhna aur ye bhi ki kuch second ke liye 502 dikh sakta hai.
 ```bash
 #!/bin/bash
 apt-get update -y

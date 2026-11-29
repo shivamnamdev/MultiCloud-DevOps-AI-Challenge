@@ -24,6 +24,30 @@ Companion to `02_script.md`. The script teaches the ideas; this guide is the han
 | **Cost** | Free here. A real NAT gateway bills by the hour plus data, and an Elastic IP that is not in use bills too; delete them first. |
 | **Skill check before you start** | Sessions 4, 5 (SSH, ports), 8 (the emulator setup, security groups). Docker installed. |
 
+## Ticket ATITHI-014: a private back office that only the right doors reach
+
+**Client asks (Mrs. Mehta):** "Guest ka data aise kamre mein rahe jahan bahar se koi seedha na pahunch sake. Par hamari team andar kaam kar sake."
+
+**Constraints:** region `ap-south-1`, two zones; campus `10.0.0.0/16`; a NAT gateway and an Elastic IP bill while they exist; delete everything in order the same day.
+
+**Deliver:** a campus with two public and two private wings, an internet gateway, a NAT gateway, a gatehouse, a private building, a security group chain and a peering with a second campus.
+
+**Done when** (what we saw on real AWS):
+
+| Check | How | Expected |
+|---|---|---|
+| Address rules are enforced | wrong ranges | `InvalidSubnet.Range`, `InvalidSubnet.Conflict`; the smallest wing is `/28` |
+| The private building can call out, but nobody calls in | `curl https://example.com` from it, through the gatehouse | `HTTP/2 200`, and its outside address is exactly the NAT's Elastic IP; from the laptop straight to its private address the connection times out |
+| The route matters | delete the `0.0.0.0/0` route, then put it back | `curl` times out (exit 28), then works again |
+| The database door is narrow | port 5432 from the app's group | open from the app, blocked from the gatehouse |
+| Network ACLs are stateless | allow port 22 in but not the replies | it times out until the outbound rule is added |
+| Peering needs everything | ping across the two campuses | 100% loss with peering only, with a one-sided route, or with routes but no ICMP rule; 0% loss only with all three |
+| Deletion has an order | `delete-vpc` with parts left | `DependencyViolation` |
+
+The handover note is at the end, before the final cleanup.
+
+---
+
 ## Before you start
 
 ```bash
@@ -201,6 +225,19 @@ aws ec2 create-route --route-table-id $R2 --destination-cidr-block 10.0.0.0/16 -
 - [ ] You know the emulator's two blind spots: the blackhole route, and overlapping peering.
 
 ---
+
+### Handover note for ATITHI-014
+
+```
+Ticket:        ATITHI-014 Private back office
+Built:         VPC 10.0.0.0/16, two public and two private wings in two zones, internet gateway, NAT gateway, a gatehouse and a private building, security group chain, a custom network ACL, a peering to a second campus
+Reach it:      SSH to the gatehouse, then jump to the private building with a config file (IdentityFile and ProxyJump) or an agent
+Behaviour:     private wings reach the internet only through the NAT; without it they cannot even call AWS APIs unless there is a VPC endpoint; deleting the NAT leaves the route as blackhole and the Elastic IP stays allocated
+Cost running:  the NAT gateway and the Elastic IP bill hourly
+Undo:          delete in order: NAT, release the Elastic IP, detach and delete the internet gateway, delete wings, route tables, security groups, then the campus
+Known gaps:    Session Manager, ssh -A, VPN, Transit Gateway and VPC endpoints were not tested; overlapping peering ends in a failed state instead of being refused at once
+Next ticket:   ATITHI-015 see problems before guests do, and run small jobs (Session 15)
+```
 
 ## Clean up
 

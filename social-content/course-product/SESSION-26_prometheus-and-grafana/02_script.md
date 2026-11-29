@@ -50,6 +50,8 @@ Naapna kaafi nahi, ek target bhi chahiye. SLI, Service Level Indicator, wo numbe
 **(Voiceover):**
 Lab (paper). `bookings-service` aur `rooms-service` ke liye teen cheezein likho. Ek SLI: success rate, aur 95th percentile latency. Ek SLO, jaise "tees din mein 99.5 percent successful, aur 95 percent request 300 ms se kam." Aur error budget ko minutes mein badlo: 99.9 percent ka matlab tees din mein lagbhag 43 minute ki chhoot. Phir sochkar likho ki bookings ka SLO rooms ke SLO se zyada sakht kyun hona chahiye. Guest rooms ki list dheemi dekh kar ruk sakta hai, par booking ke beech mein error aaye to wo seedha chala jaata hai. Aur koi bhi SLO bina is jawab ke ki "isko kaun dekhega" adhoora hai.
 
+Is session ka ticket, ATITHI-026. Mrs. Mehta kehti hain: "Guest ko problem dikhne se pehle mujhe pata chal jaye." Done when: Prometheus ko rooms service dikhe, tum ek asli sawaal pooch sako jaise error rate, ek alert kharab release par jale, aur rollback ke baad wo wapas ho. Ant mein handover note likhna, aur usme saaf likhna ki alert abhi phone par nahi jaata.
+
 ### [13:55 – 14:25] Scene 6: Recap aur Bridge
 **[VISUAL: A card: "metrics = what, logs = why, traces = where · golden signals · RED and USE · SLI measure, SLO target, error budget decides release speed".]**
 

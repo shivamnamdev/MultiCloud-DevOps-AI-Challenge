@@ -50,6 +50,8 @@ LLM kahan achha hai: log ke tukde ka saransh, anjaan error ka matlab, timeline s
 **(Voiceover):**
 Lab (kaagaz par): ek kalpanik incident ke bees alerts: records office ki latency, bookings ke 5xx, queue lag, frontend errors, aur do disk ke jo pehle se chal rahe the. Unhe time aur dependency se group karo. Pehla alert kaun sa tha? Kaun sa sirf shor tha? Root cause kya ho sakta hai, aur kya saboot hai? Phir har group ke saamne likho ki Session 26 ke runbook ki kaun si line lagegi. Ye haath se kiya hua kaam hi samjhata hai ki correlation ka asli maqsad kya hai: manager ko ek incident dikhana, bees alert nahi. Agle episode mein isi kaam ka ek chhota hissa code mein karte hain.
 
+Is session ka ticket, ATITHI-033. Mrs. Mehta kehti hain: "Raat ko do hazaar alert aate hain aur koi dekhta nahi. Mujhe ek madadgaar chahiye jo pehle batayen ki asli baat kya hai, par wo khud kuch bigad na sake." Done when: bees alert ek incident ban jayein, detector asli Prometheus par kaam kare, restart helper sirf insaan ki ijazat se chale aur har koshish log mein likhi jaye, aur hatch sirf padh sake, likh nahi. Ant mein handover note likhna: abhi kisi asli assistant ne hatch use nahi kiya, ye gap likh dena.
+
 ### [13:50 – 14:20] Scene 6: Recap aur Bridge
 **[VISUAL: A card: "AIOps = less noise, more insight · correlation, anomaly, hints, summaries · data first · LLM for words, code for math · show the evidence".]**
 

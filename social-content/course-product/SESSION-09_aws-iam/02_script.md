@@ -55,6 +55,8 @@ Console mein click karna samajhne ke liye theek hai, par staff ko ek baar nahi, 
 **(Voiceover):**
 Lab. IAM console mein ek group banao, `Developers`, aur usme `AmazonEC2ReadOnlyAccess` lagao. Phir ek user banao, jaise `asha-aws`, taaki Linux ki `asha` se alag dikhe, aur use group mein daalo. User ko console password do aur MFA lagao. Ab ek private window mein account alias wale URL se asha ke naam se sign in karo. EC2 ke page par jao. Aap buildings dekh sakte ho, par launch ya terminate karne par "not authorized" aayega. Yahi authorization ka asli maza hai. Account ID aur alias dono kisi se bina soche share mat karo, aur root se wapas isi tarah kaam karna band kar do.
 
+Is session ka ticket, ATITHI-009. Mrs. Mehta kehti hain: "Sirf meri team andar aaye, har banda sirf wahi dekhe jo uska kaam hai, aur koi chaabi leak ho jaye to uska asar turant band ho." Done when: letter group par laga ho, bucket ka letter exact ho, Deny hamesha jeete, role ka trust policy galat user ko mana kare, server bina kisi stored key ke S3 padhe, aur ek key ko Inactive karne par kuch second baad InvalidClientTokenId aaye. Ant mein handover note likhna aur saaf likhna ki emulator permissions enforce nahi karta.
+
 ### [14:35 – 15:30] Scene 7: Recap aur Bridge
 **[VISUAL: A card: "User · Group · Policy · Role · MFA". Under it, small: "staff · department · permission letter · duty badge · second lock".]**
 

@@ -18,6 +18,31 @@ Starter files: `lab_files/terraform/main.tf`, `lab_files/rooms-service/` (a tiny
 
 ---
 
+## Ticket ATITHI-030: the same business on another landlord
+
+**Client asks (Mrs. Mehta):** "Kal ko hum doosre cloud par bhi ja sakte hain. Mujhe bharosa chahiye ki jo hamne seekha wo wahan bhi chalega, aur wahan bhi bill haath se bahar na jaye."
+
+**Constraints:** a new Azure free account (region Central India); set a budget first; AKS and its load balancer bill while they exist, so do Part C in one sitting and delete the group; do not paste your subscription or tenant IDs anywhere.
+
+**Deliver:** an AWS-to-Azure translation table, a resource group with guardrails, the same Terraform workflow on Azure, a container registry with a small AKS cluster running `rooms-service`, and an Azure DevOps pipeline with an approval on `prod`.
+
+**Done when** (what we saw on a real Azure account):
+
+| Check | How | Expected |
+|---|---|---|
+| You can translate | a table of AWS, Azure and GCP names | filled from the real portal, row by row |
+| A storage account is private by default | `az storage account show` | `Standard_LRS`, public blob access `False`, `TLS1_2` |
+| A lock protects the group | `az lock create`, then try to delete | `(ScopeLocked) ... cannot perform delete operation` |
+| A policy enforces a rule | require an `owner` tag | the untagged resource is refused with `RequestDisallowedByPolicy`; the tagged one is created; older resources are untouched |
+| Terraform works the same way | `plan`, `apply`, change a tag by hand, `plan` | `Plan: 2 to add`, `Apply complete! Resources: 2 added` (the storage account took 1 min 22 s), then `~ "owner" = "someone-else" -> ...` |
+| AKS runs the service | ACR, `az aks create`, `kubectl apply` | cluster ready in 5 min 20 s; `rooms-service` answers behind a load balancer |
+| Nothing is left billing | delete the resource group | gone in about 6 minutes, including the node group `MC_...` |
+| The pipeline asks before prod | a three-stage pipeline with an approval | `DeployProd` waits until you approve |
+
+The handover note is at the end, before the final cleanup.
+
+---
+
 ## Part A: the translation table (Episode 1)
 
 Fill your own table from the real Azure portal. This is our starting point; check every row yourself.
@@ -301,6 +326,19 @@ On the repo, **Branches, main, ... , Branch policies**: require **1 reviewer**. 
 Stop and unregister the agent (D4), revoke your token in the portal and delete `~/.azdo_pat`, and cancel any waiting run. The organization and the project cost nothing; you can keep them for Session 20-style practice or delete the project in **Project settings, Overview, Delete**.
 
 ---
+
+### Handover note for ATITHI-030
+
+```
+Ticket:        ATITHI-030 Same business on Azure
+Built:         a resource group with a delete lock and a tag policy, a storage account by Terraform (azurerm), a container registry, a one-node AKS cluster, an Azure DevOps pipeline with Build, DeployDev and DeployProd, an environment approval, a branch policy
+Reach it:      az CLI and kubectl (use a separate kubeconfig file); the Azure DevOps project
+Behaviour:     the policy only checks new resources; a pipeline must be permitted to use an agent pool and each environment the first time; a new organization has no free hosted minutes, so we used one self-hosted agent
+Cost running:  AKS and its load balancer bill while they exist (ours lived about 12 minutes); the storage account costs pennies
+Undo:          az group delete for rg-aks (it also removes the MC_ group); remove the lock before deleting rg-demo; delete the Azure DevOps project; never share subscription or tenant IDs
+Known gaps:    Key Vault, managed identities, Azure Monitor, VMs and VNets, Azure SQL and PostgreSQL, App Service, Bicep, Terraform state in Blob Storage, Boards and Artifacts were not tested; the free-offer amounts were not confirmed, so read your own offer page
+Next ticket:   ATITHI-031 the capstone pipeline (Session 31)
+```
 
 ## If something goes wrong
 

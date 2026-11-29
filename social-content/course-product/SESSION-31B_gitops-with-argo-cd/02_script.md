@@ -50,6 +50,8 @@ Argo CD site supervisor ka asli naam hai, aur wo campus ke andar apne ek wing `a
 
 **(Voiceover):**
 Lab. Session 23 ka `kind` cluster banao: `kind create cluster --name argo`. Phir:
+
+Is session ka ticket, ATITHI-031B. Mrs. Mehta kehti hain: "Naya feature jaldi aaye, par site tootay nahi, aur raat ko koi haath se kuch badal de to wo apne aap theek ho jaye." Done when: Application vault ke folder ko follow kare, haath ka badlaav selfHeal se wapas ho, ek commit sirf dev badle, aur kharab release `git revert` se theek ho. Ant mein handover note likhna.
 ```bash
 kubectl create namespace argocd
 kubectl apply -n argocd --server-side --force-conflicts \
@@ -164,6 +166,8 @@ Promotion ka matlab hai wahi edition label pehle dev mein, aur jab dev theek ho,
 
 **(Voiceover):**
 Ab jaan-boojh kar kharab release: edition label jo depot mein hai hi nahi. Application dikhata hai Synced, kyunki campus vault jaisa hi hai, par Health Progressing, kyunki naya pod `ImagePullBackOff` mein hai. Rolling update ki wajah se purane pods abhi guests ko serve kar rahe hain. Synced ka matlab sahi nahi hota, vault jaisa hota hai. Rollback ka natural tareeka vault mein hai: `git revert` aur push. Hamare test mein revert ke kuch seconds baad Application wapas Healthy tha. Ek jaal: `argocd app rollback rooms 1` auto-sync ke saath mana hai, error aata hai ki rollback cannot be initiated when auto-sync is enabled, kyunki supervisor use turant undo kar deta. Isliye rollback hamesha vault ka badlaav hai. `argocd app history rooms` purane syncs ki list dikhata hai.
+
+Kharab release se bachne ke do aur tareeke, jo lab guide mein optional hain. Blue-green: purana aur naya version dono chalte hain, aur Service ka selector ek se doosre par badal do. Hamare test mein chaalis mein se chaalis requests naye version par chali gayin, aur selector wapas karte hi sab purane par. Yehi turant rollback hai, bas ek line ka badlaav, aur GitOps mein wo line vault mein jaati hai. Ek baat: patch ke turant baad ek baar purana jawab dikha, to kuch second ruk ke check karo. Canary: naye version ke sirf kuch pods. Plain Service sirf pods ki ginti se baantti hai: das mein se ek pod par do sau mein se satrah requests, yaani saade aath percent, aur teen mein se ek par chhattis percent. To paanch percent chahiye to bees mein ek pod. Sahi percent ke liye Gateway API ya service mesh chahiye, jo hamne nahi aazmaya.
 
 ### [09:45 – 12:10] Scene 5: Secrets Vault Mein Nahi
 **[VISUAL: A Kubernetes Secret manifest with a base64 value, crossed out in red in the config vault. Next to it three sealed options: an encrypted secret that only the cluster can open, a reference to a cloud secret manager, and an encrypted file with a team key.]**

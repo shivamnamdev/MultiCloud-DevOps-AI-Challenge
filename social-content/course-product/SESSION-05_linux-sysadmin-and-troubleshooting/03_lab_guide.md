@@ -8,6 +8,29 @@ Companion to `02_script.md`. The script teaches the ideas; this guide is the han
 | **Cost** | Free with the practice container. A cloud VM can bill: stop it afterwards. |
 | **Skill check before you start** | Sessions 3 and 4: the shell, `grep` and pipes, `sudo`, file permissions. |
 
+## Ticket ATITHI-005: when the building is slow or the site is down
+
+**Client asks (Mrs. Mehta):** "Kabhi site na khule ya building dheemi lage, to aap batao ki kyun, aur ek chhoti jaanch roz chale jo pehle hi bata de."
+
+**Constraints:** the practice container (free); change one thing at a time; copy a config before breaking it; allow SSH before you turn a firewall on.
+
+**Deliver:** a manager's round of the building, a service you broke and fixed from its log, a network and firewall check, and a health-check script.
+
+**Done when** (what we tested):
+
+| Check | How | Expected |
+|---|---|---|
+| A busy process is caught and stopped | `yes > /dev/null &`, `kill -STOP`, `kill -CONT`, `kill` | `R` at 100 percent CPU, then `T`, then `R`, then gone (count 0) |
+| A zombie is understood | fork a child that exits, then `kill -9` the zombie, then kill its parent | the zombie stays `Z` after `kill -9` and is gone after its parent is killed |
+| Reload and restart differ | MainPID before and after each | the PID stays the same after `reload` and changes after `restart` |
+| A broken config is found from the log | remove a `;` in `nginx.conf`, `nginx -t`, `journalctl -u nginx` | `[emerg] ... invalid number of arguments ... nginx.conf:3` while the slip is on line 2; after restoring, `syntax is ok` and `active` |
+| The firewall is the cause | `curl` inside and from a second container, then `ufw allow 80/tcp` | inside `200`, outside `000`; after the rule, outside `200` |
+| The check script tells the truth | `./healthcheck.sh` with nginx up, stopped, and a 1 percent limit | exit 0, then exit 1 with `FAIL nginx`, then exit 1 with `FAIL disk` |
+
+The handover note is at the end, before the final cleanup.
+
+---
+
 ## Before you start
 
 We used the practice "building" from Sessions 3 and 4: Ubuntu 24.04 in a container with systemd, `sshd`, `rsyslog`, `ufw` and `nginx` installed on top. The Dockerfile is in `lab_files/`.
@@ -314,6 +337,19 @@ The last run lowers the "full" threshold to 1% to prove the disk branch can fail
 - [ ] You tested the failing path on purpose.
 
 ---
+
+### Handover note for ATITHI-005
+
+```
+Ticket:        ATITHI-005 Slow or down: find out why
+Built:         a manager's round (uptime, free, df, top, ps), a fixed nginx config, a ufw rule for port 80, healthcheck.sh
+Reach it:      the practice container, or your VM; ./healthcheck.sh gives exit 0 when well and 1 when not
+Behaviour:     nginx -t names the line where the parser noticed, so look one line above; allow OpenSSH before ufw enable; a health check that cries wolf is as bad as none, so test both the pass and the fail path
+Cost running:  free, all local
+Undo:          sudo ufw --force disable; restore nginx.conf from the copy; remove test netplan files; docker rm -f atithi-web1
+Known gaps:    a real VM under real memory pressure, netplan try and apply, logrotate actually rotating, the D process state, a real out-of-memory kill, cloud security groups, and the Red Hat tools (nmcli, firewalld) were not tested; in a container uptime and free describe the shared Docker VM
+Next ticket:   ATITHI-005B more space, a second kind of building, and the extra locks (Session 5B)
+```
 
 ## Clean up
 

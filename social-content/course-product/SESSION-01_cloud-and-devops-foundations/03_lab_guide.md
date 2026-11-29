@@ -14,6 +14,30 @@ Companion to `02_script.md`. The script teaches the ideas; this guide is the han
 
 ---
 
+## Ticket ATITHI-001: why rent, where to rent, and how to keep the bill in sight
+
+**Client asks (Mrs. Mehta):** "Sale ke din hazaar ki jagah pachaas hazaar guest aate hain. Saal bhar ke liye itne bade servers kharidna mujhe samajh nahi aata. Kahan se kiraye par lein, aur kharcha bina bataye na badhe."
+
+**Constraints:** no cloud account is needed for most of this; the AWS calls are read-only; never show your account number in a screenshot; read each provider's free-offer page on the day you sign up.
+
+**Deliver:** a one-page note with the idle-server sum, the region you would pick and why, a day-one billing alert plan, and your own starting numbers for how your team releases.
+
+**Done when** (what we tested):
+
+| Check | How | Expected |
+|---|---|---|
+| The pain is measured | the sale-day sum on paper | 50 servers owned, 49 idle for 363 days, about 2.5 percent used on average |
+| Virtualization is seen | `sysctl -n kern.hv_support`, `docker info` | `1`, and a hidden Linux VM with its own kernel |
+| A container is not a VM | `docker run --rm alpine true` three times, `uname -sr` inside and outside | 0.14 to 0.18 seconds each; a Linux kernel inside a Mac |
+| The regions are counted | `aws ec2 describe-availability-zones` | Mumbai 3, Singapore 3, Ireland 3, N. Virginia 6 |
+| Two region traps are known | a region not switched on; zone names across accounts | `AuthFailure: AWS was not able to validate the provided access credentials`; our `ap-south-1a` was `aps1-az1`, so compare Zone IDs |
+| A billing alert exists | `aws budgets describe-budgets` | a zero-spend budget that alerts when actual cost is more than 0.01 USD |
+| Release health is measured | the table of five DORA numbers | 10 releases with 3 unplanned give a rework rate of 30 percent |
+
+The handover note is at the end, before the final cleanup.
+
+---
+
 ## Part A: servers, virtualization, and your first VM (Episode 1)
 
 ### A1. Feel the over-provisioning problem (pen and paper, 10 min)
@@ -175,6 +199,19 @@ Also: a GitHub account (Session 16B), a mail address you check, and **no cloud a
 On one page draw Atithi Hotels' three zoom levels and put every tool you have heard of into the right one (Linux, Bash, Python; AWS, Azure, GCP, Terraform, Ansible; Git, Jenkins, GitHub Actions, Docker, Kubernetes, Prometheus, Grafana). You will redraw it at the end of the course and see the difference.
 
 ---
+
+### Handover note for ATITHI-001
+
+```
+Ticket:        ATITHI-001 Why rent, where, and the bill
+Built:         a paper sum, a region choice with reasons, a billing-alert plan, a table of five DORA numbers, a map of the three zoom levels
+Reach it:      your notebook; the read-only aws calls in Part B
+Behaviour:     not every region is switched on (the error says AuthFailure, not disabled); zone names differ between accounts; free offers change, so read the page on the day you sign up
+Cost running:  free; nothing was created in any cloud
+Undo:          nothing to delete; if you booted a VM, shut it down and remove its 20 GB disk file
+Known gaps:    VirtualBox, UTM and Multipass were not installed or booted; creating a budget alert, signing up for Azure or Google Cloud, the current Azure offer and every console screen were not tested; AWS's own pages disagree on when credits expire, so read your Credits page
+Next ticket:   ATITHI-002 a helper that is fast but must be checked (Session 2)
+```
 
 ## Clean up
 

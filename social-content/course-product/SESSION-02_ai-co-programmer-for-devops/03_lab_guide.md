@@ -35,6 +35,30 @@ docker run --rm -v "$PWD":/w ghcr.io/yannh/kubeconform:latest -summary /w/FILE.y
 
 ---
 
+## Ticket ATITHI-002: a fast helper whose answers are always checked
+
+**Client asks (Mrs. Mehta):** "Aapki team AI se kaam jaldi karegi, ye achha hai. Par uski galat salah se meri site ko nuksan nahi hona chahiye."
+
+**Constraints:** free; Docker installed; every command here is read-only, a dry run, or an `echo` twin, so nothing real is deleted or created; never paste secrets into an assistant.
+
+**Deliver:** a checklist you can run on any answer from an assistant, and a pull request template that asks "AI-assisted?".
+
+**Done when** (what we tested):
+
+| Check | How | Expected |
+|---|---|---|
+| A made-up flag is caught | `docker run --max-memory ...` and `docker run --help` | `unknown flag: --max-memory`, while `--memory` and `--cpus` exist |
+| A limit really works | `docker run --memory 32m` with a program that wants 200 MB | `exit=137`, `OOMKilled=true`, and `cpu.max` of `50000 100000` for half a CPU |
+| A question with no answer is spotted | "AWS CLI flag for instances older than 7 days" | there is no such flag; a `--query` on `LaunchTime` works, and an unquoted date gives `Bad value for --query` |
+| A dry run is a rehearsal | `aws ec2 run-instances --dry-run` | `DryRunOperation`, and it said the same for a huge `p5.48xlarge`, because quota and cost are not checked |
+| A dangerous script is caught | `bash -n`, `shellcheck`, then the `echo` twin with an empty argument | `bash -n` says OK; shellcheck gives `SC2115`; the twin lists every top-level folder; `${DIR:?}` stops it with exit 1 and `set -u` does not stop an empty argument |
+| Files are checked without a cluster | `kubeconform`, `terraform plan`, `ansible-playbook --check` | `Valid: 1, Invalid: 1`; `Plan: 1 to add` and nothing created; `changed=1` and the file not created |
+| AI work goes through review | a branch, a pull request with the `AI-assisted?` question | the pull request merged only after `html-check` went green on a protected `main` |
+
+The handover note is at the end, before the final cleanup.
+
+---
+
 ## Part A: catch a made-up flag (Episode 1)
 
 ### A1. Ask your assistant, then grade it
@@ -234,6 +258,19 @@ What we saw, and what to copy:
 4. Check the file offline: `kubeconform` said `Valid: 1`. The pipeline (`html-check`) ran and went green, and the PR merged only after that. Because `main` was locked, the change could not skip the review.
 
 ---
+
+### Handover note for ATITHI-002
+
+```
+Ticket:        ATITHI-002 Helper answers are always checked
+Built:         an answer-checking routine (help text, dry run, linter, plan, check mode), a prompt scorecard, the risky_demo_echo.sh and fixed.sh pair, a pull request template with an AI-assisted question
+Reach it:      lab_files/ next to the guide; the checks run from Docker images
+Behaviour:     a dry run checks permissions and syntax, not quota or cost; kubectl dry-run needs a reachable cluster, so use kubeconform without one; gh pr create --fill does not use the template, so fill it on purpose; text from a log is data, never an instruction to an assistant that has tools
+Cost running:  free; nothing runs in the cloud
+Undo:          docker image rm python:3.12-alpine if you like; delete the practice repo and branch after Session 16B
+Known gaps:    no named AI product was run through the labs, so answers, review quality and injection behaviour are untested; kubectl --dry-run=client with a cluster, --dry-run=server, an agent editing files itself, and the template appearing in the browser were not tested
+Next ticket:   ATITHI-003 the first walk through a Linux building (Session 3)
+```
 
 ## Clean up
 

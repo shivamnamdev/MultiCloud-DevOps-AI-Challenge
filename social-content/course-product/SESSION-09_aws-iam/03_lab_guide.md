@@ -25,6 +25,30 @@ Companion to `02_script.md`. The script teaches the ideas; this guide is the han
 | **Cost** | Free on the emulator. IAM itself is free on real AWS. |
 | **Skill check before you start** | Session 8 (the emulator setup, `aws sts get-caller-identity`), Session 4 (users and groups on Linux). |
 
+## Ticket ATITHI-009: only my team gets in, and only where they should
+
+**Client asks (Mrs. Mehta):** "Sirf meri team andar aaye, aur har banda sirf wahi dekhe jo uska kaam hai. Aur koi purani chaabi leak ho jaye to uska asar turant band ho."
+
+**Constraints:** practise the policy logic on the free emulator, but do the enforcement parts on a real account with a throwaway user named `atithi-*`; never create keys for the root account; delete the users, roles and keys afterwards.
+
+**Deliver:** a group with a small permission letter, a least-privilege bucket letter, a role that a server can use without any stored key, and a key you can switch off.
+
+**Done when** (what we saw on real AWS, ap-south-1):
+
+| Check | How | Expected |
+|---|---|---|
+| Letters are attached to a group, not a person | `simulate-principal-policy` | Describe `allowed`, Run `implicitDeny` |
+| A bucket letter is exact | simulate GetObject, DeleteObject, ListBucket | GetObject `allowed`, DeleteObject `implicitDeny`, and ListBucket `implicitDeny` if the letter only names the objects |
+| A Deny wins | add a Deny letter | `explicitDeny` |
+| MFA can be required | an MFA condition | MFA true `allowed`; false or missing `implicitDeny` |
+| A role has a trust policy | `sts assume-role` on a role that trusts only EC2 | `AccessDenied ... not authorized to perform: sts:AssumeRole`; a role that names your user gives an `ASIA` key valid for 1 hour |
+| A server needs no stored key | launch with an instance profile | no `~/.aws` folder; `aws sts get-caller-identity` shows `assumed-role/atithi-s3-read/...`; `run-instances --dry-run` is refused |
+| A leaked key can be switched off | `update-access-key --status Inactive` | still works for about 5 seconds, then `InvalidClientTokenId` |
+
+The handover note is at the end, before the final cleanup.
+
+---
+
 ## Before you start
 
 ```bash
@@ -232,6 +256,19 @@ The emulator forgets everything when it is removed. On real AWS, delete the user
 - [ ] No key file or `assumed.json` is left in your folder.
 
 ---
+
+### Handover note for ATITHI-009
+
+```
+Ticket:        ATITHI-009 Staff access with IAM
+Built:         a group and a user (atithi-developers, atithi-asha), a read-only letter, an exact bucket letter, an EC2 role (atithi-s3-read) with an instance profile, a key drill
+Reach it:      sign-in as the IAM user; servers get temporary credentials from the metadata service
+Behaviour:     permissions come from the group; a Deny always wins; role credentials rotate by themselves; a switched-off key stops working after a few seconds
+Cost running:  IAM itself is free; the one test EC2 instance bills by the hour, so delete it the same day
+Undo:          remove the user from the group, delete keys, users, group, roles, instance profile and policies; run the credential report to check
+Known gaps:    console sign-in, real MFA, CloudTrail leak drill and Access Analyzer were not run; the emulator does not enforce permissions, so enforcement was proven only on real AWS
+Next ticket:   ATITHI-010 a server that scales and keeps its disk (Session 10)
+```
 
 ## If something goes wrong
 

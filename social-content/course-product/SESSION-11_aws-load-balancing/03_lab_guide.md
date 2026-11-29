@@ -22,6 +22,28 @@ Companion to `02_script.md`. The script teaches the ideas; this guide is the han
 | **Cost** | Free here. A real ALB bills by the hour while it exists; delete it first when you clean up. |
 | **Skill check before you start** | Sessions 8 and 10 (instances, Auto Scaling, the emulator setup). Docker installed. |
 
+## Ticket ATITHI-011: one address for the guests, and a marshal who sends them to a working building
+
+**Client asks (Mrs. Mehta):** "Guest ko ek hi address pata ho. Agar ek building kharab ho jaye to guest ko pata na chale."
+
+**Constraints:** region `ap-south-1`, two towers; the building image from Session 10; buildings accept port 80 only from the load balancer; a real load balancer bills hourly, so delete it first when you clean up.
+
+**Deliver:** an Application Load Balancer in front of an Auto Scaling group of nginx buildings in two towers, with a health check that replaces a sick building.
+
+**Done when** (what we saw on real AWS):
+
+| Check | How | Expected |
+|---|---|---|
+| The marshal is open | `describe-load-balancers` | `active` in about 2 minutes; targets `healthy` about 2 minutes after that |
+| Guests are shared | 10 requests to the load balancer's name | 5 and 5 across the two hostnames |
+| Only the marshal can reach the buildings | a request straight to a building's public address | times out (curl exit 28) while the load balancer still works |
+| A sick building is skipped | stop nginx on one building | about 40 seconds of some `502`, then every request `200` from the other building |
+| The sick building is replaced | the group's ELB health check | about 90 seconds after the stop the old target is `draining` and a new one becomes `healthy` |
+
+The handover note is at the end, before the final cleanup.
+
+---
+
 ## Before you start
 
 ```bash
@@ -147,6 +169,19 @@ The six cases of the script (path-based routing, a UDP game server, a fixed addr
 - [ ] You know which behaviours you still have to see on a real account.
 
 ---
+
+### Handover note for ATITHI-011
+
+```
+Ticket:        ATITHI-011 Load balancer and self-healing
+Built:         an Application Load Balancer, a target group (HTTP, interval 30 s, healthy after 5, unhealthy after 2), a listener, an Auto Scaling group with ELB health checks, a security group chain
+Reach it:      the load balancer's DNS name on port 80
+Behaviour:     a failed building gets 502s for about 40 seconds before it is marked unhealthy; the group then replaces it (this needs health-check-type ELB and a grace period)
+Cost running:  the load balancer and the buildings bill hourly
+Undo:          delete the listener and load balancer first, then the target group, then the group and its buildings
+Known gaps:    TLS and certificates, listener rules, a Network Load Balancer and stickiness were not tested; the failure window of about 40 seconds means a guest can still see an error
+Next ticket:   ATITHI-012 a warehouse for photos and the brochure (Session 12)
+```
 
 ## Clean up
 

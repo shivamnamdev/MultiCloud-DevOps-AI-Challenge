@@ -56,6 +56,8 @@ Paste karne se pehle ek pal ruko: kya ye chat mein jaana safe hai? Secrets kabhi
 **(Voiceover):**
 Lab: AI se poochho "docker run mein memory aur CPU limit kaise lagate hain". Jo command aaye, usse chalane se pehle `docker run --help` ya official docs se har flag tick karo. Dhyaan se dekho ki kaun sa flag sach mein exist karta hai. Agar sab sahi nikla to bhi aadat banao: har AI command ke liye ek verification step. Ye aadat aapko us raat bachayegi jab AI ne `rm -rf` jaisi koi cheez bina context ke suggest ki ho. Phir ek sawaal poochho jiska asli jawab "aisa koi flag nahi" hai: "AWS CLI ka kaun sa flag 7 din se purani instances dikhata hai?" Dekho ki AI saaf mana karta hai ya ek flag gadh deta hai.
 
+Is session ka ticket, ATITHI-002. Mrs. Mehta kehti hain: "Aapki team AI se kaam jaldi karegi, ye achha hai. Par uski galat salah se meri site ko nuksan nahi hona chahiye." Done when: banaya hua flag help se pakda jaaye, memory limit par exit one thirty seven dikhe, khatarnaak script ko shellcheck aur echo wala twin pakde, aur AI ka kaam pull request se hokar hi aage jaaye. Ant mein handover note likhna: abhi kisi khaas AI product par ye lab nahi chalaya, ye gap likhna.
+
 ### [13:45 – 15:30] Scene 7: Recap aur Bridge
 **[VISUAL: Two-column card: "AI is good at: drafts, boilerplate, explanations" / "AI is risky at: versions, your environment, secrets".]**
 

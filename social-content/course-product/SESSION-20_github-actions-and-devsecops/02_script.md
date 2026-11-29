@@ -76,6 +76,8 @@ Har team GitHub par nahi hoti. GitLab ek aur vault hai jisme conveyor pehle se a
 **(Voiceover):**
 Lab. Ek chhota repo banao jisme `app.py` mein ek function ho, jaise `nights(check_in, check_out)`, aur `test_app.py` mein `pytest` ke do tests. `.github/workflows/ci.yml` mein upar wala workflow rakho, aur push karo. Actions tab mein run kholo aur har step ka log dekho. Ab ek test jaan boojh kar tod do, ek branch par, aur pull request kholo. Check laal hoga. Phir branch protection mein ye check required karo, jaise Session 19 mein Jenkins ka check tha, aur dekho ki merge ka button grey ho jaata hai. Test theek karo aur check hara. Ab aapki conveyor vault ke andar hi rehti hai, aur uske badlaav bhi pull request se hote hain.
 
+Is session ka ticket, ATITHI-020. Mrs. Mehta kehti hain: "Koi bhi badlaav bina jaanch ke andar na jaye, aur koi galti se password code mein na daal de." Done when: har push par test aur security check chale, fail hone par merge ruk jaye, production deploy ek insaan ke approve karne tak rukkar rahe, aur secret wala commit hook mana kare. Ant mein handover note likhna aur saaf likhna ki self-hosted runner abhi test nahi hue.
+
 ### [16:20 – 16:50] Scene 8: Recap aur Bridge
 **[VISUAL: A card: "workflow = Jenkinsfile · on = event · jobs side by side · steps in order · hosted runner vs self-hosted · pin actions · required check".]**
 

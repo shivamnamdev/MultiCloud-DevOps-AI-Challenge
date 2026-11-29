@@ -388,7 +388,7 @@ Where to look: PR checks (continuous-integration/jenkins/pr-merge), Jenkins buil
 Cost running:  two small servers and a registry; stop or delete them after the lab (our practice stack on a laptop: free)
 Undo:          stop or destroy both servers, revoke the registry token, remove the SSH key from the key store, delete test images, check volumes, public IPs, security groups
 Known gaps:    practice registry instead of GHCR (a manual push and a GitHub Actions publish to GHCR were tested separately, a Jenkins push to GHCR was not), one app server, no signed images, PR builds from forks must not get secrets (default trust setting protects the Jenkinsfile, not the tests)
-Next ticket:   ATITHI-032 and later: the AI and monitoring tickets
+Next ticket:   ATITHI-032 AI apps and MLOps (Session 32)
 ```
 
 ## Final checklist for Session 31

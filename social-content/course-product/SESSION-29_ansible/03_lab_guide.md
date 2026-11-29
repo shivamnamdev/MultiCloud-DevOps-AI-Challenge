@@ -17,6 +17,31 @@ lab_files/
   solution/    the finished role, vault and lint-clean files, to compare with yours
 ```
 
+## Ticket ATITHI-029: every building set up the same way
+
+**Client asks (Mrs. Mehta):** "Do naye servers aaye hain. Dono par bilkul ek jaisa setup chahiye, aur agar koi haath se kuch bigaade to wo apne aap theek ho."
+
+**Constraints:** practise with the Docker option (free) or on small cloud VMs, which bill by the hour (stop or delete them afterwards); SSH keys, no passwords for the real setup; secrets only in Ansible Vault.
+
+**Deliver:** an inventory of the buildings, one playbook that sets up nginx and a welcome page on the web group, a reusable role, and a sealed database password.
+
+**Done when** (what we saw):
+
+| Check | How | Expected |
+|---|---|---|
+| Ansible reaches every building | `ansible all -m ping` | three `SUCCESS` blocks with `"ping": "pong"` |
+| It changes only what is needed | run an ad-hoc command twice | first `CHANGED`, second `"changed": false` |
+| You can preview | `ansible-playbook site.yml --check --diff` | the diff shows the new page before anything changes |
+| Both pages are right | `curl` web1 and web2 | `Atithi Hotels, served by web1` and `... web2` |
+| A second run is quiet | run the playbook again | `changed=0` on both |
+| A hand edit is fixed | break nginx or the page on one building | that building shows `changed=3`, the other `changed=0` |
+| The password is sealed | `ansible-vault encrypt_string` | a `db_password: !vault` block starting `$ANSIBLE_VAULT;1.1;AES256`; without the vault password the run stops clearly |
+| The code is clean | `ansible-lint site.yml` | no failures after the fixes |
+
+The handover note is at the end, before the final cleanup.
+
+---
+
 ## Before you start: get three or four machines
 
 **Option 1: Docker (free, recommended for practice).** From `lab_files/docker/`:
@@ -426,6 +451,19 @@ After the rename, an old override such as `-e app_port=8080` is silently ignored
 - [ ] `ansible-lint` passes.
 
 ---
+
+### Handover note for ATITHI-029
+
+```
+Ticket:        ATITHI-029 Same setup on every building
+Built:         inventory (web and db groups), one playbook, an nginx role with variables, a vaulted database password
+Reach it:      from the control node, with ansible and the SSH key; the web page on each building
+Behaviour:     idempotent: a second run changes nothing; a hand edit is put back on the next run
+Cost running:  Docker option free; cloud VMs bill by the hour
+Undo:          docker compose down (or delete the VMs); keep the vault password out of Git
+Known gaps:    a task that prints a secret needs no_log (Vault does not hide printed output); the db group is only used to show Vault, no real database is installed; no scheduled run, so drift is fixed only when someone runs the playbook; no CI for the playbook
+Next ticket:   ATITHI-030 the same business on another landlord (Session 30, Azure)
+```
 
 ## Final checklist for Session 29
 

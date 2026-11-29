@@ -36,6 +36,30 @@ docker run --rm -v "$PWD":/w -w /w python:3.12-slim sh -c 'pip install -q -r req
 
 ---
 
+## Ticket ATITHI-032: an outside expert and a risk brain, without a surprise bill
+
+**Client asks (Mrs. Mehta):** "Guests ke reviews ka teen line mein saransh chahiye, aur ye bhi ki kaun si booking cancel ho sakti hai. Par raat ko bill na chadh jaye, aur guest ka likha hua kuch bhi hamari site ko hukm na de sake."
+
+**Constraints:** no real API call and no spend (the provider is a fake on localhost); everything in Docker and a local `kind` cluster; no key in any file or image.
+
+**Deliver:** a review-summary service with a timeout, a retry and a rate limit; a cancel-risk brain that is trained, gated, served and released; an alert for tokens and an alert for drift.
+
+**Done when** (what we tested):
+
+| Check | How | Expected |
+|---|---|---|
+| The service holds its shape | `pytest` in `review-helper` | the tests pass, including the review with "ignore all previous instructions" still giving three bullets, and a hijacked answer refused with 502 |
+| Failures are handled, not crashes | the real SDK against a fake provider | 429 then 200 retries once; 400 and 401 do not retry; a slow answer retries and the total wait is the timeout times the attempts |
+| The limit holds with two copies | two containers with 5 per minute and a shared Redis counter | 5 allowed in total, not 5 each |
+| Metrics carry no guest data | `/metrics/` after 10 calls | only `outcome` and `direction` labels; the demo token alert goes pending, then firing |
+| A bad brain is stopped | train with shuffled labels | precision 0.10, recall 0.02, `AssertionError: brain below the quality gate`, exit code 1 |
+| A bad release does not take the site down | `kubectl set image` to a broken tag | old pods keep answering; `kubectl rollout undo` brings the brain back |
+| Drift is seen | 200 normal, then 300 last-minute bookings | `lead_days` shift 0.06, then 0.97; `BrainInputDrift` fires for `lead_days` only |
+
+The handover note is at the end, before the final cleanup.
+
+---
+
 ## Part A: the outside expert, safely (Episode 1)
 
 ### A1. The service and its tests (tested: 8 passed)
@@ -300,6 +324,19 @@ Do these **before** the first real request:
 - **Spend limits cannot be set by the SDK login.** The monthly limit is a Console setting for an organization administrator; the lab's own safety is `max_tokens=200`, the smallest model, and `golden_set.py`'s `TOKEN_CAP` (default 20000 tokens).
 
 ---
+
+### Handover note for ATITHI-032
+
+```
+Ticket:        ATITHI-032 AI apps and MLOps
+Built:         review-helper (FastAPI, an expert interface with a fake and a real implementation), risk-brain (scikit-learn, a quality gate in GitHub Actions, a 616 MB image), a Deployment with an HPA on kind, two Prometheus rule files
+Reach it:      POST /summarize on review-helper; POST /predict on risk-brain; /metrics/ with the trailing slash
+Behaviour:     provider failures become a clean 503; the limit needs a shared counter when there are two copies; the brain file must be loaded only if you made it, and scikit-learn must be pinned to the training version
+Cost running:  free, all local; a real call is billed per token and needs prepaid API credit (a subscription does not count)
+Undo:          kind delete cluster --name lab32; docker rm -f the containers; delete the throwaway branch used for the gate; revoke any key you made
+Known gaps:    no real model was called, so injection resistance, real token counts and quality are untested; EKS, ECR, a cloud secret manager, Grafana panels, canary and shadow traffic, a GPU node, DVC and MLflow were not tested; the drift mean is since the pod started, so use a windowed mean in production
+Next ticket:   ATITHI-033 the control room that helps at night (Session 33)
+```
 
 ## If something goes wrong
 

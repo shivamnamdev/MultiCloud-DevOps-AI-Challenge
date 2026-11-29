@@ -14,6 +14,29 @@ Companion to `02_script.md`. The script teaches the ideas; this guide is the han
 
 Starter files: `lab_files/session16_selfcheck.sh`. Run `bash session16_selfcheck.sh` any time to prove your Git behaves as this guide says. It uses its own temporary config and folder, so it cannot touch your real settings.
 
+## Ticket ATITHI-016: a register of every change
+
+**Client asks (Mrs. Mehta):** "Naya feature jaldi aaye, par agar kuch bigde to mujhe pata ho kisne, kab aur kya badla, aur hum purane din par wapas ja sakein."
+
+**Constraints:** everything local (free, no account until Session 16B); a throwaway folder `atithi-booking`; set your own name and email before the first commit.
+
+**Deliver:** a Git repository for the booking site with a readable history, a branch merged back, and a conflict that you resolved.
+
+**Done when** (what we tested):
+
+| Check | How | Expected |
+|---|---|---|
+| The register exists | two commits, then `git log --oneline` | two lines, newest first |
+| A typo can be traced | `git log`, `git diff`, `git show`, `git blame` | you find the commit that wrote `stya` and the line it is on |
+| A mistake is fixed in the open | a new commit, never an edit of history | the log shows both the mistake and the fix |
+| A conflict is understood | two branches change the same line of `style.css`, then merge | `CONFLICT (content): Merge conflict in style.css`, and `git status -s` shows `UU style.css` |
+| Unfinished work is protected | switch branch with changes in the same file | refused with `Your local changes to the following files would be overwritten by checkout`; commit, `git restore` or `git stash` |
+| Your Git behaves like this guide | `bash session16_selfcheck.sh` | all 39 checks pass |
+
+The handover note is at the end, before the final cleanup.
+
+---
+
 ## Mac versus Ubuntu (what you may see differently)
 
 | Step | Ubuntu 24.04 (script) | macOS (tested here) |
@@ -258,6 +281,19 @@ git stash pop                 # your unfinished edit is back
 (Stash is taught properly in Session 16B.)
 
 ---
+
+### Handover note for ATITHI-016
+
+```
+Ticket:        ATITHI-016 Register of changes
+Built:         a local Git repository (atithi-booking) with commits, a branch and a resolved conflict
+Reach it:      git log, git show, git blame in the folder
+Behaviour:     history is never edited, mistakes are fixed by new commits; Git refuses to overwrite unfinished work on a branch switch
+Cost running:  free, everything is local
+Undo:          delete the folder (the repository is the .git directory inside it)
+Known gaps:    the repository exists only on this laptop (Session 16B puts it on GitHub); git rebase, Windows Git Bash and the interactive editor screens were not tested; on a Mac the first commit works without a name, so set your own
+Next ticket:   ATITHI-016B the shared vault and team rules (Session 16B)
+```
 
 ## Clean up
 

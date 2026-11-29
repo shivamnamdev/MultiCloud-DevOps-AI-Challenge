@@ -56,6 +56,8 @@ Size sahi hai ya nahi, ye anumaan se nahi, meter se pata chalta hai. CloudWatch 
 **(Voiceover):**
 Lab. Building ke tower mein ek 8 GB `gp3` volume banao. Same AZ ka dhyaan rakho, warna attach hi nahi hoga. Phir Actions, Attach volume. SSH karke `lsblk` chalao, naya device dikhega, jaise `nvme1n1`. Pehle `sudo blkid /dev/nvme1n1` chalao: khaali aaya to disk saaf hai. Tabhi `sudo mkfs -t ext4 /dev/nvme1n1`. Ye command us device ka sab kuch mita deti hai, isliye naam do baar padho. Phir `sudo mkdir /data` aur `sudo mount /dev/nvme1n1 /data`. `df -h /data` mein ab alag disk hai. Ab pakka karo: `sudo blkid` se UUID nikalo, `/etc/fstab` mein `nofail` ke saath line jodo, `sudo umount /data`, aur `sudo mount -a`. Agar ye chal gaya to reboot par bhi chalega. Amazon Linux mein default file system `xfs` hota hai, wahi commands, bas `mkfs.xfs`.
 
+Is session ka ticket, ATITHI-010. Mrs. Mehta kehti hain: "Koi booking kabhi gum nahi honi chahiye, aur sale ke din buildings apne aap badh jaayein." Done when: volume ek tower ka ho aur galat zone mein attach na ho, format aur mount reboot ke baad bhi rahe, snapshot se volume wapas aaye, AMI se nayi building bane, aur ek building hatane par Auto Scaling replacement laaye. Ant mein handover note likhna: AMI hatao to snapshot alag se delete karna padta hai, nahi to paisa chalta rehta hai.
+
 ### [14:45 – 15:30] Scene 7: Recap aur Bridge
 **[VISUAL: A card: "t m c r i g families · EBS persists, same AZ · gp3 default · mkfs → mount → fstab with nofail".]**
 

@@ -23,6 +23,30 @@ Companion to `02_script.md`. The script teaches the ideas; this guide is the han
 | **Cost** | Free here. On real AWS, volumes and snapshots bill while they exist, and so do buildings; the cleanup in the script and below matters. |
 | **Skill check before you start** | Session 5B (disks, `mkfs`, `fstab`, LVM), Session 8 (the emulator setup, instances). |
 
+## Ticket ATITHI-010: a disk that outlives the building, and buildings that multiply
+
+**Client asks (Mrs. Mehta):** "Koi booking kabhi gum nahi honi chahiye, aur sale ke din buildings apne aap badh jaayein."
+
+**Constraints:** region `ap-south-1`; `t3.micro` buildings; a new account allows only 5 vCPUs, so the group is capped at 2 buildings; delete the instances, volumes, snapshots and the AMI's snapshot the same day.
+
+**Deliver:** a data volume you can format, mount and restore from a snapshot, an AMI of a configured building, and an Auto Scaling group that replaces a lost building and grows under load.
+
+**Done when** (what we saw on real AWS):
+
+| Check | How | Expected |
+|---|---|---|
+| A volume lives in one tower | attach to a building in another zone | `InvalidVolume.ZoneMismatch` |
+| A new volume is empty and fast enough | `create-volume` gp3, then `blkid` | 3000 IOPS and 125 MB/s by default; `blkid` prints nothing and exits 2, so it is safe to format |
+| The mount survives a reboot | `mkfs`, mount, an `fstab` line with `nofail`, `mount -a` | the file is back |
+| A snapshot restores | snapshot, then a volume from it | about 1 minute to `completed`; the restored volume has the file and the same UUID |
+| A model hotel can be copied | `create-image` | about 3 minutes to `available`; a new building from it serves the page |
+| A lost building is replaced | terminate one by hand | a replacement starts in about 1 min 45 s |
+| Growth is automatic | target tracking at 40% CPU | a building added about 6.5 minutes after the load started |
+
+The handover note is at the end, before the final cleanup.
+
+---
+
 ## Before you start
 
 ```bash
@@ -148,6 +172,19 @@ Finally detach and delete the volume, delete the template, terminate the buildin
 - [ ] You know that the scaling policy and snapshots are the two things you did not see work.
 
 ---
+
+### Handover note for ATITHI-010
+
+```
+Ticket:        ATITHI-010 Disks, images and scaling
+Built:         a gp3 data volume with ext4 and an fstab line, a snapshot, an AMI, a launch template, an Auto Scaling group (max 2) with a CPU target
+Reach it:      the group's buildings by their public address; the data volume at its mount point
+Behaviour:     a volume must be in the building's zone; the image bakes in the page, so rewrite the hostname at boot (userdata_asg.sh); the first group in an account creates a service-linked role and can start slowly
+Cost running:  t3.micro buildings bill hourly; volumes and snapshots bill while they exist
+Undo:          set the group to zero and delete it, deregister the AMI, THEN delete its snapshot (after deregistering the snapshot stays and keeps billing), delete volumes
+Known gaps:    the console screens and real prices were not checked; the group could not scale past 2 because of the 5 vCPU limit
+Next ticket:   ATITHI-011 a marshal at the gate (Session 11)
+```
 
 ## Clean up
 

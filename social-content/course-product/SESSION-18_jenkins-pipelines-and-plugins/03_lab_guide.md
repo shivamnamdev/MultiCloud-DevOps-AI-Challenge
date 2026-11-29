@@ -19,6 +19,27 @@ lab_files/
   ci-lib/       vars/notifyBuild.groovy                               <- the shared library, to become its own repo
 ```
 
+## Ticket ATITHI-018: build by itself, and tell me when it breaks
+
+**Client asks (Mrs. Mehta):** "Koi code daale to build apne aap chale. Aur agar toot jaye to mujhe pata chale, aur theek hone par bhi."
+
+**Constraints:** the practice Jenkins and the local AWS emulator (free, no AWS account needed); the `booking-service` repository from Session 17; a deploy to staging must wait for a person.
+
+**Deliver:** a pipeline with a parameter and an approval, an automatic trigger, failure and recovery messages, and one shared library used by the conveyors.
+
+**Done when** (what we saw):
+
+| Check | How | Expected |
+|---|---|---|
+| The parameter and the wait work | build with `ENV = dev`, then `staging` | dev skips `Approval` and `Deploy`; staging pauses at `Approval` with 0 busy executors, and after you approve it says `Approved by admin` and ends `SUCCESS` |
+| A push starts the build | a commit hook or a real GitHub webhook | the log says `Started by an SCM change` (hook) or `Started by GitHub push` (webhook, about 11 seconds on our real test) |
+| Failure and recovery are announced | break the build, then fix it | two messages: `FAILED alerts #6` and `FIXED alerts #7` |
+| The shared library is pinned | `@Library('ci-lib@v1.0')`, then `@v1.1` | `v1.0` keeps the old message format; `v1.1` shows the new one; `@v9.9` fails because it does not exist |
+
+The handover note is at the end, before the final cleanup.
+
+---
+
 ## Before you start
 
 **Option 1: Docker (free).** Make the shared-library repository, then start everything:
@@ -305,6 +326,19 @@ Set it back to a real tag.
 - Keep `~/booking-service` and `~/ci-lib`: you use them again in Session 19.
 
 ---
+
+### Handover note for ATITHI-018
+
+```
+Ticket:        ATITHI-018 Automatic builds and alerts
+Built:         a parameterised pipeline with an approval, a trigger, SNS messages for FAILED and FIXED, a shared library with tags
+Reach it:      the Jenkins job page; messages go to the SNS topic (the emulator in practice)
+Behaviour:     a push triggers a build; staging waits for a person without holding an executor; the library version is chosen by tag
+Cost running:  practice is free; real SNS publishes cost a tiny fraction of a cent; the Jenkins server bills hourly
+Undo:          stop the containers; remove the webhook from the repository; never leave a public tunnel open
+Known gaps:    a webhook secret and a private repository were not tested; one Jenkins with no backup (Session 19); no branch-per-conveyor yet
+Next ticket:   ATITHI-019 do not lose the foreman's office (Session 19)
+```
 
 ## Final checklist for Session 18
 

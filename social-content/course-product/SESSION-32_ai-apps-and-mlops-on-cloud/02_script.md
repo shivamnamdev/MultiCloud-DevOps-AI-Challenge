@@ -49,6 +49,8 @@ Ab sabse badi baat. Guest ka likha hua text bharose ka nahi hai. Usme kuch bhi l
 
 **(Voiceover):**
 Lab: FastAPI service `review-helper`. Pehle ek chhota interface, taaki asli aur nakli expert badal sakein:
+
+Is session ka ticket, ATITHI-032. Mrs. Mehta kehti hain: "Guests ke reviews ka teen line mein saransh chahiye, aur ye bhi ki kaun si booking cancel ho sakti hai. Par raat ko bill na chadh jaye, aur guest ka likha hua kuch bhi hamari site ko hukm na de sake." Done when: service ke tests pass hon, provider ki galti par guest ko saaf 503 mile, do copies mein bhi limit kul milakar paanch rahe, kharab brain gate par ruk jaye, kharab release se site na girey aur rollback ho sake, aur drift par alert aaye. Ant mein handover note likhna: abhi koi asli model call nahi hui, ye gap likh dena.
 ```python
 import os, re
 from fastapi import FastAPI, HTTPException

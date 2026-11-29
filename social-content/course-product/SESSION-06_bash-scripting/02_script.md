@@ -48,6 +48,8 @@ Parchi jo bhi kare, uska jawab kahin na kahin jaata hai, aur ye raaste samajhna 
 
 **(Voiceover):**
 Lab. Ye slip likho aur `info.sh` naam se save karo:
+
+Is session ka ticket, ATITHI-006. Mrs. Mehta kehti hain: "Roz ke kaam mujhe haath se na karne padein. Raat ko backup apne aap bane, par ek galat backup mere achhe backup ko mita na de." Done when: script pehle failure par ruke, backup ka tar listing sahi file dikhaye, cron se backup chale aur uska log mile, aur do run ek saath na chalein. Ant mein handover note likhna: cron ka environment alag hota hai, ye zaroor likhna.
 ```bash
 #!/usr/bin/env bash
 host=$(hostname)

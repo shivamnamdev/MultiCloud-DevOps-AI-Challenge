@@ -50,6 +50,8 @@ Companies multi-cloud kyun chunti hain? Vendor lock-in se bachne ke liye, kisi n
 **(Voiceover):**
 Lab: ek table banao: Atithi ki website ke har hisse ke liye AWS, Azure aur GCP ke naam. Website hosting, API, database, cache, queue, secrets, container registry, load balancer, DNS, monitoring, CI/CD, aur infrastructure as code. Har row mein ek line "farq" likho. Jo naam aapko nahi pata, use docs mein dhoondho, aur guess mat likho. Ye table interview mein bhi kaam aati hai, kyunki "AWS mein ye kaise hota hai, Azure mein kaise?" ek pasandida sawaal hai. Aage ke episodes mein hum is table ko Azure ke asli portal se bharte jaayenge.
 
+Is session ka ticket, ATITHI-030. Mrs. Mehta kehti hain: "Kal ko hum doosre cloud par bhi ja sakte hain. Mujhe bharosa chahiye ki jo seekha wo wahan bhi chalega, aur wahan bhi bill haath se bahar na jaye." Done when: tumhari apni translation table ho, delete lock aur tag policy kaam karein, Terraform ka plan, apply aur drift Azure par bhi waisa hi dikhe, AKS par rooms-service chale, aur prod ka stage approval ke bina na chale. Ant mein handover note likhna: AKS paisa leta hai, to usi din group delete karna, aur subscription ID kisi ko mat dikhana.
+
 ### [13:40 – 14:20] Scene 6: Recap aur Bridge
 **[VISUAL: A card: "same ideas, new names · table with a farq column · resource group, Entra ID, separate objects · multi-cloud has real costs · portable tools".]**
 

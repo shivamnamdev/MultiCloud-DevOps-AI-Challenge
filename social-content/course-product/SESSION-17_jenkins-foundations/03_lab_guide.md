@@ -16,6 +16,28 @@ lab_files/
   booking-service/   a small Maven project with two unit tests and a Jenkinsfile
 ```
 
+## Ticket ATITHI-017: a robot that builds and tests every change
+
+**Client asks (Mrs. Mehta):** "Naya feature jaldi aaye, par site tootay nahi. Har baar koi insaan haath se build aur test chalaye, ye mujhe nahi chalega."
+
+**Constraints:** a practice Jenkins in Docker (free), or one `t3.small` with at least 2 GB RAM on a cloud server (a few cents per hour, stop it afterwards); the `booking-service` project from `lab_files`; Jenkins must not run as `root`.
+
+**Deliver:** a working Jenkins, a job that builds and tests `booking-service` from Git, and the same steps written down as a `Jenkinsfile`.
+
+**Done when** (what we saw):
+
+| Check | How | Expected |
+|---|---|---|
+| The tools are ready | a job that runs `java -version`, `mvn -v`, `git --version`, `whoami` | Java 21 (or 17 on a server), Maven 3.9.9, Git 2.4x, user `jenkins` |
+| A failing job is readable | a job that ends with `exit 1` | red, log ends `Finished: FAILURE`; read from the bottom upward |
+| The real project builds | build `booking-service` from Git | `Tests run: 2, Failures: 0`, `BUILD SUCCESS`, the jar `booking-service-1.0.0.jar` archived |
+| A broken test turns it red | commit a failing test, build | red build; `git revert` makes it green again |
+| The conveyor is in the vault | a pipeline from the `Jenkinsfile` | Stage View shows `Checkout SCM`, `Build`, `Test`, `Package` green, with timings |
+
+The handover note is at the end, before the final cleanup.
+
+---
+
 ## Before you start: get a Jenkins
 
 **Option 1: Docker (free, recommended for practice).**
@@ -260,6 +282,19 @@ Edit the `Jenkinsfile` (for example, add `timestamps()` or change the timeout), 
 - [ ] You changed the pipeline by committing the `Jenkinsfile`, not by clicking.
 
 ---
+
+### Handover note for ATITHI-017
+
+```
+Ticket:        ATITHI-017 Build and test by robot
+Built:         a Jenkins (Docker practice), a job and a pipeline for booking-service, a Jenkinsfile in the repository
+Reach it:      http://localhost:8080 (practice), the jar is attached to each build
+Behaviour:     builds run when someone presses Build Now; a red build shows the first error above Finished
+Cost running:  Docker is free; a cloud server bills hourly, so stop it
+Undo:          docker compose down (or stop the instance); nothing else was created
+Known gaps:    builds start by hand (Session 18 adds automatic triggers and alerts); one Jenkins server with no backup (Session 19); nothing is deployed yet
+Next ticket:   ATITHI-018 build by itself, tell me when it breaks (Session 18)
+```
 
 ## Final checklist for Session 17
 

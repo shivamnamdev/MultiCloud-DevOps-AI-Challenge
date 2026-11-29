@@ -41,6 +41,8 @@ Pehla rule: har project ke liye alag virtual environment. Ye project ka apna chh
 
 **(Voiceover):**
 Lab:
+
+Is session ka ticket, ATITHI-007. Mrs. Mehta kehti hain: "Ye kaam ab Python mein ho, taaki doosre servers aur AWS par bhi chale. Aur galti ho to chupchap na nikal jaye." Done when: virtual environment alag ho, health checker UP aur do tarah ke DOWN dikhaye, report mein Owner tag ke bina wali building flag ho, aur pytest mein do test pass hon. Ant mein handover note likhna: AWS ka kaam emulator par hua hai, asli account par nahi, ye gap likhna.
 ```python
 import platform
 import shutil
