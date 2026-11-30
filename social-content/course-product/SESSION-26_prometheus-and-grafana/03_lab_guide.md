@@ -30,6 +30,34 @@ The handover note is at the end, before the final cleanup.
 
 ---
 
+## Why monitor, and with what (reading, nothing to run)
+
+This part comes from the class notes of a later batch (Session 36, Day 1). It is theory, so we did not run anything for it.
+
+**Why you cannot do without it:**
+
+- **Scale.** Nobody can log in to 100 servers and look.
+- **Servers come and go.** When auto scaling replaces or ends a machine, the logs that sat on its disk go with it. Send the numbers and logs out every few seconds to one central place.
+- **Attackers clean up.** Someone who breaks in can delete `/var/log` on that machine. The copy that already left is your audit trail.
+- **Cost.** Keeping months of logs on every application server means big disks everywhere. Keep the servers small and keep the history in one place.
+- **What it catches:** a full disk, high CPU or memory, memory that is almost never used (money wasted), a machine running hot, a network outage, and application errors.
+
+**Three kinds of monitoring:**
+
+| Kind | What it watches | How the data usually arrives |
+|---|---|---|
+| Infrastructure | servers, VMs, databases, containers: CPU, memory, disk | an agent or exporter on the machine |
+| Application | logs, errors, response times, API calls, a user's session | the application itself (our `/metrics` page) |
+| Network | throughput, packets, failures, switches and routers | often no agent: SNMP or an API |
+
+**The tools you will hear about.** Prometheus with Grafana is free and the usual pair for Kubernetes. ELK (Elasticsearch, Logstash or an agent, Kibana) is for centralised logs. Splunk, Dynatrace, AppDynamics and Datadog are paid enterprise products. CloudWatch is the AWS one (Session 15). Nagios, Zabbix and SolarWinds are older tools, strong on machines and network devices. A company may run two on purpose: a paid one for production and compliance, and a free one for dev and test. That is a good answer if an interviewer asks.
+
+**Helm in one line.** `apt` and `yum` install software on a Linux machine; Helm installs software on Kubernetes, from a **chart**, with your choices in a `values.yaml`. Charts are searchable on Artifact Hub (`artifacthub.io`), and Prometheus, Grafana and Helm itself are CNCF projects. Old Helm 2 had a server part called Tiller inside the cluster; Helm 3 and later removed it, so the `helm` command talks to the Kubernetes API directly.
+
+**For your CV:** if someone else built the cluster and the stack and you only watch the dashboards every day, you can still describe the whole set-up in an interview, as long as you can explain it honestly, as this course teaches it.
+
+---
+
 ## Before you start
 
 You need Docker, `kubectl`, `kind` and `helm`. We tested with Docker `29.8.2` (Docker Desktop, Mac, arm64), `kubectl` `v1.36.1`, `kind` `v0.33.0` (Kubernetes `v1.37.0`), Helm `v4.3.2`, chart `kube-prometheus-stack-93.4.0` (operator `v0.95.2`), Prometheus `3.16.0`, Alertmanager `0.35.0` and Grafana `13.3.1`.
@@ -41,6 +69,8 @@ Files are in `lab_files/`:
 - `k8s/`: `rooms.yaml`, `servicemonitor.yaml`, `prometheusrule.yaml`.
 - `dashboard.json`: a one-panel dashboard for the ConfigMap exercise.
 - `stack-values.yaml`: lighter settings for a laptop. `stack-values-storage.yaml`: adds a volume claim for Prometheus' data.
+
+**Names in other notes.** Some class notes install into a namespace `monitor` with the release name `prometheus` (`helm install prometheus prometheus-community/kube-prometheus-stack -n monitor`). This guide uses `monitoring` for both the namespace and the release name. The release name is part of the Service and Secret names: ours is `monitoring-grafana`, theirs would be `prometheus-grafana`. It is also why the label is `release: monitoring` in Part C. If you use the other names, change them everywhere, including that label.
 
 Build the image once:
 
@@ -256,6 +286,8 @@ In the browser, open `http://localhost:3000` (user `admin`). We checked through 
 kubectl create configmap atithi-rooms-dashboard -n monitoring --from-file=atithi-rooms.json=lab_files/dashboard.json
 kubectl label configmap atithi-rooms-dashboard -n monitoring grafana_dashboard=1
 ```
+
+**A ready-made dashboard from the community (not tested by us in the screen).** Grafana has a library of free dashboards, each with a number. Class notes use ID `11594` (named "Detailed Pod Resources" there). In Grafana: *Dashboards → New → Import*, type the ID, press *Load*, pick the **Prometheus** data source, press *Import*. Treat two things as unknown until you try: whether that ID still exists and shows that name, and whether its panels show data on your cluster. If panels say **No data**, the dashboard's queries do not match your metric names: open *Explore*, find the metric that does exist, and change the panel's query to it. Code (the ConfigMap above) is the better route for your own dashboards, because it survives a reinstall and can be reviewed in Git.
 
 **Check yourself:**
 
