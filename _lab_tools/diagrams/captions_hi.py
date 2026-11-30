@@ -52,4 +52,14 @@ HI = {
   6: "Wapas jaane ka raasta Git hai: git revert aur push, aur seconds mein Healthy. Auto-sync on ho to manual rollback refuse hota hai.",
   7: "Guard rails: project tay karta hai Application kahan deploy ho sakti hai. kube-system ki taraf wali refuse ho gayi.",
  },
+ "s34": {
+  0: "Aapke handover notes hi aapka saboot hain. Career pack ki har cheez usi se shuru hoti hai jo aapne sach mein chalaya.",
+  1: "Teentis handover notes. Har ek batata hai kya banaya, aur kya nahi banaya.",
+  2: "Ledger har tool ko mark karta hai: real, local, emulator, paper ya partial. Paper tool resume se bahar rehta hai.",
+  3: "Resume bullet: past tense ka kaam wala shabd, kya banaya, aur ek number. Checker wo claim mana kar deta hai jo ledger se saabit nahi hota.",
+  4: "Keyword view imaandaar coverage dikhata hai: 37%, aur sachche bullets ke saath 89%. EKS aur Kafka missing hi rehte hain.",
+  5: "LinkedIn ke project cards tickets se bante hain. Portfolio scan ka output zero findings hona chahiye.",
+  6: "Phir ek ticket do minute mein samjhao: ticket, built, checked, broke, gap, next.",
+  7: "Humne teeno tools asli roop se chalaye. Asli ATS, LinkedIn ya interview test nahi hue.",
+ },
 }
