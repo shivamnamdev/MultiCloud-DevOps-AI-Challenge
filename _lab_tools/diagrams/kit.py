@@ -81,8 +81,12 @@ class Diagram:
                 f'<text x="24" y="56" class="su" fill="#5b6574">{esc(self.subtitle)}</text>')
         return head + "".join(self.parts) + "".join(self.arrows) + "</svg>"
 
-    def note(self, x, y, text, color="#5b6574"):
-        self.parts.append(f'<text class="note" x="{x}" y="{y}" fill="{color}" style="font-size:12.5px">{esc(text)}</text>')
+    def note(self, x, y, text, color="#5b6574", keep=False):
+        """keep=True: animated with its step in a clip. Default: footer text, hidden in clips."""
+        if keep:
+            self.parts.append(self._g(f'<text x="{x}" y="{y}" fill="{color}" style="font-size:13px">{esc(text)}</text>', "el nk"))
+        else:
+            self.parts.append(f'<text class="note" x="{x}" y="{y}" fill="{color}" style="font-size:12.5px">{esc(text)}</text>')
 
     def save(self, path, png=True):
         with open(path, "w") as f:

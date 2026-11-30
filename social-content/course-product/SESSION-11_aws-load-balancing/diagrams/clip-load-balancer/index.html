@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/><meta name="viewport" content="width=1920, height=1080"/>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1920px;height:1080px;overflow:hidden;background:#fbfcfe}
+#root{position:relative;width:1920px;height:1080px;overflow:hidden;background:#fbfcfe}
+#stage{position:absolute;left:0.0px;top:0;width:1920.0px;height:925.1px}
+#stage svg{width:100%;height:100%}
+.note{display:none}
+#bar{position:absolute;left:0;right:0;bottom:0;height:120px;background:#1b2230}
+.cap{position:absolute;left:96px;right:96px;top:0;height:120px;display:flex;align-items:center;color:#fff;
+  font:600 34px/1.25 -apple-system,'Segoe UI',Helvetica,Arial,sans-serif;opacity:0}
+.dot{filter:drop-shadow(0 0 4px rgba(0,0,0,.35))}
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="29.8" data-width="1920" data-height="1080">
+  <div id="stage" class="clip" data-start="0" data-duration="29.8" data-track-index="1"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 530" width="1100" height="530" id="dia" role="img" aria-label="The marshal at the gate: a load balancer (Session 11)"><title>The marshal at the gate: a load balancer (Session 11)</title><defs><marker id="ah-3a4658" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#3a4658"/></marker><pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#d6dce5"/></pattern></defs><style>text{font-family:-apple-system,'Segoe UI',Helvetica,Arial,sans-serif}.ti{font-size:22px;font-weight:700}.su{font-size:13px}.zl{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}.zt{font-size:12px;font-family:ui-monospace,Menlo,monospace}.ct{font-size:15px;font-weight:600}.cs{font-size:12px}.tm{font-size:14px;font-weight:600;font-family:ui-monospace,Menlo,monospace}.al{font-size:12px;font-weight:600;font-family:ui-monospace,Menlo,monospace}.nt{font-size:12.5px}</style><rect width="100%" height="100%" fill="#fbfcfe"/><rect width="100%" height="100%" fill="url(#dots)"/><text x="24" y="36" class="ti" fill="#1b2230">The marshal at the gate: a load balancer (Session 11)</text><text x="24" y="56" class="su" fill="#5b6574">Guests meet one address; the marshal sends each to a building that says it is open.</text><g class="el card" data-step="1"><rect x="24" y="140" width="130" height="64" rx="10" fill="#fff" stroke="#8a94a3" stroke-width="1.8"/><rect x="24" y="140" width="6" height="64" rx="3" fill="#8a94a3"/><text x="42" y="168.0" class="ct" fill="#1b2230">Guest</text><text x="42" y="186.0" class="cs" fill="#5b6574">HTTP :80</text></g><g class="el card" data-step="1"><rect x="200" y="140" width="190" height="64" rx="10" fill="#fff" stroke="#7a56d1" stroke-width="1.8"/><rect x="200" y="140" width="6" height="64" rx="3" fill="#7a56d1"/><text x="218" y="168.0" class="ct" fill="#1b2230">Load balancer</text><text x="218" y="186.0" class="cs" fill="#5b6574">active in about 2 min</text></g><g class="el card" data-step="2"><rect x="430" y="140" width="170" height="64" rx="10" fill="#fff" stroke="#7a56d1" stroke-width="1.8"/><rect x="430" y="140" width="6" height="64" rx="3" fill="#7a56d1"/><text x="448" y="168.0" class="ct" fill="#1b2230">Listener</text><text x="448" y="186.0" class="cs" fill="#5b6574">port 80</text></g><g class="el card" data-step="2"><rect x="640" y="140" width="190" height="64" rx="10" fill="#fff" stroke="#e08a1e" stroke-width="1.8"/><rect x="640" y="140" width="6" height="64" rx="3" fill="#e08a1e"/><text x="658" y="168.0" class="ct" fill="#1b2230">Target group</text><text x="658" y="186.0" class="cs" fill="#5b6574">HTTP health check</text></g><g class="el zone" data-step="3"><rect x="560" y="250" width="516" height="150" rx="14" fill="#eaf2ff" fill-opacity="0.55" stroke="#3b6fd4" stroke-width="1.6"/><text x="574" y="272" class="zl" fill="#1f4aa8">Two buildings in two towers</text></g><g class="el card" data-step="3"><rect x="584" y="290" width="220" height="64" rx="10" fill="#fff" stroke="#2f9e6a" stroke-width="1.8"/><rect x="584" y="290" width="6" height="64" rx="3" fill="#2f9e6a"/><text x="602" y="318.0" class="ct" fill="#1b2230">Building 1</text><text x="602" y="336.0" class="cs" fill="#5b6574">nginx</text></g><g class="el card" data-step="3"><rect x="830" y="290" width="220" height="64" rx="10" fill="#fff" stroke="#2f9e6a" stroke-width="1.8"/><rect x="830" y="290" width="6" height="64" rx="3" fill="#2f9e6a"/><text x="848" y="318.0" class="ct" fill="#1b2230">Building 2</text><text x="848" y="336.0" class="cs" fill="#5b6574">nginx</text></g><g class="el nk" data-step="3"><text x="574" y="420" fill="#5b6574" style="font-size:13px">10 requests: 5 and 5 (round robin). Buildings accept port 80 only from the marshal&#x27;s group.</text></g><g class="el nk" data-step="3"><text x="574" y="444" fill="#5b6574" style="font-size:13px">Health check: healthy after 5 passes, unhealthy after 2 failures, every 30 s.</text></g><g class="el zone" data-step="4"><rect x="24" y="250" width="500" height="150" rx="14" fill="#ffeceb" fill-opacity="0.55" stroke="#d9534f" stroke-width="1.6"/><text x="38" y="272" class="zl" fill="#a52a27">When one building breaks</text></g><g class="el nk" data-step="4"><text x="44" y="296" fill="#5b6574" style="font-size:13px">1  stop nginx on one building</text></g><g class="el nk" data-step="5"><text x="44" y="322" fill="#5b6574" style="font-size:13px">2  about 40 s: some 502, the marshal still sends guests there</text></g><g class="el nk" data-step="5"><text x="44" y="348" fill="#5b6574" style="font-size:13px">3  target turns unhealthy: every request is 200 from the other</text></g><g class="el nk" data-step="6"><text x="44" y="374" fill="#5b6574" style="font-size:13px">4  about 90 s: the group&#x27;s ELB health check replaces it</text></g><g class="el card" data-step="6"><rect x="24" y="450" width="520" height="64" rx="10" fill="#fff" stroke="#e08a1e" stroke-width="1.8"/><rect x="24" y="450" width="6" height="64" rx="3" fill="#e08a1e"/><text x="42" y="478.0" class="ct" fill="#1b2230">Needs</text><text x="42" y="496.0" class="cs" fill="#5b6574">--health-check-type ELB and a grace period on the group</text></g><text class="note" x="24" y="580" fill="#8a94a3" style="font-size:12.5px">Run on real AWS in ap-south-1 and deleted the same day; numbers are from that run. Not tested: TLS, listener rules, NLB, stickiness.</text><g class="el arrow" data-step="1" data-color="#3a4658"><path class="fp" d="M154,172 L200,172" fill="none" stroke="#3a4658" stroke-width="2" marker-end="url(#ah-3a4658)"/></g><g class="el arrow" data-step="2" data-color="#3a4658"><path class="fp" d="M390,172 L430,172" fill="none" stroke="#3a4658" stroke-width="2" marker-end="url(#ah-3a4658)"/></g><g class="el arrow" data-step="2" data-color="#3a4658"><path class="fp" d="M600,172 L640,172" fill="none" stroke="#3a4658" stroke-width="2" marker-end="url(#ah-3a4658)"/></g><g class="el arrow" data-step="3" data-color="#3a4658"><path class="fp" d="M735,204 L735,255 L694,255 L694,290" fill="none" stroke="#3a4658" stroke-width="2" marker-end="url(#ah-3a4658)"/></g><g class="el arrow" data-step="3" data-color="#3a4658"><path class="fp" d="M735,255 L940,255 L940,290" fill="none" stroke="#3a4658" stroke-width="2" marker-end="url(#ah-3a4658)"/></g></svg></div>
+  <div id="bar" class="clip" data-start="0" data-duration="29.8" data-track-index="2"><div class="cap" id="cap0">One address for every guest. The marshal at the gate decides which building serves them.</div><div class="cap" id="cap1">A guest arrives. The load balancer is the one address they see; it took about 2 minutes to become active.</div><div class="cap" id="cap2">A listener on port 80 hands requests to a target group, which checks health: 5 passes, 2 failures, every 30 seconds.</div><div class="cap" id="cap3">Two buildings in two towers. Round robin: ten requests gave five and five. Buildings accept port 80 only from the marshal.</div><div class="cap" id="cap4">Now stop nginx on one building. For about 40 seconds some guests get a 502: the marshal still sends them there.</div><div class="cap" id="cap5">Then the target turns unhealthy, and every request is a 200 from the other building.</div><div class="cap" id="cap6">About 90 seconds after the stop, the group&#x27;s ELB health check replaces the building. That needs the ELB health check type.</div></div>
+</div>
+<script>
+const tl = gsap.timeline({ paused: true });
+const STEP = 3.8, T0 = 1.2, steps = [0, 1, 2, 3, 4, 5, 6];
+const svg = document.getElementById("dia");
+svg.querySelectorAll(".el").forEach(el => gsap.set(el, { opacity: 0 }));
+steps.forEach((k, i) => {
+  const t = T0 + i * STEP - (i === 0 ? 1.0 : 0);
+  const els = [...svg.querySelectorAll('.el[data-step="' + k + '"]')];
+  els.forEach((el, j) => {
+    const at = t + 0.1 + j * 0.22;
+    tl.fromTo(el, { opacity: 0 }, { opacity: 1, duration: 0.45, ease: "power2.out" }, at);
+    if (el.classList.contains("card")) tl.fromTo(el, { y: 10 }, { y: 0, duration: 0.45, ease: "power2.out" }, at);
+    if (el.classList.contains("arrow")) {
+      const p = el.querySelector(".fp"), len = p.getTotalLength(), col = el.dataset.color;
+      const dot = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+      dot.setAttribute("r", 6); dot.setAttribute("fill", col); dot.setAttribute("class", "dot"); dot.setAttribute("opacity", 0);
+      svg.appendChild(dot);
+      const o = { v: 0 };
+      const place = () => { const q = p.getPointAtLength(o.v * len); dot.setAttribute("cx", q.x); dot.setAttribute("cy", q.y); };
+      for (let r = 0; r < 2; r++) {
+        const s0 = at + 0.5 + r * 1.1;
+        tl.set(dot, { attr: { opacity: 1 } }, s0);
+        tl.fromTo(o, { v: 0 }, { v: 1, duration: 1.0, ease: "power1.inOut", onUpdate: place }, s0);
+        tl.set(dot, { attr: { opacity: 0 } }, s0 + 1.0);
+      }
+    }
+  });
+  tl.to("#cap" + k, { opacity: 1, duration: 0.35 }, t + 0.05);
+  if (i < steps.length - 1) tl.to("#cap" + k, { opacity: 0, duration: 0.25 }, t + STEP - 0.3);
+});
+window.__timelines = window.__timelines || {};
+window.__timelines["main"] = tl;
+</script>
+</body>
+</html>
