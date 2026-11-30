@@ -31,6 +31,14 @@ The handover note is at the end, before the final cleanup.
 
 ---
 
+## The picture
+
+![Diagram: kubectl, the control plane parts and a worker node, with what we measured when nodes and the control plane stopped, and planned maintenance](diagrams/cluster-architecture.png)
+
+The parts of the cluster, what happened when we stopped a node and the control plane, and how a drain is protected. The editable source is `diagrams/cluster-architecture.svg` (open it in a browser).
+
+---
+
 ## Before you start
 
 You need Docker, `kubectl` and `kind`. Check:

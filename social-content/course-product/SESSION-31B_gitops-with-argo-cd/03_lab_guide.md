@@ -53,6 +53,14 @@ The commands below use Option 1.
 
 ---
 
+## The picture
+
+![Diagram: Git, Argo CD and the cluster, with drift and self-heal, a bad release and revert, and guard rails](diagrams/gitops-argo.png)
+
+Git as the single source of truth, and what Argo CD does when the cluster drifts or a release is bad. The editable source is `diagrams/gitops-argo.svg` (open it in a browser).
+
+---
+
 ## Part A: a cluster, Argo CD and a login (Episode 1)
 
 **Goal:** install Argo CD on a fresh kind cluster, log in, and remove the one risky leftover.

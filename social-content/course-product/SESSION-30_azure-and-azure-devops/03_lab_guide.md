@@ -43,6 +43,14 @@ The handover note is at the end, before the final cleanup.
 
 ---
 
+## The picture
+
+![Diagram: an Azure resource group with a lock and policy, Terraform on Azure, a registry, a cluster and Azure DevOps](diagrams/azure-translation.png)
+
+The same ideas on Azure, from guardrails to a cluster and a pipeline. Run on a new free account. The editable source is `diagrams/azure-translation.svg` (open it in a browser).
+
+---
+
 ## Part A: the translation table (Episode 1)
 
 Fill your own table from the real Azure portal. This is our starting point; check every row yourself.

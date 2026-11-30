@@ -29,6 +29,14 @@ Companion to `02_script.md`. The script teaches the ideas; this guide is the han
 
 The handover note you write at the end is in Part D, before "Clean up".
 
+## The picture
+
+![Diagram: Dockerfile, build, image, scan and registry, with the three image sizes, the safe habits and the tags](diagrams/dockerfile-image-depot.png)
+
+From fit-out sheet to a tagged image in a depot, with the sizes and safe habits we measured. The editable source is `diagrams/dockerfile-image-depot.svg` (open it in a browser).
+
+---
+
 ## Before you start
 
 You need Docker (Engine or Desktop) with BuildKit, which is the default builder in current Docker. Check:

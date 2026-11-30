@@ -42,6 +42,14 @@ The handover note is at the end, before the final cleanup.
 
 ---
 
+## The picture
+
+![Diagram: a control node and inventory reaching three buildings over SSH, with checklist behaviour, roles, vault and deliberate mistakes](diagrams/ansible-crew.png)
+
+How Ansible reaches the buildings and changes only what is wrong. Our buildings were Docker containers. The editable source is `diagrams/ansible-crew.svg` (open it in a browser).
+
+---
+
 ## Before you start: get three or four machines
 
 **Option 1: Docker (free, recommended for practice).** From `lab_files/docker/`:

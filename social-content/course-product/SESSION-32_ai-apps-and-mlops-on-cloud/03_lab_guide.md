@@ -60,6 +60,14 @@ The handover note is at the end, before the final cleanup.
 
 ---
 
+## The picture
+
+![Diagram: a service calling an outside AI provider safely, training with a quality gate, and serving, releasing and rolling back a model](diagrams/ai-service-and-brain.png)
+
+The outside expert, handled safely, and the brain that is trained, gated, released and watched. No real model call was made. The editable source is `diagrams/ai-service-and-brain.svg` (open it in a browser).
+
+---
+
 ## Part A: the outside expert, safely (Episode 1)
 
 ### A1. The service and its tests (tested: 8 passed)

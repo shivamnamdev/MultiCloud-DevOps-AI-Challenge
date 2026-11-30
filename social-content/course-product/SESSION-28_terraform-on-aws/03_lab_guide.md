@@ -49,6 +49,14 @@ The handover note is at the end, before the final cleanup.
 
 ---
 
+## The picture
+
+![Diagram: Terraform state in a locked S3 bucket, one module for two campuses, and a security scan in a pull request](diagrams/state-modules-check.png)
+
+A shared, locked register, one standard design, and the scan that blocks risky settings. The editable source is `diagrams/state-modules-check.svg` (open it in a browser).
+
+---
+
 ## Before you start
 
 - Terraform 1.10 or newer (the lock-file lock needs 1.10+): `terraform version`.

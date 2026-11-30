@@ -30,6 +30,14 @@ The handover note is at the end, before the final cleanup.
 
 ---
 
+## The picture
+
+![Diagram: five sick pods and their causes, a bad release that is rolled back, a Service and selector, and the GKE Autopilot autoscaler](diagrams/sick-pods-releases.png)
+
+The five sick pods, the bad release and its rollback, and the Service that gives pods one name. The editable source is `diagrams/sick-pods-releases.svg` (open it in a browser).
+
+---
+
 ## Before you start
 
 You need, for Parts A to C:

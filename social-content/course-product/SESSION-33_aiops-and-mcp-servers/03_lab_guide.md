@@ -50,6 +50,14 @@ The handover note is at the end, before the final cleanup.
 
 ---
 
+## The picture
+
+![Diagram: alerts, a detector, a guarded restart and a log, and an MCP hatch with cluster-side limits](diagrams/aiops-and-hatch.png)
+
+A detector, a guarded restart, and a hatch an assistant can use without breaking things. The editable source is `diagrams/aiops-and-hatch.svg` (open it in a browser).
+
+---
+
 ## Part A: night duty on paper (Episode 1)
 
 Open `incident-sheet/alerts_sample.csv` (20 alerts from one made-up night). Before reading the key:

@@ -47,6 +47,14 @@ The handover note is at the end, before the final cleanup.
 
 ---
 
+## The picture
+
+![Diagram: Terraform code, plan, apply and state, with guards, drift, renames and where to practise](diagrams/terraform-workflow.png)
+
+The workflow, the guards, drift and renames. Numbers are from our real run in ap-south-1. The editable source is `diagrams/terraform-workflow.svg` (open it in a browser).
+
+---
+
 ## Before you start
 
 Install Terraform from the official HashiCorp docs and check it:

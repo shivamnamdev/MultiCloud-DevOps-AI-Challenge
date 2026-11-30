@@ -37,6 +37,14 @@ lab_files/
 
 The handover note is at the end of Part D, before the final checklist.
 
+## The picture
+
+![Diagram: a pull request through test, build, scan, push and deploy with a health loop and rollback, and what stops a change](diagrams/capstone-conveyor.png)
+
+The whole conveyor from pull request to production, and what stops a bad change. The editable source is `diagrams/capstone-conveyor.svg` (open it in a browser).
+
+---
+
 ## Before you start
 
 **Option 1: Docker (free, self-contained).** The practice stack has four containers, none of which touch your own Docker: **jenkins** (the foreman, with Docker CLI, Trivy and Python), **builder** (a separate Docker engine where images are built and scanned), **registry** (the depot, protected by a user and password, standing in for GHCR), and **app** (the app building: its own Docker engine and an SSH door).
