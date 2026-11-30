@@ -295,7 +295,7 @@ kubectl create configmap atithi-rooms-dashboard -n monitoring --from-file=atithi
 kubectl label configmap atithi-rooms-dashboard -n monitoring grafana_dashboard=1
 ```
 
-**A ready-made dashboard from the community (not tested by us in the screen).** Grafana has a library of free dashboards, each with a number. Class notes use ID `11594` (named "Detailed Pod Resources" there). In Grafana: *Dashboards → New → Import*, type the ID, press *Load*, pick the **Prometheus** data source, press *Import*. Treat two things as unknown until you try: whether that ID still exists and shows that name, and whether its panels show data on your cluster. If panels say **No data**, the dashboard's queries do not match your metric names: open *Explore*, find the metric that does exist, and change the panel's query to it. Code (the ConfigMap above) is the better route for your own dashboards, because it survives a reinstall and can be reviewed in Git.
+**A ready-made dashboard from the community (not tested by us in the screen).** Grafana has a library of free dashboards, each with a number. Class notes use ID `11594` (named "Detailed Pod Resources" there). In Grafana: *Dashboards → New → Import*, type the ID, press *Load*, pick the **Prometheus** data source, press *Import*. We checked it on 2026-11-30 (see the GKE Standard results at the end): the ID exists as "Detailed pods resources", it imports through the API, and about half of its 20 queries return data on a current cluster. If panels say **No data**, the dashboard's queries do not match your metric names: open *Explore*, find the metric that does exist, and change the panel's query to it. Code (the ConfigMap above) is the better route for your own dashboards, because it survives a reinstall and can be reviewed in Git.
 
 **Check yourself:**
 
@@ -472,9 +472,20 @@ Image pushed to Artifact Registry; Helm 4.3.2.
 - Prometheus data still sits on an `emptyDir` with this values file (no PVC); a real long-term setup needs `storageSpec` (see `stack-values-storage.yaml`), not run here.
 
 
+## Real GKE Standard results (2026-11-30; cluster deleted the same day)
+
+A zonal **Standard** cluster in `asia-south1-a`: 2 nodes of `e2-standard-2` with 30 GB disks, the Regular channel, Kubernetes 1.36.4, Helm 4.3.2, Grafana 13.3.2. The same `stack-values.yaml` as the kind lab, plus `--set grafana.service.type=LoadBalancer`.
+
+- **Timings:** the cluster was ready in **6 min 43 s**. `helm install ... --wait` finished in **2 min 10 s**.
+- **Targets, all `up`, none down:** `node-exporter` x2, `kubelet` x6 (the kubelet, cAdvisor and probes pages on two nodes), `coredns` x2, `apiserver`, `kube-state-metrics`, Grafana, the operator, Alertmanager and Prometheus. So a Standard cluster gives the **node and kubelet metrics that Autopilot hides, with no extra values file**. No target for etcd, the scheduler, the controller manager or kube-proxy appeared: GKE does not expose them.
+- **Grafana as a `LoadBalancer`:** the external IP was assigned by the time the install finished; the login page answered `200` and `/api/health` said `ok`. The chart's default admin password is well known (`prom-operator`), so before testing we reset it with `grafana cli admin reset-admin-password` and limited the Service to our own address with `loadBalancerSourceRanges` (`YOUR_IP/32`). After that the old password gave `401` and the new one `200`. **Do not leave Grafana on a public address with the default password.** Grafana showed **29 built-in dashboards** (the same as kind, against 19 on Autopilot) and the data sources Prometheus and Alertmanager.
+- **Dashboard 11594:** it exists. On grafana.com it is called **"Detailed pods resources"** (revision 5, about 25,800 downloads). We imported it through the Grafana API, mapping its `DS_PROMETHEUS` input to our Prometheus. It has 20 queries. Run against our cluster with `namespace=monitoring`: **10 of 20 returned data as written**. Six of the queries use the old label **`container_name`**, which no longer exists on current Kubernetes (`count(container_cpu_usage_seconds_total{container_name!=""})` returned nothing, `{container!=""}` returned 82). Changing `container_name` to `container` raised it to **12 of 20**. The other 8 stayed empty for reasons we did not investigate. So panels saying **No data** after an import are normal for an old community dashboard: check the labels in *Explore* first.
+- **Cost:** about an hour of two small nodes and two load balancers inside the trial credit. An estimate: we did not read the billing page. The leftover script found nothing afterwards.
+- **Not done:** we used the Grafana and Prometheus APIs, not the screens; no alert was fired on this cluster; Prometheus data was still on an `emptyDir`.
+
 ## What we did not test
 
-- **Real long-term storage** (`stack-values-storage.yaml` on a cloud disk), and **node-exporter and kubelet metrics on a managed cluster** (Autopilot blocks them; a Standard GKE or EKS cluster was not tried).
+- **Real long-term storage** (`stack-values-storage.yaml` on a cloud disk), and **node-exporter and kubelet metrics on EKS** (Autopilot blocks them; Standard GKE was tested on 2026-11-30, EKS was not).
 - **Clicking through Grafana.** We used its API (data source, built-in dashboard list, one query, a dashboard from a ConfigMap) and did not use the screens.
 - **Blackbox probes, burn-rate alerts, Alertmanager routing to a receiver, grouping, inhibition, recording rules, Thanos, Mimir or Loki.**
 - **Multi-process counters** (the library's multiprocess mode).

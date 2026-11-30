@@ -4,8 +4,8 @@ Companion to `02_script.md`. The script teaches the ideas; this guide is the han
 
 | | |
 |---|---|
-| **Time** | Part A 25 min, Part B 25 min, Part C 25 min, Part D 60 to 90 min (cluster creation and deletion alone take about 13 min) |
-| **Cost** | Parts A to C: free (they run on your laptop). Part D: uses a real Google Cloud project. Autopilot bills by the CPU and memory your pods request, and the load balancer costs money while it exists. Do the cleanup in Part D the same day. |
+| **Time** | Part A 25 min, Part B 25 min, Part C 25 min, Part D 60 to 90 min (cluster creation and deletion alone take about 13 min); Part E (optional) 40 min, about 20 of them waiting |
+| **Cost** | Parts A to C: free (they run on your laptop). Part D: uses a real Google Cloud project. Autopilot bills by the CPU and memory your pods request, and the load balancer costs money while it exists. Do the cleanup in Part D the same day. Part E (optional) needs a Standard cluster for about an hour (about two small nodes), billed while it exists. |
 | **Skill check before you start** | You can run `docker run`, read a YAML file, and you have done Session 23 (kubectl and a first pod). |
 
 ## Ticket ATITHI-024: the sale day, and a bad release
@@ -633,6 +633,34 @@ Known gaps:    no database or persistent disk yet, no TLS, no monitoring (Sessio
 Next ticket:   ATITHI-025 services together on Kubernetes (Session 25)
 ```
 
+## Part E (optional): upgrading a Standard cluster (tested on GKE Standard, 2026-11-30)
+
+Autopilot upgrades itself. On a **Standard** cluster you may choose when. We tested the manual path on a zonal Standard cluster (2 nodes of `e2-standard-2`, Regular channel) that was running Jenkins with a disk (Session 25, C6b) and the monitoring stack (Session 26). Create it on an older version than the newest, then move it up:
+
+```bash
+gcloud container get-server-config --zone ZONE --format="yaml(channels)"      # see the valid versions per channel
+gcloud container clusters create atithi-up --zone ZONE --release-channel regular --cluster-version OLDER_VERSION \
+  --num-nodes 2 --machine-type e2-standard-2 --disk-size 30
+gcloud container clusters upgrade atithi-up --zone ZONE --master --cluster-version NEWER_VERSION      # the control plane first
+gcloud container clusters upgrade atithi-up --zone ZONE --node-pool default-pool --cluster-version NEWER_VERSION   # then the nodes
+```
+
+The order matters: the control plane first, then the nodes, because nodes may not be newer than the control plane. While both ran, a small loop asked the Kubernetes API (`/readyz`) and Jenkins (`/login`) every 5 seconds.
+
+What we saw (1.36.4 to 1.37.1):
+
+| Step | Time | What the loop saw |
+|---|---|---|
+| Control plane upgrade | **9 min 34 s** | no failed answer from the API or from Jenkins in 114 samples (a gap shorter than 5 seconds would not show) |
+| Node pool upgrade, default surge (`maxSurge 1`, `maxUnavailable 0`) | **8 min 33 s** | the API never failed; **Jenkins failed to answer twice, about 55 seconds each**, once per node drained, because it has one replica and `strategy: Recreate` |
+| After the upgrade | | the Jenkins disk data and the load balancer address were unchanged; 4 Prometheus targets showed `down` for the replaced node's old address and were gone about a minute later |
+
+Lessons: a surge upgrade keeps the cluster up but **not a single-replica app**. Run two replicas with a PodDisruptionBudget for anything that must not blink (Session 23 showed a PDB holding a drain), and pick a quiet hour. Check `kubectl get nodes` for versions after each step.
+
+Clean up as in Part D. Not tested: a regional cluster (its control plane stays up by design), maintenance windows and exclusions, rolling back a failed upgrade, a PDB blocking a drain on GKE (tested on kind in Session 23), and changing release channel.
+
+---
+
 ## Final checklist for Session 24
 
 - [ ] Part A: five pods diagnosed, with status, exit code and cause written down
@@ -655,5 +683,7 @@ Next ticket:   ATITHI-025 services together on Kubernetes (Session 25)
 | Service has `<none>` endpoints | Selector does not match labels | Compare `kubectl get svc -o yaml` with `kubectl get pods --show-labels` |
 
 ## What we did not test
+
+**Update 2026-11-30:** Part E (upgrading a Standard cluster) was run for real on GKE Standard; see its own "Not tested" line.
 
 Parts A to C were run on kind 0.34 (Kubernetes 1.37) with kubectl 1.36. Part D was run twice on live GKE Autopilot: first in `us-central1`, then in November 2026 in `asia-south1` on a new project (GKE 1.36.4). **Not re-measured in the second run:** the time the pods stay `Pending`, the time to the external IP, the exact `403` text, and the HPA scale-down delay (those numbers come from the first run). Not tested: GKE Standard mode, other regions, and the real bill amount; check the billing page in your own project for the true cost.

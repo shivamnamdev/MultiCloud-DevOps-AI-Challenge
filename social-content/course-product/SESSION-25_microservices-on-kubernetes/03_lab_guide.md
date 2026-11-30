@@ -92,6 +92,34 @@ kubectl get secret bookings-db -n atithi -o jsonpath='{.data.POSTGRES_PASSWORD}'
 
 Expected: `cHJhY3RpY2Utb25seQ==` and then `practice-only`. That is "encoding, not encryption" in two lines: anyone who may read the Secret can decode it. The password here is practice-only; never put a real one in a file you commit.
 
+### B1b. Production Secrets: base64 is not protection (tested on GKE Standard)
+
+A Kubernetes Secret is only base64, as B1 showed. On a managed cluster the next step is to keep the value **outside** Kubernetes and mount it into the pod only for the service account that is allowed to read it. We tested this on a GKE Standard cluster created with `--workload-pool PROJECT_ID.svc.id.goog` and `--enable-secret-manager` (the Secret Manager add-on). The values below are fake.
+
+```bash
+printf 'lab-fake-sm-value-456' | gcloud secrets create atithi-lab-db-password --replication-policy=automatic --data-file=-
+kubectl create namespace secrets-gke
+kubectl create serviceaccount app-ok -n secrets-gke
+kubectl create serviceaccount app-denied -n secrets-gke
+PN=$(gcloud projects describe PROJECT_ID --format='value(projectNumber)')
+gcloud secrets add-iam-policy-binding atithi-lab-db-password --role roles/secretmanager.secretAccessor \
+  --member "principal://iam.googleapis.com/projects/$PN/locations/global/workloadIdentityPools/PROJECT_ID.svc.id.goog/subject/ns/secrets-gke/sa/app-ok"
+kubectl apply -f secretproviderclass-and-pods.yaml      # in _lab_tools/k8s-extras/gke-secret-manager/ (replace PROJECT_ID)
+kubectl exec -n secrets-gke app-ok -- cat /var/secrets/db-password.txt
+kubectl get pod app-denied -n secrets-gke
+kubectl get secrets -n secrets-gke
+```
+
+What we saw (2026-11-30):
+
+- A normal Secret `kubectl get secret ... | base64 --decode` printed the value straight back.
+- **`app-ok`** was `Running` and the file held `lab-fake-sm-value-456`.
+- **`app-denied`** stayed `ContainerCreating` with a `FailedMount` event (`failed to mount secrets store objects`): the service account had no grant, so the value never reached the pod.
+- `kubectl get secrets` listed no Secret for it: the value lives only in Secret Manager and the pod's mounted file.
+- **Rotation is not automatic by default.** We added version 2 of the secret and polled the running pod for about 3 minutes: the file still held version 1. A **restarted pod** read the new value (`latest`). Automatic rotation is a separate add-on option that we did not enable.
+
+Clean up: `kubectl delete namespace secrets-gke` and `gcloud secrets delete atithi-lab-db-password`. Not tested: encrypting Kubernetes Secrets in etcd with your own Cloud KMS key (a key ring cannot be deleted afterwards), the rotation option, the same on EKS (Secrets Manager) or AKS (Key Vault), and a secret read by a pod through the API instead of a mounted file.
+
 ### B2. `rooms-service` with config, resources and probes
 
 ```bash
@@ -476,7 +504,17 @@ Four things we saw that matter:
 
 Clean up: `kubectl delete -f jenkins-pvc.yaml` (the claim goes too, and so does the data) and `kind delete cluster`.
 
-**Not tested:** the official Jenkins Helm chart, the Kubernetes plugin that starts a pod per build, the disk of a real cloud (GKE) and its permissions (the file sets `fsGroup: 1000`, and on `kind` the folder was already writable), a `LoadBalancer` on a real cloud, moving the pod to another node, a StatefulSet version, backups of `/var/jenkins_home`, and Jenkins and plugin upgrades.
+### C6b. The same Jenkins on GKE Standard (tested 2026-11-30)
+
+The same `j2-deployment-pvc.yaml` on a zonal GKE Standard cluster (2 nodes, Kubernetes 1.36.4). Nothing in the file changed.
+
+- The 2Gi claim became a real **2 GB `pd-balanced` disk** in the cluster's zone (storage class `standard-rwo`, a default on GKE). Jenkins was `Ready` **52 seconds** after `kubectl apply`. The mount folder showed owner `root` and mode `2775` (group-writable because of `fsGroup: 1000`), and Jenkins wrote to it.
+- **Pod deleted:** back and ready in **66 seconds** with the marker file and the `initialAdminPassword` checksum unchanged.
+- **Pod moved to the other node** (`kubectl cordon` the node, then delete the pod): ready in **31 seconds** on the other node. The events showed a `Waiting for detach` warning for about 20 seconds and then `AttachVolume.Attach succeeded`. Data unchanged. This works because both nodes are in the same zone; a zonal disk cannot follow a pod to another zone.
+- **Real `LoadBalancer`:** patching the Service to `type: LoadBalancer` gave an external IP in **41 seconds**; `/login` answered `200` and `/` answered `403`, as on kind. We set `loadBalancerSourceRanges` to our own address; a pod without that address could not connect. Jenkins used about **258 MB** of memory after start.
+- **During a node-pool upgrade** (see Session 24, Part E) the pod had to move twice and Jenkins was unreachable twice for about **55 seconds each**. The data and the load balancer address stayed the same. That is the cost of one replica with `strategy: Recreate`.
+
+**Not tested:** the official Jenkins Helm chart, the Kubernetes plugin that starts a pod per build, a StatefulSet version, backups of `/var/jenkins_home`, and Jenkins and plugin upgrades.
 
 **Check yourself:**
 

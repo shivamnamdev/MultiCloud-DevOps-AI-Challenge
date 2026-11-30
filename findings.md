@@ -142,3 +142,11 @@ Local kind cluster, Kubernetes v1.37.0, 1 control plane + 3 workers. Fixtures in
 - The scene timestamps in the scripts were nominal slots from the first draft (about 290 words per episode). The scripts later grew to about 684 spoken words per episode, but the slots stayed, so the claimed "about 36 h" was about 2.8 times the real narration (about 13.2 h measured from 148 teleprompter timelines, about 125 words per minute).
 - Re-timed on 2026-11-30 with narration + 25 percent + 2 minutes per lab scene (about 22 h core). The lab allowance is a placeholder: measure real screen time when the labs are recorded, then adjust `LAB_SECONDS` in `_lab_tools/retime_scenes.py` and re-run.
 - The ad's "about 22 h" is still a plan figure: check it against the finished recordings before publishing.
+
+## ☸️ GKE Standard results (2026-11-30)
+- **Standard shows what Autopilot hides:** node-exporter and kubelet metrics work with no extra values file; GKE exposes no etcd, scheduler, controller-manager or kube-proxy targets, so the chart makes none.
+- **Community dashboards age:** dashboard 11594 uses the old `container_name` label; half its queries return data on a current cluster. Fix labels in Explore before blaming Prometheus.
+- **Public Grafana needs two changes at once:** a new admin password and `loadBalancerSourceRanges`, because the chart's default password is public knowledge.
+- **A zonal disk follows a pod only inside its zone** (the move to the other node worked because both nodes are in the same zone); the detach wait is about 20 s.
+- **A surge upgrade is not zero downtime for a one-replica app** (about 55 s per drain with `Recreate`). The API did not fail in our 5-second samples, although docs warn a zonal control plane can be unavailable during its upgrade.
+- **Secret Manager add-on:** the mount is gated by the service account's IAM grant; rotation to a running pod is not automatic by default.

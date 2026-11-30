@@ -36,7 +36,7 @@ d.card(900, 520, 190, 64, "You", "browser, localhost", "white")
 d.arrow([(700, 520), (700, 370)], "PromQL", lx=700, ly=445)
 d.arrow([(900, 552), (770, 552)], "port-forward", lx=835, ly=552)
 d.note(24, 656, "Prometheus pulls: it asks every target for /metrics. The operator watches ServiceMonitor and PrometheusRule objects, but only those with the label release: monitoring.")
-d.note(24, 676, "Port-forward gives three pages: Grafana 3000, Prometheus 9090, Alertmanager 9093. On GKE Autopilot node-exporter and the control-plane monitors are switched off (it blocks them).", "#8a94a3")
+d.note(24, 676, "Port-forward gives three pages: Grafana 3000, Prometheus 9090, Alertmanager 9093. On GKE Autopilot node-exporter and the control-plane monitors are switched off (it blocks them); on GKE Standard node-exporter and kubelet metrics work.", "#8a94a3")
 base = "social-content/course-product/SESSION-26_prometheus-and-grafana/diagrams/"
 d.save(base + "monitoring-stack.svg")
 if "--movie" in sys.argv:
