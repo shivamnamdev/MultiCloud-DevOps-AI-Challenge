@@ -32,6 +32,14 @@ The handover note is at the end, before the final cleanup.
 
 ---
 
+## The picture
+
+![Diagram: an image, docker run and a container, how to read exit codes, ports, and volumes, backup, network and Compose](diagrams/image-container-data.png)
+
+From image to a running container, the traps we found, and where the data lives. The editable source is `diagrams/image-container-data.svg` (open it in a browser).
+
+---
+
 ## Before you start
 
 You need Docker Engine (Linux) or Docker Desktop (Mac, Windows), and a terminal. Check:

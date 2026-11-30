@@ -47,6 +47,14 @@ The handover note is at the end, before the final cleanup.
 
 ---
 
+## The picture
+
+![Diagram: working folder, staging tray and register, the undo moves, .gitignore and the branch, merge and conflict steps](diagrams/three-places.png)
+
+The three places a file passes through, the undo moves, and the .gitignore trap, as you will meet them in Parts A to D. The editable source is `diagrams/three-places.svg` (open it in a browser).
+
+---
+
 ## Part A: the register and the three places (Episode 1)
 
 ### A1. Tell Git who you are, once

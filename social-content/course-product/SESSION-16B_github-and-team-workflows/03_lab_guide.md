@@ -43,6 +43,14 @@ The handover note is at the end, before the final cleanup.
 
 ---
 
+## The picture
+
+![Diagram: branch, commit, push, pull request and merge, with the locked main branch and the undo moves before and after a push](diagrams/team-workflow.png)
+
+The team flow, the locked main branch, and which undo move to use before and after you push. The editable source is `diagrams/team-workflow.svg` (open it in a browser).
+
+---
+
 ## Before you start: do not leak your email
 
 A public repo shows the email on every commit. Use GitHub's private "noreply" address in this practice repo:

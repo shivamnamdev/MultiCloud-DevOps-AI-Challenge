@@ -40,6 +40,14 @@ The handover note is at the end, before the final cleanup.
 
 ---
 
+## The picture
+
+![Diagram: a pipeline with an approval stage, an automatic trigger, failure and recovery messages, and a pinned shared library](diagrams/pipeline-bell-library.png)
+
+The pipeline with its approval, the bell that starts it, the messages, and the shared library versions we tested. The editable source is `diagrams/pipeline-bell-library.svg` (open it in a browser).
+
+---
+
 ## Before you start
 
 **Option 1: Docker (free).** Make the shared-library repository, then start everything:

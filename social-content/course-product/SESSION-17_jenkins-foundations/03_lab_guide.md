@@ -38,6 +38,14 @@ The handover note is at the end, before the final cleanup.
 
 ---
 
+## The picture
+
+![Diagram: Jenkins, a job, a build and its log, how to read a red build, and the step from a freestyle job to a Jenkinsfile](diagrams/jenkins-first-conveyor.png)
+
+The first jobs and how to read them, then the same conveyor written as a Jenkinsfile in the repository. The editable source is `diagrams/jenkins-first-conveyor.svg` (open it in a browser).
+
+---
+
 ## Before you start: get a Jenkins
 
 **Option 1: Docker (free, recommended for practice).**

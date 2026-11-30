@@ -50,6 +50,14 @@ The handover note is at the end, before the final cleanup.
 
 ---
 
+## The picture
+
+![Diagram: a workflow with a required check and an approval, key-free deploy with OIDC, script injection, and inspection in the conveyor](diagrams/actions-gates-oidc.png)
+
+The workflow with its gates, the key-free deploy, and the inspection steps. The editable source is `diagrams/actions-gates-oidc.svg` (open it in a browser).
+
+---
+
 ## Before you start
 
 ```bash

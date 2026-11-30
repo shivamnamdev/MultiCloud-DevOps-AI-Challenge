@@ -41,6 +41,14 @@ The handover note is at the end, before the final cleanup.
 
 ---
 
+## The picture
+
+![Diagram: a multibranch pipeline, the key cabinet, a backup with a restore test, and an agent over SSH](diagrams/branches-secrets-backup.png)
+
+One conveyor per branch, careful secrets, a backup proven by restoring it, and a workbench over SSH. The editable source is `diagrams/branches-secrets-backup.svg` (open it in a browser).
+
+---
+
 ## Before you start
 
 **Option 1: Docker (free).**
