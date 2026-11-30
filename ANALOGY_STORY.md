@@ -5,6 +5,14 @@ Every session in this course is taught as part of one story: you are building an
 - This file is the master story and the locked vocabulary.
 - [ANALOGY_SESSION_MAP.md](ANALOGY_SESSION_MAP.md) gives the story beat for each of the 33 numbered sessions (plus 05B, 16B and the optional 31B) in [SYLLABUS_BLUEPRINT.md](SYLLABUS_BLUEPRINT.md).
 
+## The pictures
+
+The whole course on one page, and the guest's journey that every session returns to. Both are drawn from this file and from [ANALOGY_SESSION_MAP.md](ANALOGY_SESSION_MAP.md); the editable sources are the `.svg` files next to the images, and `_lab_tools/diagrams/story_s00.py` redraws them.
+
+![The Atithi Hotels story map: foundation, three zoom levels, roads, and the grand openings, with session numbers](social-content/course-product/SESSION-00_the-story-of-atithi-hotels/diagrams/story-map.png)
+
+![The guest's journey in eight stops, from the directory to the control room, with the sessions that teach each stop](social-content/course-product/SESSION-00_the-story-of-atithi-hotels/diagrams/guest-journey.png)
+
 ## The story in one telling
 
 You are starting a hotel company. It is called **Atithi Hotels**, from "Atithi Devo Bhava": the guest comes first, exactly as the end user does in software.
