@@ -23,6 +23,8 @@ npx hyperframes@0.9.19 check --json
 npx hyperframes@0.9.19 render -o ../<name>-flow.mp4
 ```
 
+Hinglish captions (Roman script, English technical terms, like the course scripts) live in `captions_hi.py`; the same `--movie` run also writes a `clip-<name>-hi` project, rendered to `<name>-flow-hi.mp4`.
+
 Clips so far: Session 0 (the guest's journey), 11 (load balancer failover), 14 (the VPC), 26 (monitoring stack) and 31B (GitOps). The `.mp4` files are git-ignored (see the repo's rule on large media); only the SVG, PNG, scripts and clip projects are committed.
 
 Rules: draw only what the guide actually ran, say what was not tested in the footer, and never copy images from other sites.

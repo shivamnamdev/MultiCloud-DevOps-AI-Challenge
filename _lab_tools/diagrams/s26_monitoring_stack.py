@@ -1,5 +1,6 @@
 import sys; sys.path.insert(0, "_lab_tools/diagrams")
 from kit import Diagram
+from captions_hi import HI
 d = Diagram(1150, 700, "The control room: Prometheus and Grafana (Session 26)",
             "What helm install kube-prometheus-stack puts in namespace monitoring, and how the rooms service from namespace atithi plugs in.")
 d.step(0, "Two wings. Your app lives in namespace atithi. The control room lives in namespace monitoring.")
@@ -40,3 +41,4 @@ base = "social-content/course-product/SESSION-26_prometheus-and-grafana/diagrams
 d.save(base + "monitoring-stack.svg")
 if "--movie" in sys.argv:
     print("duration", d.movie(base + "clip-monitoring", crop_h=640))
+    print("hi", d.movie(base + "clip-monitoring-hi", step_dur=4.2, crop_h=640, captions=HI["s26"]))

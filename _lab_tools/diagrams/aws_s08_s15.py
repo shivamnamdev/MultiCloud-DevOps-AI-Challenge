@@ -1,5 +1,6 @@
 import sys; sys.path.insert(0, "_lab_tools/diagrams")
 from kit import Diagram
+from captions_hi import HI
 B = "social-content/course-product/"
 def flow(d, y, items, x0=24, w=160, h=64, gap=28):
     xs = []
@@ -111,6 +112,7 @@ d.note(24, 580, REAL + " Not tested: TLS, listener rules, NLB, stickiness.", "#8
 d.save(B + "SESSION-11_aws-load-balancing/diagrams/load-balancer.svg")
 if "--movie" in sys.argv:
     print("s11", d.movie(B + "SESSION-11_aws-load-balancing/diagrams/clip-load-balancer", step_dur=3.8, crop_h=530))
+    print("s11 hi", d.movie(B + "SESSION-11_aws-load-balancing/diagrams/clip-load-balancer-hi", step_dur=4.2, crop_h=530, captions=HI["s11"]))
 
 # ---------- S12
 d = Diagram(1100, 640, "The warehouse and its display window: S3 (Session 12)",
@@ -193,6 +195,7 @@ d.note(24, 644, "Ping across a peering needed a route on both sides and an ICMP 
 d.save(B + "SESSION-14_aws-vpc-networking/diagrams/vpc-campus.svg")
 if "--movie" in sys.argv:
     print("s14", d.movie(B + "SESSION-14_aws-vpc-networking/diagrams/clip-vpc-campus", step_dur=3.8, crop_h=595))
+    print("s14 hi", d.movie(B + "SESSION-14_aws-vpc-networking/diagrams/clip-vpc-campus-hi", step_dur=4.2, crop_h=595, captions=HI["s14"]))
 
 # ---------- S15
 d = Diagram(1100, 660, "Meters, the alarm desk and the freelancer (Session 15)",

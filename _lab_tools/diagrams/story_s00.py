@@ -1,5 +1,6 @@
 import sys; sys.path.insert(0, "_lab_tools/diagrams")
 from kit import Diagram
+from captions_hi import HI
 OUT = "social-content/course-product/SESSION-00_the-story-of-atithi-hotels/diagrams/"
 
 # ---------- the guest's journey
@@ -41,6 +42,7 @@ d.note(24, 600, "Session 31 walks this whole journey once, end to end. Session n
 d.save(OUT + "guest-journey.svg")
 if "--movie" in sys.argv:
     print("journey", d.movie(OUT + "clip-journey", step_dur=3.4, crop_h=460))
+    print("journey hi", d.movie(OUT + "clip-journey-hi", step_dur=3.8, crop_h=460, captions=HI["journey"]))
 
 # ---------- the story map
 d = Diagram(1100, 700, "One story for the whole course: Atithi Hotels",

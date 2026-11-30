@@ -100,7 +100,7 @@ class Diagram:
                                 "file://" + os.path.abspath(path)], capture_output=True, timeout=60)
 
 
-    def movie(self, outdir, step_dur=3.6, crop_h=None, caption_h=120):
+    def movie(self, outdir, step_dur=3.6, crop_h=None, caption_h=120, captions=None):
         """Write a HyperFrames index.html (1920x1080): the same drawing, revealed step by step."""
         crop_h = crop_h or self.h
         steps = sorted({int(g) for g in self.captions} | {0})
@@ -111,7 +111,8 @@ class Diagram:
         left = (1920 - W) / 2
         n = len(steps)
         total = 1.2 + n * step_dur + 2.0
-        caps = "".join(f'<div class="cap" id="cap{k}">{esc(self.captions.get(k, ""))}</div>' for k in steps)
+        src = captions if captions is not None else self.captions
+        caps = "".join(f'<div class="cap" id="cap{k}">{esc(src.get(k, ""))}</div>' for k in steps)
         html_doc = f"""<!doctype html>
 <html lang="en">
 <head>

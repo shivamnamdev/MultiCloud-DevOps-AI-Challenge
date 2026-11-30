@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/><meta name="viewport" content="width=1920, height=1080"/>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1920px;height:1080px;overflow:hidden;background:#fbfcfe}
+#root{position:relative;width:1920px;height:1080px;overflow:hidden;background:#fbfcfe}
+#stage{position:absolute;left:57.4px;top:0;width:1805.1px;height:960.0px}
+#stage svg{width:100%;height:100%}
+.note{display:none}
+#bar{position:absolute;left:0;right:0;bottom:0;height:120px;background:#1b2230}
+.cap{position:absolute;left:96px;right:96px;top:0;height:120px;display:flex;align-items:center;color:#fff;
+  font:600 34px/1.25 -apple-system,'Segoe UI',Helvetica,Arial,sans-serif;opacity:0}
+.dot{filter:drop-shadow(0 0 4px rgba(0,0,0,.35))}
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="38.4" data-width="1920" data-height="1080">
+  <div id="stage" class="clip" data-start="0" data-duration="38.4" data-track-index="1"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 585" width="1100" height="585" id="dia" role="img" aria-label="Git is the truth: GitOps with Argo CD (Session 31B)"><title>Git is the truth: GitOps with Argo CD (Session 31B)</title><defs><marker id="ah-3a4658" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#3a4658"/></marker><pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#d6dce5"/></pattern></defs><style>text{font-family:-apple-system,'Segoe UI',Helvetica,Arial,sans-serif}.ti{font-size:22px;font-weight:700}.su{font-size:13px}.zl{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}.zt{font-size:12px;font-family:ui-monospace,Menlo,monospace}.ct{font-size:15px;font-weight:600}.cs{font-size:12px}.tm{font-size:14px;font-weight:600;font-family:ui-monospace,Menlo,monospace}.al{font-size:12px;font-weight:600;font-family:ui-monospace,Menlo,monospace}.nt{font-size:12.5px}</style><rect width="100%" height="100%" fill="#fbfcfe"/><rect width="100%" height="100%" fill="url(#dots)"/><text x="24" y="36" class="ti" fill="#1b2230">Git is the truth: GitOps with Argo CD (Session 31B)</text><text x="24" y="56" class="su" fill="#5b6574">The cluster follows Git. Change Git and the cluster changes; change the cluster by hand and Argo CD puts it back.</text><g class="el card" data-step="1"><rect x="24" y="110" width="260" height="70" rx="10" fill="#fff" stroke="#7a56d1" stroke-width="1.8"/><rect x="24" y="110" width="6" height="70" rx="3" fill="#7a56d1"/><text x="42" y="141.0" class="ct" fill="#1b2230">Git repo</text><text x="42" y="159.0" class="cs" fill="#5b6574">base + dev and prod overlays</text></g><g class="el card" data-step="2"><rect x="344" y="110" width="200" height="70" rx="10" fill="#fff" stroke="#3b6fd4" stroke-width="1.8"/><rect x="344" y="110" width="6" height="70" rx="3" fill="#3b6fd4"/><text x="362" y="141.0" class="ct" fill="#1b2230">Argo CD</text><text x="362" y="159.0" class="cs" fill="#5b6574">watches Git</text></g><g class="el card" data-step="2"><rect x="604" y="110" width="240" height="70" rx="10" fill="#fff" stroke="#2f9e6a" stroke-width="1.8"/><rect x="604" y="110" width="6" height="70" rx="3" fill="#2f9e6a"/><text x="622" y="141.0" class="ct" fill="#1b2230">Cluster</text><text x="622" y="159.0" class="cs" fill="#5b6574">dev and prod wings</text></g><g class="el zone" data-step="3"><rect x="24" y="230" width="520" height="220" rx="14" fill="#fff3e0" fill-opacity="0.55" stroke="#e08a1e" stroke-width="1.6"/><text x="38" y="252" class="zl" fill="#a35d00">Drift and self-heal</text></g><g class="el nk" data-step="3"><text x="44" y="276" fill="#5b6574" style="font-size:13px">Scale to 5 by hand: OutOfSync.</text></g><g class="el nk" data-step="3"><text x="44" y="302" fill="#5b6574" style="font-size:13px">With selfHeal on: back to the Git value in seconds.</text></g><g class="el nk" data-step="4"><text x="44" y="336" fill="#5b6574" style="font-size:13px">One commit changes one environment:</text></g><g class="el nk" data-step="4"><text x="44" y="362" fill="#5b6574" style="font-size:13px">dev shows the new tag; prod keeps the old one.</text></g><g class="el zone" data-step="5"><rect x="576" y="230" width="500" height="220" rx="14" fill="#ffeceb" fill-opacity="0.55" stroke="#d9534f" stroke-width="1.6"/><text x="590" y="252" class="zl" fill="#a52a27">A bad release, and the way back</text></g><g class="el nk" data-step="5"><text x="596" y="276" fill="#5b6574" style="font-size:13px">A tag that does not exist: Synced but Progressing,</text></g><g class="el nk" data-step="5"><text x="596" y="302" fill="#5b6574" style="font-size:13px">one pod in ImagePullBackOff, old pods still serve.</text></g><g class="el nk" data-step="6"><text x="596" y="336" fill="#5b6574" style="font-size:13px">Fix: git revert and push; Healthy again in seconds.</text></g><g class="el nk" data-step="6"><text x="596" y="362" fill="#5b6574" style="font-size:13px">argocd app rollback is refused while auto-sync is on.</text></g><g class="el zone" data-step="7"><rect x="24" y="480" width="1052" height="90" rx="14" fill="#f1ebff" fill-opacity="0.55" stroke="#7a56d1" stroke-width="1.6"/><text x="38" y="502" class="zl" fill="#4d2fa0">Guard rails</text></g><g class="el nk" data-step="7"><text x="44" y="530" fill="#5b6574" style="font-size:13px">A project limits where an Application may deploy: one aimed at kube-system was refused. One file can hold many Applications.</text></g><text class="note" x="24" y="620" fill="#8a94a3" style="font-size:12.5px">Ran on a local kind cluster with an in-cluster Git server. Not run: a GitHub-hosted config repo, prune, webhooks, SSO. Blue-green and canary: plain Kubernetes only.</text><g class="el arrow" data-step="2" data-color="#3a4658"><path class="fp" d="M344,145 L284,145" fill="none" stroke="#3a4658" stroke-width="2" marker-end="url(#ah-3a4658)"/><rect x="289.5" y="134" width="49.0" height="21" rx="10" fill="#fff" stroke="#3a4658" stroke-width="1.2"/><text x="314" y="149" class="al" text-anchor="middle" fill="#3a4658">watch</text></g><g class="el arrow" data-step="2" data-color="#3a4658"><path class="fp" d="M544,145 L604,145" fill="none" stroke="#3a4658" stroke-width="2" marker-end="url(#ah-3a4658)"/><rect x="553.0" y="134.0" width="42.0" height="21" rx="10" fill="#fff" stroke="#3a4658" stroke-width="1.2"/><text x="574.0" y="149.0" class="al" text-anchor="middle" fill="#3a4658">sync</text></g></svg></div>
+  <div id="bar" class="clip" data-start="0" data-duration="38.4" data-track-index="2"><div class="cap" id="cap0">GitOps mein Git hi sach hai. Cluster uska peecha karta hai, koi cluster mein haath se push nahi karta.</div><div class="cap" id="cap1">Git repo mein design hai: ek base, aur dev aur prod ke overlays.</div><div class="cap" id="cap2">Argo CD Git ko dekhta hai aur cluster ko usse match karata hai. Pehla sync Synced aur Healthy hota hai.</div><div class="cap" id="cap3">Koi haath se scale 5 kar deta hai. Argo CD ko OutOfSync dikhta hai, aur self-heal use seconds mein Git ki value par wapas laa deta hai.</div><div class="cap" id="cap4">Ek commit se ek hi environment badalta hai: dev mein naya tag, prod mein purana.</div><div class="cap" id="cap5">Kharab release, aisa tag jo hai hi nahi: Synced par Progressing. Ek pod ImagePullBackOff mein, purane pods chalte rehte hain.</div><div class="cap" id="cap6">Wapas jaane ka raasta Git hai: git revert aur push, aur seconds mein Healthy. Auto-sync on ho to manual rollback refuse hota hai.</div><div class="cap" id="cap7">Guard rails: project tay karta hai Application kahan deploy ho sakti hai. kube-system ki taraf wali refuse ho gayi.</div></div>
+</div>
+<script>
+const tl = gsap.timeline({ paused: true });
+const STEP = 4.4, T0 = 1.2, steps = [0, 1, 2, 3, 4, 5, 6, 7];
+const svg = document.getElementById("dia");
+svg.querySelectorAll(".el").forEach(el => gsap.set(el, { opacity: 0 }));
+steps.forEach((k, i) => {
+  const t = T0 + i * STEP - (i === 0 ? 1.0 : 0);
+  const els = [...svg.querySelectorAll('.el[data-step="' + k + '"]')];
+  els.forEach((el, j) => {
+    const at = t + 0.1 + j * 0.22;
+    tl.fromTo(el, { opacity: 0 }, { opacity: 1, duration: 0.45, ease: "power2.out" }, at);
+    if (el.classList.contains("card")) tl.fromTo(el, { y: 10 }, { y: 0, duration: 0.45, ease: "power2.out" }, at);
+    if (el.classList.contains("arrow")) {
+      const p = el.querySelector(".fp"), len = p.getTotalLength(), col = el.dataset.color;
+      const dot = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+      dot.setAttribute("r", 6); dot.setAttribute("fill", col); dot.setAttribute("class", "dot"); dot.setAttribute("opacity", 0);
+      svg.appendChild(dot);
+      const o = { v: 0 };
+      const place = () => { const q = p.getPointAtLength(o.v * len); dot.setAttribute("cx", q.x); dot.setAttribute("cy", q.y); };
+      for (let r = 0; r < 2; r++) {
+        const s0 = at + 0.5 + r * 1.1;
+        tl.set(dot, { attr: { opacity: 1 } }, s0);
+        tl.fromTo(o, { v: 0 }, { v: 1, duration: 1.0, ease: "power1.inOut", onUpdate: place }, s0);
+        tl.set(dot, { attr: { opacity: 0 } }, s0 + 1.0);
+      }
+    }
+  });
+  tl.to("#cap" + k, { opacity: 1, duration: 0.35 }, t + 0.05);
+  if (i < steps.length - 1) tl.to("#cap" + k, { opacity: 0, duration: 0.25 }, t + STEP - 0.3);
+});
+window.__timelines = window.__timelines || {};
+window.__timelines["main"] = tl;
+</script>
+</body>
+</html>

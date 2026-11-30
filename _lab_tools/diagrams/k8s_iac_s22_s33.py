@@ -1,5 +1,6 @@
 import sys; sys.path.insert(0, "_lab_tools/diagrams")
 from kit import Diagram
+from captions_hi import HI
 B = "social-content/course-product/"
 def flow(d, y, items, x0=24, w=160, h=64, gap=28):
     xs = []
@@ -239,6 +240,7 @@ d.note(24, 620, "Ran on a local kind cluster with an in-cluster Git server. Not 
 d.save(B + "SESSION-31B_gitops-with-argo-cd/diagrams/gitops-argo.svg")
 if "--movie" in sys.argv:
     print("s31b", d.movie(B + "SESSION-31B_gitops-with-argo-cd/diagrams/clip-gitops-argo", step_dur=3.8, crop_h=585))
+    print("s31b hi", d.movie(B + "SESSION-31B_gitops-with-argo-cd/diagrams/clip-gitops-argo-hi", step_dur=4.4, crop_h=585, captions=HI["s31b"]))
 
 # ---------- S32
 d = Diagram(1100, 700, "An outside expert and a trained brain, safely (Session 32)",
