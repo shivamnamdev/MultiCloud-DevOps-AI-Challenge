@@ -30,6 +30,14 @@ Companion to `02_script.md`. The script teaches the ideas; this guide is the han
 
 The handover note is in Part D, before "Clean up".
 
+## The picture
+
+![Diagram: the Atithi services (web, rooms-service, bookings-service, postgres with a volume claim) inside the atithi namespace, reached through Traefik](diagrams/atithi-on-kubernetes.png)
+
+Keep this open while you work. It shows what the lab builds: the guest comes in through the concierge (Traefik), each path goes to one service, `bookings-service` calls `rooms-service` and the database, and a default-deny policy closes the wing except for the doors drawn. The editable source is `diagrams/atithi-on-kubernetes.svg` (open it in a browser). It is drawn from the manifests in `lab_files/k8s/`, not from a screenshot.
+
+---
+
 ## Before you start
 
 You need Docker, `kubectl`, `kind` and `helm`. We tested with Docker `29.8.2` (Docker Desktop, Mac, arm64), `kubectl` `v1.36.1`, `kind` `v0.33.0` (Kubernetes `v1.37.0` nodes) and Helm `v4.3.2`. Check: `kind version`, `helm version --short`.

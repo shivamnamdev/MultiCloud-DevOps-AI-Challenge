@@ -58,6 +58,14 @@ This part comes from the class notes of a later batch (Session 36, Day 1). It is
 
 ---
 
+## The picture
+
+![Diagram: the rooms service in namespace atithi, scraped by Prometheus in namespace monitoring, with the operator, Alertmanager, Grafana, kube-state-metrics and node-exporter](diagrams/monitoring-stack.png)
+
+Keep this open for Parts B to D. Prometheus pulls from every target; the operator turns `ServiceMonitor` and `PrometheusRule` objects into its settings (only those with the label `release: monitoring`); Grafana asks Prometheus questions; Alertmanager holds the alerts. The editable source is `diagrams/monitoring-stack.svg` (open it in a browser). It is drawn from the manifests and results in this guide.
+
+---
+
 ## Before you start
 
 You need Docker, `kubectl`, `kind` and `helm`. We tested with Docker `29.8.2` (Docker Desktop, Mac, arm64), `kubectl` `v1.36.1`, `kind` `v0.33.0` (Kubernetes `v1.37.0`), Helm `v4.3.2`, chart `kube-prometheus-stack-93.4.0` (operator `v0.95.2`), Prometheus `3.16.0`, Alertmanager `0.35.0` and Grafana `13.3.1`.

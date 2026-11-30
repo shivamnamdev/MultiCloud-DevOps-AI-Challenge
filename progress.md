@@ -631,3 +631,8 @@
 - Added to `SESSION-26_*/03_lab_guide.md` (guide only, no script change, nothing run): a reading section "Why monitor, and with what" (why monitor, three kinds, tool landscape, Helm and Tiller), a naming note (`monitor`/`prometheus` in class notes versus `monitoring` here), and a community dashboard import by ID in Part C, marked as not tested in the screen.
 - Still untested: Standard GKE (the note says Autopilot gives `Forbidden`; ours installed only with the control-plane parts and node-exporter turned off), Grafana as a LoadBalancer, node-exporter on a managed cluster, dashboard ID 11594.
 - Not committed yet.
+
+## 2026-11-30: illustrations pilot (Sessions 25 and 26)
+
+- New: `_lab_tools/diagrams/kit.py` (small SVG kit, one look for every diagram, renders a PNG with headless Chrome) and one script per diagram (`s25_atithi_on_k8s.py`, `s26_monitoring_stack.py`). Diagrams are our own drawings from the lab manifests, not copied from AI Atlas.
+- Output: `SESSION-25_*/diagrams/atithi-on-kubernetes.{svg,png}` and `SESSION-26_*/diagrams/monitoring-stack.{svg,png}`, each shown in the guide under a new "The picture" heading. Pilot only; waiting for the author's feedback on the style before the other sessions.
