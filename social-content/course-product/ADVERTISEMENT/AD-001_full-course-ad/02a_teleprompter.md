@@ -64,7 +64,7 @@ Tools कभी प्रॉब्लम थे ही नहीं। प्र
 
 ## BEAT 8: Reveal + reframe
 
-इस course का नाम है: DevOps with AI, Build, Ship, Fix। 36 सेशन्स और एक optional bonus, 144 एपिसोड्स, करीब 36 घंटे, अपनी रफ़्तार से देखो।
+इस course का नाम है: DevOps with AI, Build, Ship, Fix। 36 सेशन्स और एक optional bonus, 144 एपिसोड्स, करीब 22 घंटे, अपनी रफ़्तार से देखो।
 
 AI autopilot है। Autopilot बहुत कुछ उड़ा लेता है। पर जब इंजन में आग लगती है, तो हाथ pilot का चलता है। AI तुम्हारा assistant रहेगा, pilot तुम बनोगे।
 

@@ -8,7 +8,7 @@
 
 > `{{...}}` = creator must fill. `[VERIFY]` = confirm before recording. Nothing in `{{}}` may be improvised on camera.
 
-**Facts used (source):** Course name (creator, 2026-11-13) · recorded, one price (creator) · 36 sessions · 144 episodes · ~36 h = **planned figures from the syllabus, [VERIFY] against the finished recordings** · credibility = "7+ years in tech, enterprise test automation and Python engineering, 50+ students mentored" (creator, same as AD-001; no DevOps-specific claim is made) · price/plan, access duration, refund policy, CTA, launch date = **not yet supplied**.
+**Facts used (source):** Course name (creator, 2026-11-13) · recorded, one price (creator) · 36 sessions · 144 episodes · ~22 h = **planned figures from the syllabus, [VERIFY] against the finished recordings** · credibility = "7+ years in tech, enterprise test automation and Python engineering, 50+ students mentored" (creator, same as AD-001; no DevOps-specific claim is made) · price/plan, access duration, refund policy, CTA, launch date = **not yet supplied**.
 
 ---
 
@@ -50,8 +50,8 @@
 [VO] मुझे पता है कि सीखने वाला कहाँ अटकता है, और इस course का हर session उसी अटकने की जगह से शुरू होता है।
 
 ## BEAT 8: Reveal + reframe  [03:50–04:20]
-[VISUAL] Course title card: `DevOps with AI: Build, Ship, Fix`. Three chips animate in: BUILD / SHIP / FIX. Counter: `36 · 144 · ~36 h`.
-[VO] इस course का नाम है: DevOps with AI, Build, Ship, Fix। 36 सेशन्स और एक optional bonus, 144 एपिसोड्स, करीब 36 घंटे, अपनी रफ़्तार से देखो। *[VERIFY against final recordings]*
+[VISUAL] Course title card: `DevOps with AI: Build, Ship, Fix`. Three chips animate in: BUILD / SHIP / FIX. Counter: `36 · 144 · ~22 h`.
+[VO] इस course का नाम है: DevOps with AI, Build, Ship, Fix। 36 सेशन्स और एक optional bonus, 144 एपिसोड्स, करीब 22 घंटे, अपनी रफ़्तार से देखो। *[VERIFY against final recordings]*
 [VO] AI autopilot है। Autopilot बहुत कुछ उड़ा लेता है। पर जब इंजन में आग लगती है, तो हाथ pilot का चलता है। AI तुम्हारा assistant रहेगा, pilot तुम बनोगे।
 
 ## BEAT 9: MODULE TOUR  [04:20–07:00]  (~2:45, 8 blocks, 36 sessions = 2+4+2+8+6+5+4+5)
@@ -120,7 +120,7 @@
 ## [VERIFY] list
 1. Beat 1: record the live demo; the on-screen timer must really read under 10 s.
 2. Beat 7: credibility figures match your website.
-3. Beat 8: 36 / 144 / ~36 h match the **finished** recordings (these are plan numbers today).
+3. Beat 8: 36 / 144 / ~22 h match the **finished** recordings (these are plan numbers today).
 4. Beat 11: cloud-cost disclosure matches the labs.
 5. Every `{{...}}`: price, plan name, GST note, access, inclusions, refund, CTA, launch date.
 

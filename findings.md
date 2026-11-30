@@ -126,7 +126,7 @@ Local kind cluster, Kubernetes v1.37.0, 1 control plane + 3 workers. Fixtures in
 - **Analogy depth:** the Atithi story vocabulary runs through every session, but the real-client layer (Mrs. Mehta tickets) existed only in Session 0 and five pilots (8, 13, 22, 25, 31). It now covers Sessions 1 to 33. Technical sections stay plain; the story words live in the client's voice only.
 - **Ticket rules we followed:** use only results the guide actually ran; write everything untested into the handover note's Known gaps; no "|" inside markdown table cells; a ticket box goes before the first "## " heading after the intro table, the handover note before the end marker, one script paragraph in the first lab scene. The insertion scripts assert that "ATITHI-" is not already present, so they cannot double-insert.
 - **Facts found while writing tickets:** the S15 constraint is the basic role plus one narrow policy for stop-dev, not only the basic policy; S29's db group is only used to show Vault; S32's "no real LLM call" is by choice (account had no API credit; a subscription is not API credit); S33's tests did not use any AI assistant or host app.
-- **Open:** the Session 0 voiceover still uses ATITHI-008 as its example ticket (tickets now start at 001); scene timestamps were not re-timed after the added paragraphs and scenes.
+- **Open:** the Session 0 voiceover still uses ATITHI-008 as its example ticket (tickets now start at 001). (Scene timestamps were re-timed on 2026-11-30, see below.)
 
 ## 🧪 Jenkins on Kubernetes, kind test (2026-11-29, item h)
 - Upstream demo (`kubectl run jenkins ...`, expose as LoadBalancer) is a bare pod: no owner, not recreated, data in the container disappears. The upstream scenario S2 answer (Deployment or StatefulSet with a PVC, or the Helm chart) is right; we confirmed the Deployment with PVC variant. Full numbers and files: S25 guide C6 and `_lab_tools/k8s-extras/jenkins/`.
@@ -137,3 +137,8 @@ Local kind cluster, Kubernetes v1.37.0, 1 control plane + 3 workers. Fixtures in
 ## 🧭 Upstream sessions 34 to 59 are already covered (2026-11-30)
 - All upstream sessions 34 to 59 are mapped into our 33 sessions by `SYLLABUS_BLUEPRINT.md` (for example 34 to 24, 35 and 51 to 25, 36 and 37 to 26, 38 and 39 to 27 and 28, 40 to 42 to 29, 47 and 54 to 30, 50 to 31, 55 and 56 to 32, 57 and 59 to 33). The dropped items were S45 (ATS resume), S46 (students' choice), S58 (graduation), the Kafka note, Mock-Interview and the free workshops.
 - S45 was rewritten as our own Session 34. Its source contained branding and salary claims, so only the idea of a career session was reused. Kafka, Splunk and the n8n tangents remain dropped; Kafka and Splunk are listed as `paper` in the Session 34 ledger so a student does not claim them.
+
+## ⏱ Timestamps were about three times the narration (2026-11-30)
+- The scene timestamps in the scripts were nominal slots from the first draft (about 290 words per episode). The scripts later grew to about 684 spoken words per episode, but the slots stayed, so the claimed "about 36 h" was about 2.8 times the real narration (about 13.2 h measured from 148 teleprompter timelines, about 125 words per minute).
+- Re-timed on 2026-11-30 with narration + 25 percent + 2 minutes per lab scene (about 22 h core). The lab allowance is a placeholder: measure real screen time when the labs are recorded, then adjust `LAB_SECONDS` in `_lab_tools/retime_scenes.py` and re-run.
+- The ad's "about 22 h" is still a plan figure: check it against the finished recordings before publishing.

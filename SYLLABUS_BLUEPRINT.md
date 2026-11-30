@@ -7,7 +7,7 @@
 - Format "like Python": `social-content/course-product/SESSION-NN_<slug>/02_script.md`, **4 episodes per session**, ~5 scenes per episode, Roman Hinglish, `[VISUAL]` cue + voiceover per scene, ~2,500-3,000 spoken words per session.
 
 ## Condensing 60 source sessions (~770k words) into 34 numbered sessions
-**Counts (as of 2026-11-30):** 34 numbered sessions, plus 05B and 16B = **36 core sessions, 144 episodes, about 36 h of scripted video**. On top of that: Session 00 (kickoff) and the optional Session 31B (GitOps): 38 scripts, 152 episodes, about 38 h. Students are told "36 sessions plus one optional bonus".
+**Counts (as of 2026-11-30):** 34 numbered sessions, plus 05B and 16B = **36 core sessions, 144 episodes, about 22 h of scripted video** (scene times re-timed on 2026-11-30 from spoken words: narration at 125 words per minute, plus 25 percent for visuals, plus 2 minutes of screen time per lab scene; the old figure of about 36 h came from nominal timestamps and was about three times the real narration). On top of that: Session 00 (kickoff) and the optional Session 31B (GitOps): 38 scripts, 152 episodes, about 23 h. Students are told "36 sessions plus one optional bonus".
 | # | Session (slug) | Maps from source | Core outcome |
 |---|---|---|---|
 | 00 | the-story-of-atithi-hotels | S01 (program kickoff) | The tutorial trap, the course promise, the whole course as one story (guest journey, three zoom levels), Day 0 setup and commitment tasks. Teaches no tool |
@@ -63,6 +63,7 @@
 - Name for the new course (the repo/course folder is still `MultiCloud-DevOps-AI-Challenge`).
 
 ## Change log
+- **2026-11-30 (re-timing):** every scene header in all 38 scripts re-timed by `_lab_tools/retime_scenes.py` (rule above; validated against the 148 rendered teleprompter timelines: predicted narration was 1.03 times the measured median). Episodes now average about 9 minutes (were about 15); core course about 22 h (was about 36 h). The hours in AD-001 and STATUS_RESUME_HERE changed to match. Real lab screen time is still an allowance until the labs are recorded.
 - **2026-11-30:** New Session 34, career-resume-portfolio-and-interviews (the last numbered session, ticket ATITHI-034, no cloud cost). Counts now: 34 numbered + 05B + 16B = 36 core sessions, 144 episodes, about 36 h; 38 scripts, 152 episodes with 00 and 31B. Session 00, the advertisement scripts (AD-001), ANALOGY_STORY, ANALOGY_SESSION_MAP and the Session 33 bridge updated to match. Detail: `social-content/course-product/SESSION-34_career-resume-portfolio-and-interviews/`.
 - **2026-11-18:** Counts made consistent. Student-facing wording is "35 sessions plus one optional bonus (31B)"; the numbering stays 01-33. Hours re-estimated from scene timestamps (the old "~15 h" and "132 episodes" were from the first draft). Session 00 (card, voiceover, handout line) and both analogy files updated. The advertisement scripts still say "33 sessions" and are listed for the author to decide.
 - **2026-11-17:** Author decisions applied. New optional Session 31B (GitOps with Argo CD, tested on kind with Argo CD 3.6). One extra scene each: Route 53 in Session 11, GitLab CI in Session 20, Docker Gordon in Session 21. Sessions 01, 02, 03 and 16 to be brought to the 2,500 to 3,000 word standard. Session 00 row added. Git course: all 15 sessions approved, pilot is Session 02.
