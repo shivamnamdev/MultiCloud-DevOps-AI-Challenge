@@ -4,7 +4,7 @@
 
 ## 🎯 Production Metadata
 - **Script ID:** `DEVOPS-S00`
-- **Focus:** Program kickoff. The tutorial trap, the course promise, the whole course as one story (one guest's journey, three zoom levels, where each of the 35 sessions sits), then Day 0 setup and commitment tasks
+- **Focus:** Program kickoff. The tutorial trap, the course promise, the whole course as one story (one guest's journey, three zoom levels, where each of the 36 sessions sits), then Day 0 setup and commitment tasks
 - **Journey source:** Follows the flow of `LESSON-00_program-kickoff` (hook, promise, the picture, course architecture, multi-cloud and AI, setup, commitment tasks, bridge to Session 01), rewritten for this 33-session course. Its salary figures, batch details, live-cohort claims and third-party names are not carried over.
 - **Story position:** All three zoom levels. Ye session poori kahaani ek baar shuru se ant tak sunata hai.
 - **Story words previewed:** guest, staff, building, landlord, campus, head office, design, vault, foreman, conveyor, truck, depot, operations command, control room, master plan, setup crew, assistant
@@ -44,10 +44,10 @@ Aur is kahaani mein ek client bhi hai: Mrs. Mehta, Atithi Hotels ki owner. Wo te
 Ek guest phone par "Book Now" dabata hai, aur do second mein "Booking Confirmed" aa jaata hai. Wahi do second, dheere dheere. Ek: guest directory mein "Atithi Hotels" dhoondhta hai aur use pata milta hai. Ye DNS hai. Do: wo public sadkon aur chauraahon se guzarta hai. Ye internet hai, aur chauraahe routers hain. Teen: wo hamare campus ke main gate par pahunchta hai, yaani internet gateway. Chaar: gate par khada marshal use us building ki taraf bhejta hai jo khuli hai aur khaali hai. Ye load balancer hai. Paanch: building ke darwaze ka guard apni list dekhta hai aur use darwaza number 443 se andar aane deta hai. Guard security group hai, aur darwaze ka number port. Chhah: andar ek service truck use serve karta hai. Ye hamari application hai, ek container ke andar. Saat: truck private wing ke records office se uski booking nikalta hai, yaani database, aur warehouse se photos laata hai, yaani object storage. Aath: control room mein baithi team ye poori visit apni screens par dekhti hai. Ye monitoring hai. Ab wahi interview ka sawaal dobara suno: traffic sau guna, website slow, kahan dekhoge? Is naksha ke saath jawab aasaan hai: control room ki screens se shuru karo, phir marshal, phir buildings, phir trucks, phir records office. Aapko pata hai guest kahan kahan se guzarta hai, to aapko pata hai kahan dhoondhna hai.
 
 ### [09:10 – 11:35] Scene 4: Vaada aur Shart
-**[VISUAL: A card: "35 sessions + 1 optional bonus · 4 episodes each · a lab in every episode · one capstone". Under it two columns: "Course ka vaada" and "Aapki shart". A stamp at the bottom: "Proof of work, not just watching".]**
+**[VISUAL: A card: "36 sessions + 1 optional bonus · 4 episodes each · a lab in every episode · one capstone". Under it two columns: "Course ka vaada" and "Aapki shart". A stamp at the bottom: "Proof of work, not just watching".]**
 
 **(Voiceover):**
-Ab saaf baat, pehle hi din. Is course ka vaada: 35 sessions aur ek optional bonus, GitOps, har session mein chaar episodes, aur har episode mein ek lab jo aap apne haath se karoge. Linux se shuru karke cloud, CI/CD, containers, Kubernetes, infrastructure as code aur AI tak. Aur ant mein ek capstone, jahan aap ye poori yatra khud banate ho. Aur aapki shart: sirf dekhna nahi. Hotel chalana kitaab padh kar nahi aata, hotel chala kar aata hai. Har lab karo, jo toote use theek karo, aur apna kaam GitHub par rakho, taaki aapke paas dikhane ke liye saboot ho, sirf certificate nahi. Main kisi package ya naukri ka vaada nahi karunga. Vaada sirf itna hai: jo ye sab karega, wo us interview ke sawaal par blank nahi hoga.
+Ab saaf baat, pehle hi din. Is course ka vaada: 36 sessions aur ek optional bonus, GitOps, har session mein chaar episodes, aur har episode mein ek lab jo aap apne haath se karoge. Linux se shuru karke cloud, CI/CD, containers, Kubernetes, infrastructure as code aur AI tak. Aur ant mein ek capstone, jahan aap ye poori yatra khud banate ho. Aur aapki shart: sirf dekhna nahi. Hotel chalana kitaab padh kar nahi aata, hotel chala kar aata hai. Har lab karo, jo toote use theek karo, aur apna kaam GitHub par rakho, taaki aapke paas dikhane ke liye saboot ho, sirf certificate nahi. Main kisi package ya naukri ka vaada nahi karunga. Vaada sirf itna hai: jo ye sab karega, wo us interview ke sawaal par blank nahi hoga.
 
 ### [11:35 – 13:45] Scene 5: Activity, Recap aur Bridge
 **[VISUAL: A blank sheet of paper. Eight boxes are drawn in a row and numbered, a story word in each, with empty space below labelled "real name: fill later". Then three zoom rings appear over the Atithi Hotels picture: "1 Inside one building", "2 The rented campus", "3 Head office".]**
@@ -172,7 +172,7 @@ Write it in your own words. A starting template:
 ```markdown
 Day 0: I'm starting "DevOps with AI: Build, Ship, Fix" today.
 
-Over the next [number] weeks I'll work through 35 sessions (plus one optional bonus) with a hands-on lab in every episode:
+Over the next [number] weeks I'll work through 36 sessions (plus one optional bonus) with a hands-on lab in every episode:
 - Linux, Bash and Python for automation
 - AWS, with Azure and Google Cloud alongside
 - Git, GitHub, Jenkins and GitHub Actions

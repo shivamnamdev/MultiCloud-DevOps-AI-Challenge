@@ -1,6 +1,6 @@
 # Story beat for each session
 
-This file applies the hotel-chain story in [ANALOGY_STORY.md](ANALOGY_STORY.md) to the 33 numbered sessions (plus 05B, 16B and the optional 31B) in [SYLLABUS_BLUEPRINT.md](SYLLABUS_BLUEPRINT.md). Use the story words exactly as written there, so one word never stands for two things.
+This file applies the hotel-chain story in [ANALOGY_STORY.md](ANALOGY_STORY.md) to the 34 numbered sessions (plus 05B, 16B and the optional 31B) in [SYLLABUS_BLUEPRINT.md](SYLLABUS_BLUEPRINT.md). Use the story words exactly as written there, so one word never stands for two things.
 
 - **Zoom** says where the session sits: 1 = inside one building, 2 = the rented campus, 3 = head office.
 - **Story beat** is what happens in the company during that session. It can be the opening of episode 1.
@@ -73,6 +73,7 @@ This file applies the hotel-chain story in [ANALOGY_STORY.md](ANALOGY_STORY.md) 
 | 31B | gitops-with-argo-cd (optional) | 3 | Instead of a foreman pushing every new truck out, a site supervisor lives at the campus, compares the standing orders kept in the config vault with what is really there every few minutes, and fixes any difference. Rolling back means putting back an older page in the vault. | site supervisor (Argo CD), config vault (the config repo) |
 | 32 | ai-apps-and-mlops-on-cloud | 3 | One truck phones an outside expert for each guest question. Another runs a trained brain under the AWS-run operations command, and that brain is shipped and re-trained like any truck. | outside expert (LLM API), trained brain (model) |
 | 33 | aiops-and-mcp-servers | 3 | The assistant takes night duty in the control room, and you fit a service hatch so it can use the hotel's tools safely. | night duty (AIOps), service hatch (MCP server) |
+| 34 | career-resume-portfolio-and-interviews | All | The hotel is built and running. Mrs. Mehta asks for one handover pack that a new engineer can read and trust. Your own handover notes become the pack: an evidence ledger, a resume a reader can check, a shop window (profile and portfolio) with nothing secret behind it, and a two-minute walk-through of one ticket. | handover pack (the student's notes), evidence ledger, shop window (LinkedIn and portfolio) |
 
 ## The guest's journey, by session
 

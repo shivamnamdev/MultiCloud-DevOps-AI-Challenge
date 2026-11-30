@@ -64,7 +64,7 @@ Tools कभी प्रॉब्लम थे ही नहीं। प्र
 
 ## BEAT 8: Reveal + reframe
 
-इस course का नाम है: DevOps with AI, Build, Ship, Fix। 35 सेशन्स और एक optional bonus, 140 एपिसोड्स, करीब 35 घंटे, अपनी रफ़्तार से देखो।
+इस course का नाम है: DevOps with AI, Build, Ship, Fix। 36 सेशन्स और एक optional bonus, 144 एपिसोड्स, करीब 36 घंटे, अपनी रफ़्तार से देखो।
 
 AI autopilot है। Autopilot बहुत कुछ उड़ा लेता है। पर जब इंजन में आग लगती है, तो हाथ pilot का चलता है। AI तुम्हारा assistant रहेगा, pilot तुम बनोगे।
 
@@ -125,7 +125,7 @@ Azure और Azure DevOps, ताकि तुम सिर्फ़ एक clou
 
 अब सवाल: इसकी कीमत क्या है? मैं यहाँ कोई ऐसा course बेचने नहीं आया जो बस playlist का नया नाम हो।
 
-{{PLAN_NAME}}: {{LAUNCH_PRICE}} रुपये [VO: {{PRICE_IN_HINDI_WORDS}}], {{GST_NOTE}}। इसमें मिलता है: 35 सेशन्स और एक optional bonus, 140 एपिसोड्स, हर एपिसोड में hands-on lab, {{ACCESS_DURATION}} की access। {{OTHER_INCLUSIONS}}
+{{PLAN_NAME}}: {{LAUNCH_PRICE}} रुपये [VO: {{PRICE_IN_HINDI_WORDS}}], {{GST_NOTE}}। इसमें मिलता है: 36 सेशन्स और एक optional bonus, 144 एपिसोड्स, हर एपिसोड में hands-on lab, {{ACCESS_DURATION}} की access। {{OTHER_INCLUSIONS}}
 
 एक बात साफ़ बता दूँ: Cloud का account तुम्हारा अपना होगा, और free-tier से ऊपर चलाओगे तो उसका बिल भी तुम्हारा।
 

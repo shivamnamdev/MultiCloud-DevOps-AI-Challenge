@@ -133,3 +133,7 @@ Local kind cluster, Kubernetes v1.37.0, 1 control plane + 3 workers. Fixtures in
 - Lessons not in the upstream notes: use `strategy: Recreate` with a ReadWriteOnce home (default RollingUpdate overlapped two Jenkins pods for about 20 s); a local-path PV pins the pod to one node; set a memory request and limit (128Mi killed it, 570 MB at start-up, about 330 MB later).
 - Tooling gotcha (Docker 29.8.2, kind 0.33.0): `kind load docker-image` fails with a missing digest for multi-platform images; import a single-platform `docker save` tar with `ctr` instead.
 - Still untested for item h: Helm chart, the Kubernetes plugin (agent pod per build), GKE disks, a real LoadBalancer.
+
+## 🧭 Upstream sessions 34 to 59 are already covered (2026-11-30)
+- All upstream sessions 34 to 59 are mapped into our 33 sessions by `SYLLABUS_BLUEPRINT.md` (for example 34 to 24, 35 and 51 to 25, 36 and 37 to 26, 38 and 39 to 27 and 28, 40 to 42 to 29, 47 and 54 to 30, 50 to 31, 55 and 56 to 32, 57 and 59 to 33). The dropped items were S45 (ATS resume), S46 (students' choice), S58 (graduation), the Kafka note, Mock-Interview and the free workshops.
+- S45 was rewritten as our own Session 34. Its source contained branding and salary claims, so only the idea of a career session was reused. Kafka, Splunk and the n8n tangents remain dropped; Kafka and Splunk are listed as `paper` in the Session 34 ledger so a student does not claim them.

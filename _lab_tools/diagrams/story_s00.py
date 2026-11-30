@@ -45,7 +45,7 @@ if "--movie" in sys.argv:
     print("journey hi", d.movie(OUT + "clip-journey-hi", step_dur=3.8, crop_h=460, captions=HI["journey"]))
 
 # ---------- the story map
-d = Diagram(1100, 700, "One story for the whole course: Atithi Hotels",
+d = Diagram(1100, 760, "One story for the whole course: Atithi Hotels",
             "You are building a hotel company. You rent buildings, design services at head office, and ship them to every building.")
 d.card(24, 80, 1052, 56, "Foundation (Sessions 1, 2)", "why rent instead of build, what DevOps is, and an AI helper whose answers you always check", "gray")
 d.zone(24, 160, 340, 270, "Zoom 1: inside one building", "blue")
@@ -67,7 +67,8 @@ d.card(756, 330, 300, 44, "Prometheus, Grafana", "Session 26", "purple")
 d.card(756, 384, 300, 36, "GitOps (31B, optional)", "", "purple")
 d.card(24, 450, 1052, 50, "Roads connect all three: the internet", "Sessions 5 and 14", "gray")
 d.card(24, 515, 1052, 56, "Grand openings, and the assistant (Sessions 31 to 33)", "a full pipeline end to end, AI apps and MLOps, then AI on night duty", "red")
-d.zone(24, 590, 1052, 80, "Words that always mean one thing", "orange")
-d.note(44, 636, "building = server  ·  truck = container  ·  blueprint = code  ·  landlord = cloud provider  ·  staff = system users  ·  guest = end user")
-d.note(44, 658, "Staff are not guests. A furnished building can be photocopied in minutes. Mrs. Mehta is the client: she asks, and receives the handover.")
+d.card(24, 580, 1052, 50, "The handover pack (Session 34)", "your handover notes become an evidence ledger, a resume a reader can check, a clean portfolio", "orange")
+d.zone(24, 650, 1052, 80, "Words that always mean one thing", "orange")
+d.note(44, 696, "building = server  ·  truck = container  ·  blueprint = code  ·  landlord = cloud provider  ·  staff = system users  ·  guest = end user")
+d.note(44, 718, "Staff are not guests. A furnished building can be photocopied in minutes. Mrs. Mehta is the client: she asks, and receives the handover.")
 d.save(OUT + "story-map.svg")

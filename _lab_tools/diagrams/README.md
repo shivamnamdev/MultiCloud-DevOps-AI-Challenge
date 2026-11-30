@@ -10,6 +10,7 @@ Our own drawings, made with `kit.py` (pure Python, no packages). One script per 
 | `git_ci_s16_s21.py` | Sessions 16 to 21 |
 | `s25_atithi_on_k8s.py`, `s26_monitoring_stack.py` | Sessions 25 and 26 |
 | `k8s_iac_s22_s33.py` | Sessions 22 to 24, 27 to 33 |
+| `career_s34.py` | Session 34 |
 
 Run from the course repo root: `python3 _lab_tools/diagrams/<script>.py`.
 

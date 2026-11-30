@@ -1,0 +1,4 @@
+We are hiring a DevOps Engineer. You will build CI/CD pipelines with Jenkins and GitHub Actions,
+containerise services with Docker, run them on Kubernetes (EKS or GKE), provision infrastructure
+with Terraform, and monitor with Prometheus and Grafana. Strong Linux and Bash, Python and AWS
+(EC2, S3, IAM, VPC) required. Kafka is a plus.

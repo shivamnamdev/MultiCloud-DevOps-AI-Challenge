@@ -1,0 +1,22 @@
+import sys; sys.path.insert(0, "_lab_tools/diagrams")
+from kit import Diagram
+B = "social-content/course-product/"
+d = Diagram(1100, 640, "From evidence to a career pack (Session 34)",
+            "Everything starts from what you really ran. The checks refuse a claim the ledger cannot back up.")
+d.card(24, 110, 240, 80, "33 handover notes", "Built and Known gaps", "blue")
+d.card(310, 110, 260, 80, "Evidence ledger", "real, local, emulator, paper, partial", "orange")
+d.arrow([(264, 150), (310, 150)], "")
+d.zone(616, 90, 460, 330, "What you make from it", "green")
+d.card(636, 130, 420, 56, "Resume bullets", "verb + what + one number; claims_check.py", "green")
+d.card(636, 206, 420, 56, "Keyword view", "keyword_match.py: honest coverage only", "green")
+d.card(636, 282, 420, 56, "LinkedIn and project cards", "headline, summary, three cards", "green")
+d.card(636, 358, 420, 50, "Clean portfolio", "portfolio_scan.py: 0 findings", "green")
+d.arrow([(570, 150), (616, 158)], "")
+d.card(24, 250, 546, 80, "The ledger is the gate", "a tool marked paper stays off the resume, even if a job asks for it", "red")
+d.arrow([(440, 190), (440, 250)], "")
+d.card(310, 370, 260, 70, "Two-minute walk-through", "ticket, built, checked, broke, gap, next", "purple")
+d.arrow([(440, 330), (440, 370)], "")
+d.zone(24, 470, 1052, 110, "What we ran, and what we did not", "gray")
+d.note(44, 516, "Ran for real: the three small tools, 14 self-checks passed.  Not tested: a real ATS, LinkedIn, a real interview, any hiring result.")
+d.note(44, 542, "Real secrets never go into a sample or a public repo: keys, account numbers, state files, kubeconfigs.")
+d.save(B + "SESSION-34_career-resume-portfolio-and-interviews/diagrams/evidence-to-career.svg")

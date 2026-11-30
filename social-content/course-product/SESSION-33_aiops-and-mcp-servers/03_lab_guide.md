@@ -285,7 +285,7 @@ Behaviour:     the detector says when something changed, not that it is still br
 Cost running:  free, all local
 Undo:          kind delete cluster --name lab33; docker rm -f flaky det-prom; remove hatch-kubeconfig (it holds a token) and aiops-actions.log
 Known gaps:    no real assistant or chat app used the hatch; the MCP Inspector, the HTTP transport with login, resources and prompts, a hatch running inside the cluster, an LLM-written incident summary, the same-hour-last-week comparison on real history, and automatic restarts were not tested; the MCP SDK needs Python 3.10 or newer and version 2 renames FastMCP
-Next ticket:   none: this is the last ticket of the course
+Next ticket:   ATITHI-034 Handover pack (Session 34)
 ```
 
 ## Clean up

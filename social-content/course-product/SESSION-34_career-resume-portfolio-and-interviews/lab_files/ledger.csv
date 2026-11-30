@@ -1,0 +1,36 @@
+tool,session,status,evidence
+Linux,3-5B,local,ran in a container (Ubuntu 24.04) and one Rocky 9.9 VM; Session 5 notes no real VM
+Bash and cron,6,local,ran in a container
+Python and boto3,7,emulator,ran against moto; no real AWS calls
+AWS EC2,8,real,one t3.micro in ap-south-1; deleted the same day
+AWS IAM,9,real,roles and keys on a real account; MFA and console sign-in not run
+EBS and AMI and Auto Scaling,10,real,ap-south-1; max size 2 because of the vCPU limit
+Application Load Balancer,11,real,two towers; failover seen
+Amazon S3 and CloudFront,12,real,bucket and distribution on a real account
+Amazon RDS PostgreSQL,13,real,db.t4g.micro; Multi-AZ failover not seen
+AWS VPC,14,real,full campus with NAT and peering
+CloudWatch and Lambda,15,real,alarms and three functions
+Git,16,local,ran on a Mac with an automated self-check
+GitHub,16B,real,real repo; approvals and CODEOWNERS not tested
+Jenkins,17-19,local,Docker practice stack; browser pages not clicked
+GitHub Actions,20,real,public practice repo; self-hosted runners not tested
+OIDC to AWS,20,real,real AWS account
+Docker,21-22,local,Docker Desktop on a Mac
+GHCR,22,partial,see the Session 22 guide before you claim it
+Kubernetes on kind,23-25,local,local cluster
+Google Kubernetes Engine,24,real,GKE Autopilot; cluster deleted the same day
+Amazon EKS,32,paper,not run; needs your own roles
+Prometheus and Grafana,26,local,kind; Autopilot also tried without node-exporter
+Terraform on AWS,27-28,real,ap-south-1 with a remote register
+Terraform on Azure,30,real,new free account
+Ansible,29,local,Docker containers; no real cloud VMs
+Azure and AKS,30,real,five minute cluster; deleted the same day
+Azure DevOps,30,real,real organization and pipeline
+Argo CD,31B,local,kind with an in-cluster Git server
+Trivy,22,local,CLI scans
+Gitleaks,20,local,pre-commit hook
+Claude API,32,paper,no real call: the account had no credit
+MCP server,33,local,driven through the real protocol by a test client
+Kafka,none,paper,not part of this course
+Splunk,none,paper,not part of this course
+Datadog,none,paper,not part of this course
