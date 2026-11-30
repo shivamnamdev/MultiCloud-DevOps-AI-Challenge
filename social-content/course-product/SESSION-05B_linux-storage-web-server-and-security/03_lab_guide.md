@@ -35,6 +35,14 @@ The handover note is at the end, before the final cleanup.
 
 ---
 
+## The picture
+
+![Diagram: disk, partition, physical volume, volume group, logical volume, filesystem, mount and fstab, with the resize rules](diagrams/storage-stack.png)
+
+The storage layers from raw disk to a mounted folder, and the resize rules we tested. The editable source is `diagrams/storage-stack.svg` (open it in a browser).
+
+---
+
 ## Before you start
 
 The script wants a Rocky Linux or AlmaLinux 9 VM with two empty extra disks (5 GB and 10 GB). If you have that, use it, read `lsblk` first, and use your own device names (`/dev/sdb`, `/dev/vdb`, `/dev/nvme1n1`) wherever the guide says `/dev/loop0` or `/dev/loop1`.

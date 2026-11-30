@@ -36,6 +36,14 @@ The handover note is at the end, before the final cleanup.
 
 ---
 
+## The picture
+
+![Diagram: a Python virtual environment, requests, boto3 against moto, a report, reliable automation and pytest](diagrams/officer-and-tests.png)
+
+The Python version of the same routine work. The AWS calls ran against `moto`, a fake AWS, never real AWS. The editable source is `diagrams/officer-and-tests.svg` (open it in a browser).
+
+---
+
 ## Before you start
 
 Use an Ubuntu 24.04 machine, or the practice container from Sessions 5 and 6 (its Dockerfile is in `lab_files/`):

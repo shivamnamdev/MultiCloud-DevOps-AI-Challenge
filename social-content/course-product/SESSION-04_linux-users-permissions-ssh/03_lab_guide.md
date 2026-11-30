@@ -33,6 +33,14 @@ The handover note is at the end, before the final cleanup.
 
 ---
 
+## The picture
+
+![Diagram: users, groups, permission rings and special bits on one side, the SSH key gate on the other](diagrams/staff-locks-ssh.png)
+
+Left: who you are and what the lock allows. Right: how a key gets you in, and why a locked password does not lock the key. The editable source is `diagrams/staff-locks-ssh.svg` (open it in a browser).
+
+---
+
 ## Before you start
 
 You need an Ubuntu 24.04 machine where you may use `sudo`. We tested in the practice container from Session 3. If you did not build it, build it now (the Dockerfile is in `lab_files/`):

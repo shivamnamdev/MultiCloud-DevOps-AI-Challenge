@@ -19,38 +19,52 @@ class Diagram:
         self.w, self.h = w, h
         self.parts, self.arrows = [], []
         self.title, self.subtitle = title, subtitle
+        self.cur = 0
+        self.captions = {}
+
+    def step(self, n, caption=""):
+        """Everything drawn after this call appears at step n of the animated clip."""
+        self.cur = n
+        if caption:
+            self.captions[n] = caption
+
+    def _g(self, inner, cls="el"):
+        return f'<g class="{cls}" data-step="{self.cur}">{inner}</g>'
 
     def zone(self, x, y, w, h, label, color="gray", dashed=False, tag=""):
         f, s, t = PAL[color]
         da = ' stroke-dasharray="7 5"' if dashed else ""
-        self.parts.append(f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="14" fill="{f}" fill-opacity="0.55" stroke="{s}" stroke-width="1.6"{da}/>')
-        self.parts.append(f'<text x="{x+14}" y="{y+22}" class="zl" fill="{t}">{esc(label)}</text>')
+        inner = f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="14" fill="{f}" fill-opacity="0.55" stroke="{s}" stroke-width="1.6"{da}/>'
+        inner += f'<text x="{x+14}" y="{y+22}" class="zl" fill="{t}">{esc(label)}</text>'
         if tag:
-            self.parts.append(f'<text x="{x+w-14}" y="{y+22}" class="zt" text-anchor="end" fill="{t}">{esc(tag)}</text>')
+            inner += f'<text x="{x+w-14}" y="{y+22}" class="zt" text-anchor="end" fill="{t}">{esc(tag)}</text>'
+        self.parts.append(self._g(inner, "el zone"))
 
     def card(self, x, y, w, h, title, sub="", color="white", mono=False):
         f, s, t = PAL[color]
-        self.parts.append(f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="10" fill="#fff" stroke="{s}" stroke-width="1.8"/>')
-        self.parts.append(f'<rect x="{x}" y="{y}" width="6" height="{h}" rx="3" fill="{s}"/>')
+        inner = f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="10" fill="#fff" stroke="{s}" stroke-width="1.8"/>'
+        inner += f'<rect x="{x}" y="{y}" width="6" height="{h}" rx="3" fill="{s}"/>'
         cls = "tm" if mono else "ct"
         ty = y + (h/2 - 4 if sub else h/2 + 5)
-        self.parts.append(f'<text x="{x+18}" y="{ty}" class="{cls}" fill="#1b2230">{esc(title)}</text>')
+        inner += f'<text x="{x+18}" y="{ty}" class="{cls}" fill="#1b2230">{esc(title)}</text>'
         if sub:
-            self.parts.append(f'<text x="{x+18}" y="{y+h/2+14}" class="cs" fill="#5b6574">{esc(sub)}</text>')
+            inner += f'<text x="{x+18}" y="{y+h/2+14}" class="cs" fill="#5b6574">{esc(sub)}</text>'
+        self.parts.append(self._g(inner, "el card"))
         return (x, y, w, h)
 
     def arrow(self, pts, label="", color="#3a4658", dashed=False, lx=None, ly=None):
         """pts: list of (x,y) polyline points; arrowhead at the end."""
         d = " ".join(("M" if i == 0 else "L") + f"{x},{y}" for i, (x, y) in enumerate(pts))
         da = ' stroke-dasharray="6 4"' if dashed else ""
-        self.arrows.append(f'<path d="{d}" fill="none" stroke="{color}" stroke-width="2"{da} marker-end="url(#ah-{color[1:]})"/>')
+        inner = f'<path class="fp" d="{d}" fill="none" stroke="{color}" stroke-width="2"{da} marker-end="url(#ah-{color[1:]})"/>'
         if label:
             if lx is None:
                 a, b = pts[len(pts)//2 - 1], pts[len(pts)//2]
                 lx, ly = (a[0]+b[0])/2, (a[1]+b[1])/2
             wlab = 7.0*len(label)+14
-            self.arrows.append(f'<rect x="{lx-wlab/2}" y="{ly-11}" width="{wlab}" height="21" rx="10" fill="#fff" stroke="{color}" stroke-width="1.2"/>')
-            self.arrows.append(f'<text x="{lx}" y="{ly+4}" class="al" text-anchor="middle" fill="{color}">{esc(label)}</text>')
+            inner += f'<rect x="{lx-wlab/2}" y="{ly-11}" width="{wlab}" height="21" rx="10" fill="#fff" stroke="{color}" stroke-width="1.2"/>'
+            inner += f'<text x="{lx}" y="{ly+4}" class="al" text-anchor="middle" fill="{color}">{esc(label)}</text>'
+        self.arrows.append(f'<g class="el arrow" data-step="{self.cur}" data-color="{color}">{inner}</g>')
         self._colors = getattr(self, "_colors", set()) | {color}
 
     def svg(self):
@@ -68,7 +82,7 @@ class Diagram:
         return head + "".join(self.parts) + "".join(self.arrows) + "</svg>"
 
     def note(self, x, y, text, color="#5b6574"):
-        self.parts.append(f'<text x="{x}" y="{y}" class="nt" fill="{color}">{esc(text)}</text>')
+        self.parts.append(f'<text class="note" x="{x}" y="{y}" fill="{color}" style="font-size:12.5px">{esc(text)}</text>')
 
     def save(self, path, png=True):
         with open(path, "w") as f:
@@ -80,3 +94,80 @@ class Diagram:
                 subprocess.run([chrome, "--headless=new", "--disable-gpu", "--hide-scrollbars",
                                 f"--window-size={self.w},{self.h}", f"--screenshot={out}",
                                 "file://" + os.path.abspath(path)], capture_output=True, timeout=60)
+
+
+    def movie(self, outdir, step_dur=3.6, crop_h=None, caption_h=120):
+        """Write a HyperFrames index.html (1920x1080): the same drawing, revealed step by step."""
+        crop_h = crop_h or self.h
+        steps = sorted({int(g) for g in self.captions} | {0})
+        svg = self.svg().replace(f'viewBox="0 0 {self.w} {self.h}" width="{self.w}" height="{self.h}"',
+                                 f'viewBox="0 0 {self.w} {crop_h}" width="{self.w}" height="{crop_h}" id="dia"')
+        scale = min(1920 / self.w, (1080 - caption_h) / crop_h)
+        W, H = self.w * scale, crop_h * scale
+        left = (1920 - W) / 2
+        n = len(steps)
+        total = 1.2 + n * step_dur + 2.0
+        caps = "".join(f'<div class="cap" id="cap{k}">{esc(self.captions.get(k, ""))}</div>' for k in steps)
+        html_doc = f"""<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/><meta name="viewport" content="width=1920, height=1080"/>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+<style>
+*{{margin:0;padding:0;box-sizing:border-box}}
+html,body{{width:1920px;height:1080px;overflow:hidden;background:#fbfcfe}}
+#root{{position:relative;width:1920px;height:1080px;overflow:hidden;background:#fbfcfe}}
+#stage{{position:absolute;left:{left:.1f}px;top:0;width:{W:.1f}px;height:{H:.1f}px}}
+#stage svg{{width:100%;height:100%}}
+.note{{display:none}}
+#bar{{position:absolute;left:0;right:0;bottom:0;height:{caption_h}px;background:#1b2230}}
+.cap{{position:absolute;left:96px;right:96px;top:0;height:{caption_h}px;display:flex;align-items:center;color:#fff;
+  font:600 34px/1.25 -apple-system,'Segoe UI',Helvetica,Arial,sans-serif;opacity:0}}
+.dot{{filter:drop-shadow(0 0 4px rgba(0,0,0,.35))}}
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="{total:.1f}" data-width="1920" data-height="1080">
+  <div id="stage" class="clip" data-start="0" data-duration="{total:.1f}" data-track-index="1">{svg}</div>
+  <div id="bar" class="clip" data-start="0" data-duration="{total:.1f}" data-track-index="2">{caps}</div>
+</div>
+<script>
+const tl = gsap.timeline({{ paused: true }});
+const STEP = {step_dur}, T0 = 1.2, steps = {steps};
+const svg = document.getElementById("dia");
+svg.querySelectorAll(".el").forEach(el => gsap.set(el, {{ opacity: 0 }}));
+steps.forEach((k, i) => {{
+  const t = T0 + i * STEP - (i === 0 ? 1.0 : 0);
+  const els = [...svg.querySelectorAll('.el[data-step="' + k + '"]')];
+  els.forEach((el, j) => {{
+    const at = t + 0.1 + j * 0.22;
+    tl.fromTo(el, {{ opacity: 0 }}, {{ opacity: 1, duration: 0.45, ease: "power2.out" }}, at);
+    if (el.classList.contains("card")) tl.fromTo(el, {{ y: 10 }}, {{ y: 0, duration: 0.45, ease: "power2.out" }}, at);
+    if (el.classList.contains("arrow")) {{
+      const p = el.querySelector(".fp"), len = p.getTotalLength(), col = el.dataset.color;
+      const dot = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+      dot.setAttribute("r", 6); dot.setAttribute("fill", col); dot.setAttribute("class", "dot"); dot.setAttribute("opacity", 0);
+      svg.appendChild(dot);
+      const o = {{ v: 0 }};
+      const place = () => {{ const q = p.getPointAtLength(o.v * len); dot.setAttribute("cx", q.x); dot.setAttribute("cy", q.y); }};
+      for (let r = 0; r < 2; r++) {{
+        const s0 = at + 0.5 + r * 1.1;
+        tl.set(dot, {{ attr: {{ opacity: 1 }} }}, s0);
+        tl.fromTo(o, {{ v: 0 }}, {{ v: 1, duration: 1.0, ease: "power1.inOut", onUpdate: place }}, s0);
+        tl.set(dot, {{ attr: {{ opacity: 0 }} }}, s0 + 1.0);
+      }}
+    }}
+  }});
+  tl.to("#cap" + k, {{ opacity: 1, duration: 0.35 }}, t + 0.05);
+  if (i < steps.length - 1) tl.to("#cap" + k, {{ opacity: 0, duration: 0.25 }}, t + STEP - 0.3);
+}});
+window.__timelines = window.__timelines || {{}};
+window.__timelines["main"] = tl;
+</script>
+</body>
+</html>
+"""
+        os.makedirs(outdir, exist_ok=True)
+        with open(os.path.join(outdir, "index.html"), "w") as f:
+            f.write(html_doc)
+        return total

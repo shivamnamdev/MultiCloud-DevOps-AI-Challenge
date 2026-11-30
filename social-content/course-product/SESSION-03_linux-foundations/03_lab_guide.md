@@ -31,6 +31,14 @@ The handover note is at the end, before the final cleanup.
 
 ---
 
+## The picture
+
+![Diagram: reaching a Linux VM over SSH and the top-level folders under /](diagrams/floor-plan.png)
+
+Where things live under `/`. Listings in this guide come from Ubuntu 24.04 in a container. The editable source is `diagrams/floor-plan.svg` (open it in a browser).
+
+---
+
 ## Before you start
 
 The script wants an Ubuntu VM. If you do not have one yet, the quickest practice "building" is a container: Ubuntu 24.04 with systemd, an SSH door and the tools of Sessions 3 to 5. You need only Docker.

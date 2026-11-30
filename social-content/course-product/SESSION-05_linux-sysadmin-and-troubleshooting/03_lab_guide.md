@@ -31,6 +31,14 @@ The handover note is at the end, before the final cleanup.
 
 ---
 
+## The picture
+
+![Diagram: the five troubleshooting steps and the tools for CPU, services and the network](diagrams/troubleshooting-method.png)
+
+The five steps you repeat every time, and which tools belong to which layer. The editable source is `diagrams/troubleshooting-method.svg` (open it in a browser).
+
+---
+
 ## Before you start
 
 We used the practice "building" from Sessions 3 and 4: Ubuntu 24.04 in a container with systemd, `sshd`, `rsyslog`, `ufw` and `nginx` installed on top. The Dockerfile is in `lab_files/`.

@@ -59,6 +59,14 @@ The handover note is at the end, before the final cleanup.
 
 ---
 
+## The picture
+
+![Diagram: the safe loop for AI help: brief, grade, dry-run, review, small step with a test, then a real pull request](diagrams/safe-ai-loop.png)
+
+The loop the four parts practise: brief the assistant, grade the answer, dry-run, review, take a small step with a test, then a pull request a human reviews. The editable source is `diagrams/safe-ai-loop.svg` (open it in a browser).
+
+---
+
 ## Part A: catch a made-up flag (Episode 1)
 
 ### A1. Ask your assistant, then grade it

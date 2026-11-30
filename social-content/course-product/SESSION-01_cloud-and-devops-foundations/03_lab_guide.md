@@ -38,6 +38,14 @@ The handover note is at the end, before the final cleanup.
 
 ---
 
+## The picture
+
+![Diagram: a physical server, virtual machines on a hypervisor, containers on a shared kernel, and the cloud as region, zones and your rented VM](diagrams/servers-vms-containers.png)
+
+Three ways to run software, and where the cloud fits. The container start time is what we measured in A4; yours will differ. The editable source is `diagrams/servers-vms-containers.svg` (open it in a browser).
+
+---
+
 ## Part A: servers, virtualization, and your first VM (Episode 1)
 
 ### A1. Feel the over-provisioning problem (pen and paper, 10 min)

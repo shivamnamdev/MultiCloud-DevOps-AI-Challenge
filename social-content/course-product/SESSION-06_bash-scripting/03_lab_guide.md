@@ -33,6 +33,14 @@ The handover note is at the end, before the final cleanup.
 
 ---
 
+## The picture
+
+![Diagram: cron runs flock which runs backup.sh which writes a tar.gz, with the four cron traps](diagrams/script-and-timetable.png)
+
+How the backup slip runs by itself, and the four cron traps we saw. The editable source is `diagrams/script-and-timetable.svg` (open it in a browser).
+
+---
+
 ## Before you start
 
 Use an Ubuntu 24.04 machine, or the practice container (the Dockerfile in `lab_files/` adds `cron`, `shellcheck`, `jq` and Python to the one from Session 5):
