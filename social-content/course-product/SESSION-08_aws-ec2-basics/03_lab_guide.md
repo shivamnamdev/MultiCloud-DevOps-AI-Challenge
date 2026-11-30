@@ -56,6 +56,14 @@ Companion to `02_script.md`. The script teaches the ideas; this guide is the han
 
 The handover note you write at the end is at the bottom of Part D.
 
+## The picture
+
+![Diagram: key pair, security group, launch, web server and SSH, with how to read the three SSH errors and the stop, start and cleanup facts](diagrams/first-building.png)
+
+From key pair to a logged-in building, and what each error message means. Numbers are from our real run in ap-south-1. The editable source is `diagrams/first-building.svg` (open it in a browser).
+
+---
+
 ## Before you start
 
 You need Docker. The AWS command line runs inside a Docker image, so you do not install it. Files are in `lab_files/`.

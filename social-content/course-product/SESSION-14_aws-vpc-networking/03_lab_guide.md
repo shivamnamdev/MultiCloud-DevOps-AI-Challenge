@@ -48,6 +48,14 @@ The handover note is at the end, before the final cleanup.
 
 ---
 
+## The picture
+
+![Diagram: a VPC with public and private wings, an internet gateway, a NAT gateway, security groups, NACLs and peering](diagrams/vpc-campus.png)
+
+The campus we built: what is public, what is private, and the rules we proved. The editable source is `diagrams/vpc-campus.svg` (open it in a browser).
+
+---
+
 ## Before you start
 
 ```bash

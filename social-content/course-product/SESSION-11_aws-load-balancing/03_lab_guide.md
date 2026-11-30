@@ -44,6 +44,14 @@ The handover note is at the end, before the final cleanup.
 
 ---
 
+## The picture
+
+![Diagram: a guest reaching a load balancer, listener and target group in front of two buildings, and what happens when one breaks](diagrams/load-balancer.png)
+
+The path of a request, the health-check numbers, and what we saw when one building failed. The editable source is `diagrams/load-balancer.svg` (open it in a browser).
+
+---
+
 ## Before you start
 
 ```bash

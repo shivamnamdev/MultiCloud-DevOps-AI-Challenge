@@ -49,6 +49,14 @@ The handover note is at the end, before the final cleanup.
 
 ---
 
+## The picture
+
+![Diagram: users, groups and policy letters, a role with a trust policy and temporary keys, and a keyless EC2 instance](diagrams/iam-letters-and-badges.png)
+
+Letters (policies) decide what is allowed; a role is a badge worn for a while; a building with a role needs no stored key. The editable source is `diagrams/iam-letters-and-badges.svg` (open it in a browser).
+
+---
+
 ## Before you start
 
 ```bash

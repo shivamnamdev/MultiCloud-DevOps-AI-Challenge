@@ -48,6 +48,14 @@ The handover note is at the end, before the final cleanup.
 
 ---
 
+## The picture
+
+![Diagram: a metric, alarm, SNS topic and SQS queue, log groups and filters, and Lambda functions triggered by a schedule and an S3 upload](diagrams/alarms-logs-lambda.png)
+
+Meters and alarms, logs, and the three small functions. The notes under the picture show what surprised us. The editable source is `diagrams/alarms-logs-lambda.svg` (open it in a browser).
+
+---
+
 ## Before you start
 
 ```bash

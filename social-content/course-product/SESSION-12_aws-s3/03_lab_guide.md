@@ -44,6 +44,14 @@ The handover note is at the end, before the final cleanup.
 
 ---
 
+## The picture
+
+![Diagram: a private bucket with versioning, lifecycle and presigned URLs, and CloudFront reading it through an origin access control](diagrams/s3-and-cloudfront.png)
+
+What a bucket does by default, and how CloudFront serves it without making it public. The editable source is `diagrams/s3-and-cloudfront.svg` (open it in a browser).
+
+---
+
 ## Before you start
 
 ```bash

@@ -48,6 +48,14 @@ Companion to `02_script.md`. The script teaches the ideas; this guide is the han
 
 The handover note you write at the end is at the bottom of Part D.
 
+## The picture
+
+![Diagram: an app building reaching RDS PostgreSQL in a private wing, the secret, restore options and three failures](diagrams/rds-private-ledger.png)
+
+Who may reach the database, how you get data back, and the three failures we saw. The editable source is `diagrams/rds-private-ledger.svg` (open it in a browser).
+
+---
+
 ## Before you start
 
 For the SQL labs you need Docker. For the SQLite lab we used the Ubuntu practice container from Sessions 5 and 6. Files are in `lab_files/`.

@@ -47,6 +47,14 @@ The handover note is at the end, before the final cleanup.
 
 ---
 
+## The picture
+
+![Diagram: an EBS volume in one zone, snapshot, new volume, AMI, launch template and an Auto Scaling group that replaces a lost building](diagrams/volumes-images-scaling.png)
+
+Where a volume lives, how snapshots and images copy it, and how the group keeps the count. Timings are from our real run. The editable source is `diagrams/volumes-images-scaling.svg` (open it in a browser).
+
+---
+
 ## Before you start
 
 ```bash
