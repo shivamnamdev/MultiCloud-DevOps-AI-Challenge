@@ -72,49 +72,49 @@ Recap: microservices ka vichar aur uski keemat. Ab asli kaam: har truck ko confi
 **(Voiceover):**
 Agar dev, staging aur production ke liye alag alag design banane pade, to wo galat tareeka hai. Ek hi design, aur settings bahar se. Kubernetes mein iske liye notice board, yaani ConfigMap, aur sealed envelope, yaani Secret. Aur har truck ko ek sahi allowance ki zaroorat hai: kitna CPU aur memory. Aur har wing ko ek budget. Aaj ye sab, aur uske baad trucks aapas mein baat kaise karein.
 
-### [00:40 – 01:25] Scene 2: ConfigMap aur Secret
+### [00:40 – 02:15] Scene 2: ConfigMap aur Secret
 **[VISUAL: A ConfigMap `rooms-config` with `APP_MODE: production` and `ROOMS_PER_PAGE: "20"`. A Secret `bookings-db` with a base64 value. A pod using `envFrom` and a mounted file. A red tag on the Secret: "base64 is encoding, not encryption".]**
 
 **(Voiceover):**
-ConfigMap mein aam settings: `APP_MODE`, ya page par kitne rooms. Secret mein sensitive cheezein, jaise database password. Bahut zaroori: Secret ki value base64 mein hoti hai, jo sirf encoding hai, encryption nahi. Isliye RBAC se access seemit karo, cluster mein secrets ka encryption on rakho, aur bade systems mein cloud ka secret manager, jaise Session 13 mein Secrets Manager. Aur Secret ka YAML kabhi vault mein plain mat daalo, jaise Session 20 ke leak ki kahani.
+ConfigMap mein aam settings: `APP_MODE`, ya page par kitne rooms. Secret mein sensitive cheezein, jaise database password. Bahut zaroori: Secret ki value base64 mein hoti hai, jo sirf encoding hai, encryption nahi. Isliye RBAC se access seemit karo, cluster mein secrets ka encryption on rakho, aur bade systems mein cloud ka secret manager, jaise Session 13 mein Secrets Manager. Aur Secret ka YAML kabhi vault mein plain mat daalo, jaise Session 20 ke leak ki kahani. Asli production ka tareeka: value Kubernetes ke bahar, Secret Manager mein rakho, aur sirf wahi service account use padh sake jise ijazat ho. GKE par humne ye test kiya: ijazat wale pod ko file mein value mili, bina ijazat wala pod ContainerCreating mein atka raha, aur Kubernetes mein uske liye koi Secret object bana hi nahi. Ek baat dhyan rakhna: naya version daalne par chalte pod ko wo apne aap nahi dikhta, pod restart karne par latest value mili.
 
-### [01:25 – 02:15] Scene 3: Config Badla, Pod ko Pata Nahi
+### [02:15 – 03:05] Scene 3: Config Badla, Pod ko Pata Nahi
 **[VISUAL: A ConfigMap changed with `kubectl edit`. A pod using the value through an environment variable still shows the old value. A mounted file shows the new value after a short delay. A fix: `kubectl rollout restart deployment/rooms`.]**
 
 **(Voiceover):**
 Ek jaal: ConfigMap badal diya, par chalti truck ko wahi purani value dikhti hai. Environment variable truck ke start hote waqt padhe jaate hain, isliye un mein badlaav tab tak nahi dikhta jab tak pod dobara na bane. Mounted file ke roop mein diya ho to kuch der mein file badal jaati hai, par app ko use phir se padhna aana chahiye. Roz ka hal: `kubectl rollout restart deployment/rooms`, jo rolling update ki tarah pods ko ek ek karke dobara banata hai.
 
-### [02:15 – 03:10] Scene 4: Requests, Limits aur Budget
+### [03:05 – 04:00] Scene 4: Requests, Limits aur Budget
 **[VISUAL: A container spec with `requests: cpu 100m, memory 128Mi` and `limits: cpu 500m, memory 256Mi`. A node with a fixed shelf space; requests reserve space, limits are the ceiling. CPU past the limit is slowed; memory past the limit is killed with exit code 137.]**
 
 **(Voiceover):**
 Har truck ke do aankde. Request: kam se kam kitna chahiye, aur allocation officer isi ke hisaab se building chunta hai. Limit: upar ki hadd. CPU limit paar karne par truck ko dheema kiya jaata hai, throttle. Memory limit paar karne par truck ko maar diya jaata hai, OOMKilled, exit code 137, jo hum ne Session 24 mein dekha. CPU ki ikai milli-core hai: `100m` ka matlab ek core ka dasva hissa. Request na ho to HPA ko kuch pata nahi chalta, aur building ki planning bhi andhi.  Isliye har truck par request zaroor likho.
 
-### [03:10 – 04:15] Scene 5: LimitRange aur ResourceQuota
+### [04:00 – 05:05] Scene 5: LimitRange aur ResourceQuota
 **[VISUAL: Two panels. LimitRange: per-container defaults (default limit cpu 500m, memory 512Mi; default request cpu 200m, memory 256Mi). ResourceQuota: a total for the wing: requests.cpu 4, requests.memory 8Gi, limits.cpu 10, limits.memory 16Gi, pods 10. A table "applies to / controls".]**
 
 **(Voiceover):**
 Do object, jinhe log mila dete hain. ResourceQuota poori wing ka total budget hai: sab pods milakar kitna CPU, memory aur kitne pods. Notes ki misaal: ek team ko sau rupaye ka budget mila hai, poori team mil kar usse zyada kharch nahi kar sakti. LimitRange har truck ka allowance hai: default request, default limit, aur minimum aur maximum. Ek zaroori jodi: agar wing mein ResourceQuota ho jisme CPU aur memory hain, to har pod ko request aur limit deni hi padti hai, aur LimitRange unhe default de sakta hai. Quota paar hone par pod Pending nahi hota. Pod banta hi nahi: ReplicaSet ke Events mein `FailedCreate... exceeded quota` likha aata hai.
 
-### [04:15 – 05:25] Scene 6: Probes: Truck Taiyaar Hai?
+### [05:05 – 06:15] Scene 6: Probes: Truck Taiyaar Hai?
 **[VISUAL: A timeline for one pod: startup probe → readiness passes → traffic starts. Liveness fails twice → restart. A pod marked not Ready is removed from the Service's endpoints and the marshal skips it. A caution: "a liveness probe that checks the database restarts everyone".]**
 
 **(Voiceover):**
 Probes truck ki sehat ki jaanch hain. Readiness: jaise housekeeping jab tak kamra "ready" mark na kare, guest ko upar nahi bhejte; taiyaar na ho to Service us truck ko endpoints se hata deti hai. Liveness: duty manager ka round, jo jawab na de use badal do. Startup: dheere start hone wali truck ke liye. Ye Session 22 ke HEALTHCHECK aur Session 11 ke marshal ke health check ka Kubernetes roop hai. Probe halka rakho: `/health` jo sirf 200 de. Liveness database tak gayi aur database dheema hua, to saari trucks ek saath restart hongi. Readiness rolling update ko bhi bachata hai: Deployment purana pod tab tak nahi hatata jab tak naya taiyaar na ho.
 
-### [05:25 – 06:40] Scene 7: Service se Service ki Baat
+### [06:15 – 07:30] Scene 7: Service se Service ki Baat
 **[VISUAL: `bookings-service` calling `http://rooms-service:5000/rooms/101` in the same wing. A call from another wing to `rooms-service.atithi.svc.cluster.local`. A chain of three services with a timeout at every hop and a short retry with backoff. A red picture of a slow service holding up the whole chain.]**
 
 **(Voiceover):**
 Services ek doosre ko DNS naam se bulati hain. Same wing mein `http://rooms-service:5000`, alag wing se `rooms-service.atithi.svc.cluster.local`. Ye URL code mein hardcode nahi, ConfigMap se. Ab network par bharosa nahi: har call par timeout lagao, thoda retry karo, ruk ruk ke, aur fail ho to saaf, chhota jawab do. Laundry band ho to front desk "same-day laundry" ka wada rok deta hai, har guest ko intezaar nahi karwata: yahi timeout hai. Bina timeout ke ek dheemi service poori chain ko latka sakti hai, jise cascading failure kehte hain. Retry sirf wahi karo jo do baar chalne par bhi nuksaan na kare, yaani idempotent: do clerk ek hi booking daalein, to reservation number se doosri kuch nahi badalti, jaise Session 15 mein Lambda ke saath.
 
-### [06:40 – 09:40] Scene 8: Lab: Truck Park ko Budget ke Saath Chalao
+### [07:30 – 10:30] Scene 8: Lab: Truck Park ko Budget ke Saath Chalao
 **[VISUAL: Namespace `atithi`. `kubectl create configmap`, `kubectl create secret generic`. A Deployment YAML for `rooms-service` with `envFrom`, `resources`, `readinessProbe` on `/health`. A LimitRange and a ResourceQuota. A test pod calls `rooms-service`. Scaling beyond the quota shows `FailedCreate` in `kubectl describe rs`.]**
 
 **(Voiceover):**
 Lab. `kubectl create namespace atithi`. Phir `kubectl create configmap rooms-config -n atithi --from-literal=APP_MODE=demo` aur ek Secret. `rooms-service` ke Deployment mein Session 22 ka design, `envFrom` se ConfigMap, `resources` mein request aur limit, aur `readinessProbe` `/health` par. Pehle ek LimitRange lagao, phir ek chhoti ResourceQuota, jaise `pods: "4"`. Ek test pod se `wget -qO- http://rooms-service:5000/health` karo. Ab Deployment ko paanch tak scale karo: paanchva pod nahi banega. `kubectl describe rs -n atithi` ke Events mein `FailedCreate` aur "exceeded quota" padho. Phir do replicas par wapas lao: bhari quota rollout rok deti hai. Ab ConfigMap badlo, `kubectl rollout restart` se naya value dikhao.
 
-### [09:40 – 10:00] Scene 9: Recap aur Bridge
+### [10:30 – 10:50] Scene 9: Recap aur Bridge
 **[VISUAL: A card: "ConfigMap + Secret (base64 is not secure) · restart to see new env · requests, limits · LimitRange per truck · ResourceQuota per wing · FailedCreate, not Pending · readiness gates traffic · timeouts + retries".]**
 
 **(Voiceover):**
@@ -160,19 +160,19 @@ PVC hata do, to locker ka kya hoga? Reclaim policy tay karti hai. Retain: PV aur
 **(Voiceover):**
 PVC ke kuch jaal. Pehla: PVC banne ke baad uska access mode badal nahi sakte, hatao aur nayi banao. Do: jis PVC ko koi pod use kar raha ho, use hatane par wo Terminating mein atak jaata hai, jab tak pod na hate. Teen: `storageClassName` ek baar set hone ke baad badalta nahi, doosri class ke liye nayi PVC banao. Locker bada karna ho to `kubectl patch pvc my-pvc -p '{"spec":{"resources":{"requests":{"storage":"10Gi"}}}}'`. Dhyaan: field `requests` hai, `request` nahi. Ye tabhi chalta hai jab StorageClass `allowVolumeExpansion` de. Kind ki default class `allowVolumeExpansion` nahi deti, to wahan patch Forbidden aata hai. Bada karna aasaan hai, chhota karna nahi.
 
-### [06:20 – 07:30] Scene 7: StorageClass aur StatefulSet
+### [06:20 – 08:20] Scene 7: StorageClass aur StatefulSet
 **[VISUAL: `kubectl get storageclass` with a class marked `(default)`. A PVC naming no class and still getting a PV automatically. A StatefulSet with pods `pg-0` and `pg-1`, each with its own PVC. A note: "managed database for production".]**
 
 **(Voiceover):**
-StorageClass landlord ka catalogue hai: locker ka type, jaise SSD ya HDD, aur kaun sa provisioner usse banayega. `kubectl get storageclass` mein default class par `(default)` likha hota hai. PVC mein class na likho to wahi mil jaati hai, aur PV khud ban jaata hai, bina kisi ke haath se banaye. Database jaisi stateful trucks ke liye StatefulSet hota hai: pods ke naam tay, `pg-0`, `pg-1`, aur har pod ka apna PVC. Par ek honest salah: asli production mein database ko Kubernetes ke andar khud chalana mushkil hai, backup, upgrade aur failover sab aapke zimme. Session 13 ka RDS aksar behtar hai. Truck park mein stateless trucks, aur records landlord ke records office mein.
+StorageClass landlord ka catalogue hai: locker ka type, jaise SSD ya HDD, aur kaun sa provisioner usse banayega. `kubectl get storageclass` mein default class par `(default)` likha hota hai. PVC mein class na likho to wahi mil jaati hai, aur PV khud ban jaata hai, bina kisi ke haath se banaye. Database jaisi stateful trucks ke liye StatefulSet hota hai: pods ke naam tay, `pg-0`, `pg-1`, aur har pod ka apna PVC. Par ek honest salah: asli production mein database ko Kubernetes ke andar khud chalana mushkil hai, backup, upgrade aur failover sab aapke zimme. Session 13 ka RDS aksar behtar hai. Truck park mein stateless trucks, aur records landlord ke records office mein. Asli cloud par locker ek asli disk hota hai. GKE par humne Jenkins ko do GB ke disk par chalaya: pod hata diya to wo lagbhag ek minute mein wapas aaya aur data wahi tha. Pod ko doosre node par bhejne mein lagbhag aadha minute laga, jisme disk ke alag hone ka lagbhag bees second ka intezaar bhi tha. Dhyan: ye isliye chala kyunki dono nodes ek hi zone mein the, kyunki ek zonal disk doosre zone ke pod ke saath nahi jaata.
 
-### [07:30 – 11:05] Scene 8: Lab: Locker aur Truck
+### [08:20 – 11:55] Scene 8: Lab: Locker aur Truck
 **[VISUAL: A PV with `hostPath`, a PVC bound to it, a pod mounting it at `/data`. `kubectl get pv,pvc` shows Bound. A file is written, the pod deleted, a new pod mounts the same PVC and reads the file. Then the PVC deleted and the PV moves to Released with policy Retain.]**
 
 **(Voiceover):**
 Lab. Ek PV banao: `1Gi`, `ReadWriteOnce`, `Retain`, `hostPath: /tmp/data`, aur `storageClassName: manual`. Phir ek PVC: `ReadWriteOnce`, `500Mi`, wahi `storageClassName: manual`. Class likhna zaroori hai: bina class ka PVC cluster ki default class le leta hai, Pending rehta hai, aur hamara PV Available hi pada rehta hai. `kubectl get pv,pvc` mein dono Bound dikhne chahiye, aur dekho ki PVC ne chhota maanga par poora PV mila. Ab ek pod jisme PVC `/data` par mount ho. `kubectl exec` se `echo hi > /data/a`. Pod hatao, naya pod banao, aur `cat /data/a`: data bacha hai. Phir PVC hatao aur dekho ki PV Released ho gaya aur data abhi bhi disk par hai. Doosra part: `kubectl get storageclass` dekho, ek PVC bina PV ke banao, aur dekho ki PV khud ban gaya. Kind mein wo tabhi banta hai jab koi pod PVC ko use kare. `kubectl describe pvc` aur `kubectl get events` mein poori kahani. Safai: PVC, PV, aur pods.
 
-### [11:05 – 11:25] Scene 9: Recap aur Bridge
+### [11:55 – 12:15] Scene 9: Recap aur Bridge
 **[VISUAL: A card: "PV = locker · PVC = request slip · StorageClass = catalogue · access mode must match · bigger PV is wasted · one PV, one PVC · Retain keeps data · patch to expand · RDS for real databases".]**
 
 **(Voiceover):**
