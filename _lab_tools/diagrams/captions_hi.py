@@ -2,16 +2,17 @@
 Keys are step numbers used by d.step() in each diagram script."""
 HI = {
  "journey": {
-  0: "Guest phone par Book Now dabata hai. Do second baad: Booking Confirmed. In do secondon mein aath padaav hain.",
-  1: "Padaav ek, directory. Guest Atithi Hotels dhoondhta hai aur use address milta hai. Ye DNS hai.",
-  2: "Padaav do. Guest public sadkon aur chauraahon se guzarta hai. Ye internet hai, aur chauraahe routers hain.",
-  3: "Padaav teen. Campus ka main gate: internet gateway, jahan public sadak hamare campus se milti hai.",
-  4: "Padaav chaar. Gate par marshal guest ko us building mein bhejta hai jo khuli aur khaali hai. Ye load balancer hai.",
-  5: "Padaav paanch. Door guard apni list dekhta hai aur darwaza 443 se andar aane deta hai: security group aur port.",
-  6: "Padaav chhah. Ek service truck guest ko serve karta hai: hamari application, container ke andar.",
-  7: "Padaav saat. Truck records office se booking nikalta hai aur warehouse se photos laata hai.",
-  8: "Padaav aath. Control room apni screens par poori visit dekhta hai. Ye monitoring hai.",
-  9: "To traffic sau guna ho aur site slow ho, to control room se shuru karo, phir marshal, buildings, trucks, records office.",
+  0: "Guest phone par Atithi Hotels kholta hai. Request ek asli kram mein chalti hai, aur Book Now baad mein aata hai.",
+  1: "Padaav ek, directory. Phone DNS se address ek baar poochta hai aur kuch der yaad rakhta hai. Ise caching kehte hain.",
+  2: "Padaav do. Request public sadkon aur chauraahon se guzarti hai: internet, aur har chauraahe par routers.",
+  3: "Padaav teen. Campus ka main gate: internet gateway, jahan public sadak hamare network se milti hai.",
+  4: "Padaav chaar. Marshal request ko us hall mein bhejta hai jo khula aur healthy hai. Ye load balancer hai.",
+  5: "Padaav paanch. Door guard use ek hi khule darwaze se andar aane deta hai: security group, aur port 443.",
+  6: "Padaav chhah. Hall mein event chal raha hai, aur ek stall guest ko serve karta hai: hamari app, container mein, ek VM par.",
+  7: "Padaav saat. Stall records office aur warehouse se data laata hai: database aur object storage. Jawab usi raaste wapas jaata hai.",
+  8: "Phir guest Book Now dabata hai: wahi raasta, ek nayi request. DNS dobara nahi. Booking database mein likhi jaati hai.",
+  9: "Control room poori visit ek taraf se dekhta hai. Monitoring padaav nahi hai: koi request usmein se nahi guzarti.",
+  10: "Traffic sau guna aur site slow? Pehle monitoring, phir load balancer, phir servers aur containers, phir database.",
  },
  "s11": {
   0: "Har guest ke liye ek address. Marshal tay karta hai kaun si building use serve karegi.",
