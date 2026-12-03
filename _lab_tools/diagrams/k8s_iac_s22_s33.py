@@ -10,12 +10,18 @@ def flow(d, y, items, x0=24, w=160, h=64, gap=28):
         d.arrow([(xs[i] + w, y + h/2), (xs[i+1], y + h/2)], "")
     return xs
 
+def story_key(d, y, lines):
+    """Separate key strip: story words -> real names, never mixed into the cards (version 2 story, 2026-12-03)."""
+    d.zone(24, y, 1052, 30 + 24 * len(lines), "In the story (Atithi Hotels, version 2): story word -> real name", "orange", dashed=True)
+    for k, t in enumerate(lines):
+        d.note(44, y + 42 + 24 * k, t)
+
 # ---------- S22
-d = Diagram(1100, 640, "From fit-out sheet to a small, safe, tagged image (Session 22)",
-            "A Dockerfile builds an image. Keep it small, non-root and free of secrets, then tag it and store it in a depot.")
-flow(d, 90, [("Dockerfile", "the fit-out sheet", "gray"), ("Build", "cache order matters", "blue"),
-             ("Image", "small, non-root", "green"), ("Scan", "Trivy, parts list", "orange"), ("Depot", "tags and a digest", "purple")], w=170, gap=45)
-d.zone(24, 200, 520, 200, "Three designs, three sizes", "green")
+d = Diagram(1100, 730, "From Dockerfile to a small, safe, tagged image (Session 22)",
+            "A Dockerfile builds an image. Keep it small, non-root and free of secrets, then tag it and push it to a registry.")
+flow(d, 90, [("Dockerfile", "the build instructions", "gray"), ("Build", "cache order matters", "blue"),
+             ("Image", "small, non-root", "green"), ("Scan", "Trivy, parts list", "orange"), ("Registry", "tags and a digest", "purple")], w=170, gap=45)
+d.zone(24, 200, 520, 200, "Three images, three sizes", "green")
 d.card(44, 240, 480, 44, "rooms:full  1.63 GB", "the full Python base", "red")
 d.card(44, 296, 480, 44, "rooms:single  227 MB", "slim base, one stage", "orange")
 d.card(44, 352, 480, 36, "rooms:slim  about 228 MB, uid 10001, cannot write /etc", "", "green")
@@ -25,25 +31,27 @@ d.note(596, 272, "A build secret kept out of the layers is not found.")
 d.note(596, 306, "Health check fails on purpose: the container turns unhealthy.")
 d.note(596, 332, "Wrong listening address: unreachable from outside the container.")
 d.note(596, 366, "Exec form CMD lets the app receive the stop signal.")
-d.zone(24, 430, 1052, 130, "Tags and the depot", "purple")
+d.zone(24, 430, 1052, 130, "Tags and the registry", "purple")
 d.card(44, 470, 320, 64, "Git tag v1.0.0", "makes image tags 1.0.0 and sha-1234567", "purple")
 d.card(394, 470, 320, 64, "Pull by digest", "a tag can move; a digest cannot", "orange")
 d.card(744, 470, 312, 64, "Workflow on GitHub", "read it, check it, then run it", "blue")
-d.note(24, 596, "Run on Docker Desktop on a Mac. Not run: the GitHub workflow, a working amd64 build, ECR, GHCR with a real token, image signing.", "#8a94a3")
-d.save(B + "SESSION-22_dockerfile-and-registries/diagrams/dockerfile-image-depot.svg")
+story_key(d, 580, ["set-up sheet, base design -> Dockerfile, base image   ·   \"mat bhejo\" list -> .dockerignore   ·   workshop part, stall part -> multi-stage build   ·   worker without the master key -> non-root USER",
+                   "edition label, revision number, content number -> version tag, Git SHA tag, digest   ·   supplier's catalogue -> registry   ·   parts list -> SBOM"])
+d.note(24, 690, "Run on Docker Desktop on a Mac. Not run: the GitHub workflow, a working amd64 build, ECR, GHCR with a real token, image signing.", "#8a94a3")
+d.save(B + "SESSION-22_dockerfile-and-registries/diagrams/dockerfile-image-registry.svg")
 
 # ---------- S23
-d = Diagram(1100, 680, "Inside the command: Kubernetes architecture (Session 23)",
+d = Diagram(1100, 770, "Inside Kubernetes: the architecture (Session 23)",
             "You declare the desired state. The control plane compares it with reality and keeps fixing the difference.")
 d.card(24, 100, 130, 64, "You", "kubectl", "gray")
-d.zone(190, 80, 540, 190, "Control plane (the operations command)", "purple")
+d.zone(190, 80, 540, 190, "Control plane", "purple")
 d.card(210, 120, 240, 56, "API server", "the only front door", "purple")
-d.card(480, 120, 230, 56, "etcd", "the master ledger", "purple")
+d.card(480, 120, 230, 56, "etcd", "the cluster's state store", "purple")
 d.card(210, 196, 240, 56, "Scheduler", "picks a node", "purple")
-d.card(480, 196, 230, 56, "Controllers", "match ledger and reality", "purple")
+d.card(480, 196, 230, 56, "Controllers", "match desired and actual", "purple")
 d.arrow([(154, 132), (210, 148)], "")
 d.zone(760, 80, 316, 190, "Worker node", "blue")
-d.card(780, 120, 276, 56, "kubelet", "the manager in the building", "blue")
+d.card(780, 120, 276, 56, "kubelet", "the agent on every node", "blue")
 d.card(780, 196, 276, 56, "Pods", "the work", "green")
 d.arrow([(730, 222), (780, 222)], "")
 d.zone(24, 300, 520, 230, "What we measured on kind (3 nodes)", "orange")
@@ -58,11 +66,13 @@ d.card(846, 340, 210, 56, "drain", "move the pods away", "green")
 d.arrow([(816, 368), (846, 368)], "")
 d.card(596, 420, 460, 70, "PodDisruptionBudget", "minAvailable 4 on 4 replicas: the drain waits and moves nothing", "red")
 d.note(24, 570, "Pods have labels; a selector that matches nothing selects nothing. A local image must be loaded into the cluster. Do not rely on the latest tag.")
-d.note(24, 640, "Run on kind (three nodes); GKE Autopilot also tested. Not tested: EKS, AKS, etcd backup, a three-control-plane cluster.", "#8a94a3")
+story_key(d, 600, ["expo coordinator -> Kubernetes   ·   coordinator's office -> control plane   ·   reception, master record -> API server, etcd   ·   allocation officer, floor checkers -> scheduler, controllers",
+                   "a hall that hosts stalls -> node   ·   resident manager -> kubelet   ·   stall space -> pod   ·   entrance closed, stalls moved out -> cordon, drain   ·   \"at least N open\" -> PodDisruptionBudget"])
+d.note(24, 730, "Run on kind (three nodes); GKE Autopilot also tested. Not tested: EKS, AKS, etcd backup, a three-control-plane cluster.", "#8a94a3")
 d.save(B + "SESSION-23_kubernetes-architecture/diagrams/cluster-architecture.svg")
 
 # ---------- S24
-d = Diagram(1100, 700, "Five sick pods, a bad release, one name (Session 24)",
+d = Diagram(1100, 790, "Five sick pods, a bad release, one name (Session 24)",
             "Learn to name why a pod is sick, then undo a bad release, then give the pods one stable name.")
 d.zone(24, 80, 520, 330, "Five sick pods, five causes", "red")
 rows = [("Image not found", "ErrImagePull, a tag that does not exist"), ("Crashes at start", "exit 1: read the logs"),
@@ -70,21 +80,23 @@ rows = [("Image not found", "ErrImagePull, a tag that does not exist"), ("Crashe
 for i, (t, s) in enumerate(rows):
     d.card(44, 118 + i * 58, 480, 50, t, s, "red")
 d.zone(576, 80, 500, 330, "A bad release, undone", "orange")
-d.card(596, 120, 460, 56, "Deployment", "the standing order: N pods of this image", "blue")
+d.card(596, 120, 460, 56, "Deployment", "keeps N pods of this image", "blue")
 d.card(596, 200, 460, 56, "set image to a missing tag", "new pods cannot start", "red")
 d.card(596, 280, 460, 56, "Old pods keep serving", "nothing is down", "green")
 d.card(596, 355, 460, 44, "rollout undo", "the image is back to the old tag", "green")
 d.arrow([(826, 176), (826, 200)], ""); d.arrow([(826, 256), (826, 280)], ""); d.arrow([(826, 336), (826, 355)], "")
-d.zone(24, 440, 520, 170, "Two wings, one name", "blue")
+d.zone(24, 440, 520, 170, "Two namespaces, one name", "blue")
 d.card(44, 480, 220, 64, "Service", "a stable name", "blue")
 d.card(294, 480, 230, 64, "Selector", "wrong label: reaches nothing", "red")
 d.arrow([(264, 512), (294, 512)], "")
-d.note(44, 580, "The name answers from any wing.")
+d.note(44, 580, "The name answers from any namespace.")
 d.zone(576, 440, 500, 170, "On GKE Autopilot", "purple")
 d.note(596, 490, "Autoscaler: 2 to 5 replicas in about 40 s under heavy load.")
 d.note(596, 516, "Real cluster and load balancer bill: delete everything,")
 d.note(596, 542, "then check no cluster, balancer or disk is left.")
-d.note(24, 650, "Parts A to C ran on kind. Part D ran twice on live GKE Autopilot (us-central1, then asia-south1).", "#8a94a3")
+story_key(d, 640, ["stall space's state board -> pod phase, STATUS   ·   diary -> Events   ·   count order, standing order -> ReplicaSet, Deployment   ·   back to the old design -> rollout undo",
+                   "sections of the expo -> namespaces   ·   permanent extension number -> Service   ·   checker with the meter -> HPA   ·   landlord runs the coordinator -> GKE Autopilot"])
+d.note(24, 750, "Parts A to C ran on kind. Part D ran twice on live GKE Autopilot (us-central1, then asia-south1).", "#8a94a3")
 d.save(B + "SESSION-24_kubernetes-workloads-on-gke/diagrams/sick-pods-releases.svg")
 
 # ---------- S27

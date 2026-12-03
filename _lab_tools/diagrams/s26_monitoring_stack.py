@@ -1,9 +1,9 @@
 import sys; sys.path.insert(0, "_lab_tools/diagrams")
 from kit import Diagram
 from captions_hi import HI
-d = Diagram(1150, 700, "The control room: Prometheus and Grafana (Session 26)",
+d = Diagram(1150, 800, "Monitoring: Prometheus and Grafana (Session 26)",
             "What helm install kube-prometheus-stack puts in namespace monitoring, and how the rooms service from namespace atithi plugs in.")
-d.step(0, "Two wings. Your app lives in namespace atithi. The control room lives in namespace monitoring.")
+d.step(0, "Two namespaces. Your app lives in namespace atithi. The monitoring stack lives in namespace monitoring.")
 d.zone(24, 90, 340, 540, "namespace atithi", "blue")
 d.zone(480, 90, 640, 540, "namespace monitoring", "purple")
 d.step(1, "Your rooms service shows its numbers on a /metrics page, behind a Service.")
@@ -20,7 +20,7 @@ d.arrow([(340, 372), (450, 372), (450, 170), (520, 170)], "label match", lx=395,
 d.arrow([(645, 200), (645, 300)], "configures", lx=645, ly=250)
 d.step(4, "Prometheus pulls. Every 15 seconds it asks each rooms pod for /metrics.")
 d.arrow([(520, 335), (420, 335), (420, 172), (340, 172)], "scrape 15s", lx=420, ly=250)
-d.step(5, "It also scrapes the cluster's own meters: pod state and node CPU and memory.")
+d.step(5, "It also scrapes the cluster's own metrics: pod state and node CPU and memory.")
 d.card(860, 130, 230, 56, "kube-state-metrics", "state of pods, Deployments", "gray")
 d.card(860, 210, 230, 56, "node-exporter", "CPU, memory of the node", "gray")
 d.arrow([(770, 318), (815, 318), (815, 158), (860, 158)], "")
@@ -36,6 +36,9 @@ d.card(900, 520, 190, 64, "You", "browser, localhost", "white")
 d.arrow([(700, 520), (700, 370)], "PromQL", lx=700, ly=445)
 d.arrow([(900, 552), (770, 552)], "port-forward", lx=835, ly=552)
 d.note(24, 656, "Prometheus pulls: it asks every target for /metrics. The operator watches ServiceMonitor and PrometheusRule objects, but only those with the label release: monitoring.")
+d.zone(24, 700, 1100, 78, "In the story (Atithi Hotels, version 2): story word -> real name", "orange", dashed=True)
+d.note(44, 742, "control room -> monitoring   ·   meter reader -> Prometheus   ·   note of which extensions to read -> ServiceMonitor   ·   meter beside every hall -> node-exporter")
+d.note(44, 766, "clerk who counts the coordinator's orders -> kube-state-metrics   ·   alarm desk -> Alertmanager   ·   wall of screens -> Grafana   ·   franchise kit -> Helm chart")
 d.note(24, 676, "Port-forward gives three pages: Grafana 3000, Prometheus 9090, Alertmanager 9093. On GKE Autopilot node-exporter and the control-plane monitors are switched off (it blocks them); on GKE Standard node-exporter and kubelet metrics work.", "#8a94a3")
 base = "social-content/course-product/SESSION-26_prometheus-and-grafana/diagrams/"
 d.save(base + "monitoring-stack.svg")

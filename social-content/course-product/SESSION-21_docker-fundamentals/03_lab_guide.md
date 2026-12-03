@@ -5,14 +5,14 @@ Companion to `02_script.md`. The script teaches the ideas; this guide is the han
 | | |
 |---|---|
 | **Time** | Part A 15 min, Part B 15 min, Part C 40 min, Part D 40 min |
-| **Cost** | Free. Everything runs on your own laptop or on a building you already have. If you use a cloud building, stop it when you finish. |
+| **Cost** | Free. Everything runs on your own laptop or on a server you already have. If you use a cloud VM, stop it when you finish. |
 | **Skill check before you start** | You can use a terminal, and you know what a process and a signal are (Session 5). |
 
-## Ticket ATITHI-021: the same truck everywhere
+## Ticket ATITHI-021: the same container everywhere
 
 **Client asks (Mrs. Mehta):** "Mere developer ke laptop par chalta hai, par server par nahi chalta. Aisa dobara nahi hona chahiye."
 
-**Constraints:** everything on your own laptop or a building you already have (free); stop any cloud building afterwards.
+**Constraints:** everything on your own laptop or a server you already have (free); stop any cloud VM afterwards.
 
 **Deliver:** the rooms service running in a container, with a memory and CPU limit, a restart policy, settings from a file, and the habit of reading a failure from its exit code.
 
@@ -21,12 +21,12 @@ Companion to `02_script.md`. The script teaches the ideas; this guide is the han
 | Check | How | Expected |
 |---|---|---|
 | Docker works | `docker run hello-world` | `Hello from Docker!` and the numbered list of what Docker did |
-| A truck is isolated | `docker top` and `ps` inside | one process on the host, and inside it is PID 1 |
+| A container is isolated | `docker top` and `ps` inside | one process on the host, and inside it is PID 1 |
 | Limits are real | start with `--memory 64m --cpus 0.5` | `67108864` bytes and `50000 100000` read back from the control files |
 | Size is a choice | `docker images` | `nginx:alpine` 94.1 MB against `nginx:latest` 261 MB |
-| Edits do not last | change a file inside, then start a new truck | the edit is gone: fix the design, not the running truck |
+| Edits do not last | change a file inside, then start a new container | the edit is gone: fix the image, not the running container |
 | An out-of-memory kill is provable | a 32 MB cap and `tail /dev/zero` | exit `137` and `OOMKilled=true` |
-| Settings come from outside | `--env-file prod.env` | `prod hello`; one design, many settings |
+| Settings come from outside | `--env-file prod.env` | `prod hello`; one image, many settings |
 
 The handover note is at the end, before the final cleanup.
 
@@ -54,24 +54,24 @@ Files for this guide are in `lab_files/` next to it: `compose.yaml` (Part D), `s
 
 Two things to know about where this was tested:
 
-- **We tested on Docker Desktop (a Mac), not on a fresh Ubuntu building.** The commands are the same on Ubuntu with Docker Engine, but a few defaults differ, and we point out where. The Ubuntu install steps from the script (Scene 5 of Episode 1) were **not** run by us.
+- **We tested on Docker Desktop (a Mac), not on a fresh Ubuntu server.** The commands are the same on Ubuntu with Docker Engine, but a few defaults differ, and we point out where. The Ubuntu install steps from the script (Scene 5 of Episode 1) were **not** run by us.
 - **Names used below are plain on purpose** (`web`, `db`, `bad`, `lim`, `appnet`, `pgdata`). If you already have containers, volumes or networks with these names, stop and rename before you copy and paste.
 
 > **Tip:** port `8080` must be free on your machine. Check with `lsof -iTCP:8080 -sTCP:LISTEN` (Mac, Linux). Empty output means free.
 
 ---
 
-## Part A: what a truck really is (Episode 1)
+## Part A: what a container really is (Episode 1)
 
 **Goal:** see with your own eyes that a container is a process with a limited view and a limited budget.
 
-### A1. First truck
+### A1. First container
 
 ```bash
 docker run --rm hello-world
 ```
 
-Expected, near the top: `Hello from Docker!` and a numbered list of what Docker did (the client contacted the daemon, the daemon pulled the image, created a container, streamed the output). The first time, you also see a `Pulling from library/hello-world` line. That list is the whole client, daemon and depot story in six lines.
+Expected, near the top: `Hello from Docker!` and a numbered list of what Docker did (the client contacted the daemon, the daemon pulled the image, created a container, streamed the output). The first time, you also see a `Pulling from library/hello-world` line. That list is the whole client, daemon and registry story in six lines.
 
 Look at the engine's own summary:
 
@@ -81,7 +81,7 @@ docker info --format 'driver={{.Driver}} log={{.LoggingDriver}} containers={{.Co
 
 Ours: `driver=overlayfs log=local containers=11 images=36`. Your numbers will differ. Note the `log=` value, we come back to it in Part C.
 
-### A2. The truck is a process
+### A2. The container is a process
 
 ```bash
 docker run -d --name ps1 --memory 64m --cpus 0.5 alpine sleep 300
@@ -89,9 +89,9 @@ docker top ps1 -o pid,ppid,args
 docker exec ps1 ps
 ```
 
-Expected: `docker top` lists one process, `sleep 300`, with a large host PID (ours: `68740`). Inside, `ps` shows the same process as **PID 1** and the `ps` command itself as PID 7. That is a namespace at work: the truck can only see its own processes.
+Expected: `docker top` lists one process, `sleep 300`, with a large host PID (ours: `68740`). Inside, `ps` shows the same process as **PID 1** and the `ps` command itself as PID 7. That is a namespace at work: the container can only see its own processes.
 
-Now the cgroup limits, read from inside the truck:
+Now the cgroup limits, read from inside the container:
 
 ```bash
 docker exec ps1 sh -c 'cat /sys/fs/cgroup/memory.max; cat /sys/fs/cgroup/cpu.max'
@@ -106,17 +106,17 @@ docker exec ps1 uname -r
 docker run --rm alpine uname -r
 ```
 
-Expected: the same kernel version twice (ours: `7.0.14-linuxkit`). Two different trucks, one kernel. On Docker Desktop that kernel belongs to a small hidden Linux VM, so it will not match your Mac's own `uname -r`. On Ubuntu it matches the building's kernel.
+Expected: the same kernel version twice (ours: `7.0.14-linuxkit`). Two different containers, one kernel. On Docker Desktop that kernel belongs to a small hidden Linux VM, so it will not match your Mac's own `uname -r`. On Ubuntu it matches the server's kernel.
 
 Clean up: `docker rm -f ps1`.
 
-> **Not tested here:** on a Linux building you can also find the process in the host's own `ps aux | grep "sleep 300"`. We ran on a Mac, where the host is not Linux, so we did not see that line ourselves.
+> **Not tested here:** on a Linux host you can also find the process in the host's own `ps aux | grep "sleep 300"`. We ran on a Mac, where the host is not Linux, so we did not see that line ourselves.
 
 **Check yourself:** you can say why `docker top` shows a different PID from `docker exec ps1 ps`.
 
 ---
 
-## Part B: designs, layers, tags and digests (Episode 2)
+## Part B: images, layers, tags and digests (Episode 2)
 
 **Goal:** read an image's size, layers and identity, and see why `latest` is a moving label.
 
@@ -143,7 +143,7 @@ D=$(docker inspect nginx:alpine --format '{{index .RepoDigests 0}}')
 docker run --rm --entrypoint nginx $D -v
 ```
 
-Expected: a `nginx@sha256:...` line, then `nginx version: nginx/1.31.9` (ours). Running by digest asks for that exact design, whatever the `alpine` tag points to next month.
+Expected: a `nginx@sha256:...` line, then `nginx version: nginx/1.31.9` (ours). Running by digest asks for that exact image, whatever the `alpine` tag points to next month.
 
 See how much space Docker is using:
 
@@ -151,7 +151,7 @@ See how much space Docker is using:
 docker system df
 ```
 
-Expected: four rows (Images, Containers, Local Volumes, Build Cache) with a RECLAIMABLE column. This is the number to watch on a long-lived building.
+Expected: four rows (Images, Containers, Local Volumes, Build Cache) with a RECLAIMABLE column. This is the number to watch on a long-lived server.
 
 > **Careful with prune.** `docker image prune` deletes dangling (untagged, unused) images. On a machine where you keep other work, run `docker images -f dangling=true` first and look at what it would remove. During our test we ran `docker image prune -f` without looking first, and it removed about 46 MB of dangling images that were already on the machine. They were untagged leftovers, not tagged images, but check first anyway.
 
@@ -159,11 +159,11 @@ Expected: four rows (Images, Containers, Local Volumes, Build Cache) with a RECL
 
 - [ ] You can explain why `latest` is not a safe thing to deploy.
 - [ ] You can find a layer's size and the command that made it.
-- [ ] You can run a design by digest.
+- [ ] You can run an image by digest.
 
 ---
 
-## Part C: running, breaking and reading trucks (Episode 3)
+## Part C: running, breaking and reading containers (Episode 3)
 
 **Goal:** use the main `docker run` flags, watch the writable layer disappear, read exit codes, and see the port and log traps for yourself.
 
@@ -176,7 +176,7 @@ curl -s localhost:8080 | head -4
 
 Expected: the start of the nginx welcome page (`<!DOCTYPE html>`, `<title>Welcome to nginx!</title>`).
 
-Now change the page from inside, then replace the truck:
+Now change the page from inside, then replace the container:
 
 ```bash
 docker exec web sh -c 'echo changed > /usr/share/nginx/html/index.html'
@@ -186,7 +186,7 @@ docker run -d --name web -p 8080:80 nginx:alpine
 curl -s localhost:8080 | head -3
 ```
 
-Expected: `changed`, then after the new truck, the welcome page is back. The edit lived only in the old truck's thin writable layer. Fix changes in the design or the parameters, never inside a running truck.
+Expected: `changed`, then after the new container, the welcome page is back. The edit lived only in the old container's thin writable layer. Fix changes in the image or the parameters, never inside a running container.
 
 `docker rm -f web` to clean up.
 
@@ -205,7 +205,7 @@ docker ps --format 'table {{.Names}}\t{{.Status}}\t{{.Ports}}'
 
 Expected (ours): `mem=268435456 nano=500000000 restart=unless-stopped logcfg=map[max-file:3 max-size:10m]`, then `GREETING=hi`, then a stats line like `web cpu=0.00% mem=11.38MiB / 256MiB`, then a table where the web port shows as `0.0.0.0:8080->80/tcp, [::]:8080->80/tcp`.
 
-Every flag you typed shows up in `inspect`. When you are unsure what a truck was started with, ask it.
+Every flag you typed shows up in `inspect`. When you are unsure what a container was started with, ask it.
 
 ### C3. Why `--log-opt` matters
 
@@ -217,7 +217,7 @@ docker run -d --name spam2 --log-driver json-file --log-opt max-size=200k --log-
 sleep 6
 ```
 
-On a Linux building you can then look at the files:
+On a Linux host you can then look at the files:
 
 ```bash
 sudo ls -l /var/lib/docker/containers/$(docker inspect spam1 --format '{{.Id}}')/
@@ -257,7 +257,7 @@ localhost:8081 -> 200
 
 `-p 8080:80` answers on every address of the machine. `-p 127.0.0.1:8081:80` answers only on the machine itself (`000` means no connection at all). Clean up: `docker rm -f pub loop`.
 
-> **Not tested:** the script's main point, that Docker's own firewall rules run *before* `ufw` on Linux, needs an Ubuntu building with `ufw` enabled. We ran on a Mac with no `ufw`, so we saw the two binding behaviours above but **not** the `ufw` bypass. Test that one yourself on your Ubuntu building: run `sudo ufw deny 8080`, publish a truck with `-p 8080:80`, and call it from another machine.
+> **Not tested:** the script's main point, that Docker's own firewall rules run *before* `ufw` on Linux, needs an Ubuntu server with `ufw` enabled. We ran on a Mac with no `ufw`, so we saw the two binding behaviours above but **not** the `ufw` bypass. Test that one yourself on your Ubuntu server: run `sudo ufw deny 8080`, publish a container with `-p 8080:80`, and call it from another machine.
 
 ### C5. Exit codes
 
@@ -300,7 +300,7 @@ docker inspect s3 --format 'exit={{.State.ExitCode}}'
 
 What we saw:
 
-| Truck | `docker stop` took | Exit code | Why |
+| Container | `docker stop` took | Exit code | Why |
 |---|---|---|---|
 | `s1`: `sleep` as PID 1 | about 3 s | **137** | PID 1 has no signal handler, so SIGTERM is ignored. Docker waited, then sent SIGKILL. |
 | `s2`: same, with `--init` | 0.08 s | **143** | A tiny init process forwards SIGTERM, `sleep` dies of it, 143. |
@@ -309,7 +309,7 @@ What we saw:
 
 Two honest notes:
 
-- **The wait was about 3 seconds for us, not 10.** Docker's documentation says the default is 10 seconds. When we asked for `-t 10` explicitly, it took 10 seconds. We could not find out why the plain `docker stop` waited less on this machine, because looking inside the Docker Desktop VM was not something we could do. So **measure yours** with `time docker stop`, and if the exact wait matters to your service, set it: `docker stop -t 30`, or `--stop-timeout 30` when you run the truck.
+- **The wait was about 3 seconds for us, not 10.** Docker's documentation says the default is 10 seconds. When we asked for `-t 10` explicitly, it took 10 seconds. We could not find out why the plain `docker stop` waited less on this machine, because looking inside the Docker Desktop VM was not something we could do. So **measure yours** with `time docker stop`, and if the exact wait matters to your service, set it: `docker stop -t 30`, or `--stop-timeout 30` when you run the container.
 - **A shell-form `CMD`** makes `sh` PID 1 and your app its child, and the same thing happens: SIGTERM never reaches the app. We test this properly in the Session 22 guide.
 
 Clean up: `docker rm -f bad lim s1 s2 s3 web`.
@@ -321,25 +321,25 @@ cp lab_files/prod.env.example prod.env
 docker run --rm --env-file prod.env alpine sh -c 'echo $ENV $GREETING'
 ```
 
-Expected: `prod hello`. One design, many settings. Add `prod.env` to `.gitignore`. It stays on the building and out of the vault.
+Expected: `prod hello`. One image, many settings. Add `prod.env` to `.gitignore`. It stays on the server and out of the Git repo.
 
 ### C8. Gordon, Docker's AI assistant
 
-**Not tested by us.** `docker ai` is installed on our machine (`docker ai --help` works), but using it needs a signed-in Docker account, and a question to it goes to Docker's service under your account. We did not want to do that on your behalf. If you try it: break a truck as in C5, ask "why did this die?", and compare its answer with the exit code and `OOMKilled` value you read yourself. Read what it proposes before you approve, every time.
+**Not tested by us.** `docker ai` is installed on our machine (`docker ai --help` works), but using it needs a signed-in Docker account, and a question to it goes to Docker's service under your account. We did not want to do that on your behalf. If you try it: break a container as in C5, ask "why did this die?", and compare its answer with the exit code and `OOMKilled` value you read yourself. Read what it proposes before you approve, every time.
 
 **Check yourself:**
 
-- [ ] You can name the cause of an exit 1, 137 and 143 truck from `docker inspect` and `docker logs`.
+- [ ] You can name the cause of an exit 1, 137 and 143 container from `docker inspect` and `docker logs`.
 - [ ] You can say what `-p 127.0.0.1:8081:80` does differently from `-p 8081:80`.
 - [ ] You know your own `docker stop` wait, measured, not assumed.
 
 ---
 
-## Part D: locker rooms, roads and compose (Episode 4)
+## Part D: volumes, networks and compose (Episode 4)
 
-**Goal:** keep data across trucks, make trucks talk by name, back a volume up, and run the whole thing from one file.
+**Goal:** keep data across containers, make containers talk by name, back a volume up, and run the whole thing from one file.
 
-### D1. The database truck, as in the script
+### D1. The database container, as in the script
 
 ```bash
 docker network create appnet
@@ -370,7 +370,7 @@ INSERT 0 1
 
 With a slow 1 second loop the no-`-h` version happened to pass once, which is exactly why this bug hides. The container log shows why: the temporary server reports "ready" at one moment, "shutting down" less than a tenth of a second later, and the real server starts after that.
 
-### D2. The truck dies, the data stays
+### D2. The container dies, the data stays
 
 ```bash
 docker rm -f db
@@ -381,7 +381,7 @@ docker run --rm -e PGPASSWORD=secret --network appnet postgres:16 psql -h db -U 
 docker volume inspect pgdata --format '{{.Name}} driver={{.Driver}} mountpoint={{.Mountpoint}}'
 ```
 
-Expected: the row `1` is still there, and the volume line is `pgdata driver=local mountpoint=/var/lib/docker/volumes/pgdata/_data`. On Docker Desktop that path is inside the hidden VM, so you cannot open it from your Mac. On Ubuntu you can (with `sudo`). Either way: **if the building goes, the volume goes with it.**
+Expected: the row `1` is still there, and the volume line is `pgdata driver=local mountpoint=/var/lib/docker/volumes/pgdata/_data`. On Docker Desktop that path is inside the hidden VM, so you cannot open it from your Mac. On Ubuntu you can (with `sudo`). Either way: **if the server goes, the volume goes with it.**
 
 ### D3. Backing up and restoring the volume
 
@@ -410,7 +410,7 @@ Expected: the row `1` comes back from the restored volume, and the file listing 
 
 This copy was safe because the database was stopped. Copying a **running** database's folder can give you a half-written snapshot. For a live database use its own dump tool (`pg_dump`), as the script says. We did not test a backup of a running database.
 
-### D4. Trucks find each other by name
+### D4. Containers find each other by name
 
 ```bash
 docker run --rm --network appnet alpine nslookup db2 | grep -E 'Name|Address'
@@ -427,7 +427,7 @@ Check that the database port was never opened to the outside:
 docker ps --filter name=db2 --format '{{.Names}} ports=[{{.Ports}}]'
 ```
 
-Expected: `db2 ports=[5432/tcp]`. There is no `0.0.0.0:...->` part, so nothing is published. Other trucks on `appnet` can reach it anyway. That is the point.
+Expected: `db2 ports=[5432/tcp]`. There is no `0.0.0.0:...->` part, so nothing is published. Other containers on `appnet` can reach it anyway. That is the point.
 
 ### D5. Bind mounts and tmpfs
 
@@ -445,7 +445,7 @@ Expected: `v1`, then `v2` right after you edit the file on your machine (no rest
 docker run --rm --tmpfs /scratch:rw,size=16m alpine sh -c 'echo secret > /scratch/k; cat /scratch/k; mount | grep scratch | cut -c1-70'
 ```
 
-Expected: `secret`, then a `tmpfs on /scratch type tmpfs (rw,nosuid,nodev,noexec,...` line. It exists only in memory and vanishes with the truck.
+Expected: `secret`, then a `tmpfs on /scratch type tmpfs (rw,nosuid,nodev,noexec,...` line. It exists only in memory and vanishes with the container.
 
 ### D6. Compose: the same thing from one file
 
@@ -485,7 +485,7 @@ docker compose down -v
 docker volume ls --format '{{.Name}}' | grep atithi || echo "volume gone"
 ```
 
-Expected: `volume gone`. `-v` removed the locker room, and every booking with it.
+Expected: `volume gone`. `-v` removed the volume, and every booking with it.
 
 **Check yourself:**
 
@@ -498,12 +498,12 @@ Expected: `volume gone`. `-v` removed the locker room, and every booking with it
 ### Handover note for ATITHI-021
 
 ```
-Ticket:        ATITHI-021 Same truck everywhere
+Ticket:        ATITHI-021 Same container everywhere
 Built:         containers for nginx and the rooms practice, a limits and restart-policy example, an env-file example
 Reach it:      docker ps; published ports on localhost
-Behaviour:     a truck is disposable; changes inside it are lost; a limit hit shows as exit 137 with OOMKilled true
+Behaviour:     a container is disposable; changes inside it are lost; a limit hit shows as exit 137 with OOMKilled true
 Cost running:  free on a laptop
-Undo:          docker rm -f for the trucks, docker system prune after checking docker system df
+Undo:          docker rm -f for the containers, docker system prune after checking docker system df
 Known gaps:    the Linux firewall bypass (Docker rules run before ufw) was not tested on a Mac; no image of our own yet (Session 22); no orchestration (Session 23)
 Next ticket:   ATITHI-022 ship the image (Session 22)
 ```
@@ -518,7 +518,7 @@ rm -f pgdata-*.tgz prod.env
 docker system df
 ```
 
-Expected: no errors, and `docker system df` shows the space coming back as you remove images (`docker image rm nginx:latest nginx:alpine alpine hello-world` if you want them gone). Check what each remove will delete before you run it, especially on a shared machine. If you used a cloud building, stop it now.
+Expected: no errors, and `docker system df` shows the space coming back as you remove images (`docker image rm nginx:latest nginx:alpine alpine hello-world` if you want them gone). Check what each remove will delete before you run it, especially on a shared machine. If you used a cloud VM, stop it now.
 
 ## If something goes wrong
 
@@ -528,8 +528,8 @@ Expected: no errors, and `docker system df` shows the space coming back as you r
 | `port is already allocated` | Something else uses that host port | Pick another port or stop the other thing (`lsof -iTCP:8080 -sTCP:LISTEN`) |
 | `Conflict. The container name "/web" is already in use` | An old container with that name exists | `docker rm -f web` |
 | `psql: error: connection ... Connection refused` right after starting the database | The wait line has no `-h 127.0.0.1`, or the database is not up yet | Use the D1 wait line |
-| `bad address 'db'` | The two trucks are not on the same user-created network | Add `--network appnet` to both |
-| A restored database will not start | Data folder ownership or permissions changed in the copy | Restore with `tar` inside a truck, as in D3, and check `ls -ln /data` shows owner `999` |
+| `bad address 'db'` | The two containers are not on the same user-created network | Add `--network appnet` to both |
+| A restored database will not start | Data folder ownership or permissions changed in the copy | Restore with `tar` inside a container, as in D3, and check `ls -ln /data` shows owner `999` |
 | `curl` from another machine times out | Security group, firewall, or you bound to `127.0.0.1` | Check the binding in `docker ps`, then the cloud firewall |
 
 ## What we did not test
@@ -539,5 +539,5 @@ Expected: no errors, and `docker system df` shows the space coming back as you r
 - **Gordon / `docker ai`.** Needs a signed-in account and sends data to Docker's service. Not run.
 - **The 10 second stop default.** We measured about 3 seconds on Docker Desktop 29.8.2 and could not find the reason (C6).
 - **Host `ps aux` showing the container process.** Mac host, not Linux (A2).
-- **Backing up a running database,** and **Compose on several buildings.** Single machine only.
+- **Backing up a running database,** and **Compose on several servers.** Single machine only.
 - **An exact match of sizes and IDs.** Image sizes and versions move; the ratios and behaviours are what to check.

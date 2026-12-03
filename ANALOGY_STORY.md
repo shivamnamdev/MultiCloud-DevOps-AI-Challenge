@@ -258,30 +258,38 @@ Linux users versus IAM users now make sense: one is the **event team** inside a 
 | Container | A **stall** inside the event: its own equipment and stock, plugged into the hall's power, following the event team's rules. Each stall works inside its own cordoned space, so one stall cannot see another's stock |
 | VM vs container | A whole separate hall with its own event team vs a stall inside this hall, sharing the team's control office (the host kernel), so it is lighter and starts faster |
 | Image | The stall's master design, from which identical stalls are set up |
-| Dockerfile | The stall's set-up sheet |
+| Dockerfile, multi-stage build, non-root user | The stall's set-up sheet; the workshop part stays behind, only the stall part ships; a worker without the master key |
 | Registry (Docker Hub, ECR) | The supplier's catalogue of stall designs |
 | Port mapping | The stall's serving window connected to a door of the hall |
-| Volume | The hall's storeroom: stalls are replaceable, stock must outlive them |
+| Volume, bind mount, tmpfs | A folder in the hall's master almari set aside for the stall's stock (it outlives the stall, not the hall); an existing almari folder opened into the stall; a corner of the work desk (memory only) |
+| Docker daemon, layers, tag, digest | The hall's stall desk; the design's layers (parten); the edition label; the content number |
+| Docker network, Compose | The stalls' intercom (by name on your own line); one hall's stall layout chart |
 | Microservices | An expo of small stalls, each doing one job |
 | Kubernetes | The **expo coordinator**: you state "always keep 5 coffee stalls running" and it makes reality match |
 | Cluster, node | All halls under one expo coordinator; one hall that hosts stalls |
-| API server, etcd, scheduler, controllers | The coordinator's reception, master ledger, allocation officer, and supervisors who compare the ledger with reality |
+| API server, etcd, scheduler, controllers | The coordinator's reception, **master record** (not "ledger": the ledger is the SQL database, Session 13), allocation officer, and **floor checkers** who compare the record with reality (not "supervisors": the shift supervisor is systemd, Session 5) |
+| Container runtime, kube-proxy, cloud-controller-manager | The hall's stall desk; the extension switchboard; the liaison who asks the landlord for doors and storerooms |
+| ReplicaSet, DaemonSet, cordon / drain | A count order; a stall every hall must have; closing a hall's entrance and moving its stalls out one by one |
 | kubelet | The coordinator's resident manager in each hall |
 | Pod | A stall space holding one stall (or a tight pair) |
 | Deployment, rolling update | A standing order; replacing stalls one at a time and rolling back if guests complain |
 | Service | One permanent extension number that reaches whichever stalls are alive |
 | Ingress | The concierge at the grand entrance who reads where the guest wants to go |
 | Namespace | Separate sections of the expo for dev, staging and production |
-| ConfigMap / Secret | Notice board / sealed envelope in the safe |
+| ConfigMap / Secret | Notice board / a **covered notice**: covered, not locked (base64 is encoding, not encryption); "sealed envelope" stays TLS (Session 11) |
+| Taint / toleration, `nodeSelector` | A hall's entry condition and the pass for it; a stall asking for a hall with a given sticker |
 | HPA, self-healing | More stalls when queues grow; a broken stall is swapped for an identical new one |
 | Rescheduling | A stall is never carried to another hall; a fresh one is set up from the catalogue |
 | Resource requests and limits | A stall's allotted table space and power |
-| OOMKilled | The marshal shuts a stall that took more table space than it was allotted |
+| OOMKilled | The hall's control office (the kernel's OOM killer) shuts a stall that grabbed more table space than it was allotted |
+| PV, PVC, StorageClass | A storeroom from the landlord; the stall's request form for one; the list of storeroom types |
+| Ingress controller, NetworkPolicy, ServiceAccount / Role | The staff behind the concierge's desk; intercom rules (enforced only if the switchboard supports them); the stall's identity badge and the coordinator's permission list pinned to it |
 | Helm | A franchise kit: one command sets up a full set of stalls from a settings form |
 | GitOps, Argo CD | A **site supervisor** who lives at the expo and, every few minutes, compares the standing orders kept in the **config vault** (a Git repo of manifests) with what is really there, and fixes any difference. Rolling back means putting back an older page in the vault |
 | GKE / EKS / AKS | The landlord runs the expo coordinator for you |
-| Prometheus, exporters | The inspector who reads every meter every few seconds; the meters themselves |
-| Alertmanager | The alarm desk that calls the right duty manager |
+| Prometheus, exporters | The **meter reader** who walks to every meter every few seconds (not "inspector": tests and SAST are inspectors, Sessions 17 and 20); meters fitted beside things that cannot speak |
+| ServiceMonitor, kube-state-metrics, blackbox probe | A note of which extensions to read (needs the kit's tag); the clerk who counts the coordinator's orders; a mystery guest from outside |
+| Alertmanager, Watchdog, burn rate | The alarm desk that calls the right duty manager (you, on call); a bell that always rings, so silence means trouble; how fast the promise board's allowance is burning |
 | Grafana | The wall of live screens in the control room |
 
 ### Terraform, Ansible, scripting (sessions 07, 27–29)
@@ -348,7 +356,7 @@ The stall is the packaging. The **hotel service** is what it serves. Every micro
 | Idempotency, safe retry | Two clerks key in the same booking; the reservation number makes the second one change nothing |
 | Cache | The availability board at the front desk; if stale, you get overbooking |
 | Circuit breaker, timeout | Laundry is down, so the front desk stops promising same-day laundry instead of making every guest wait |
-| Request tracing | One request slip with one number passes through every service, so you can see where it stalled |
+| Request tracing | One request card with one number passes through every service, so you can see where it stalled ("slip" is kept for a script) |
 | Batch job, `cron`, backup | Night audit: closes the day's books at a fixed hour |
 | Rate limit | A token system at a busy counter |
 
@@ -362,9 +370,9 @@ The stall is the packaging. The **hotel service** is what it serves. Every micro
 | Rollback | Back to the old menu |
 | Autoscaling, HPA | Extra stalls in festival season |
 | Resource requests and limits | A stall's allotted table space and power |
-| OOMKilled | The marshal shuts a stall that took more table space than it was allotted |
+| OOMKilled | The hall's control office (the kernel's OOM killer) shuts a stall that took more table space than it was allotted |
 | Readiness probe | A stall turns its "open" sign on only when its counter is ready |
-| Liveness probe | The duty manager's hourly walk-round: a stall not responding is replaced |
+| Liveness probe | The resident manager's regular knock: a stall that does not answer is restarted in its space |
 | Alert, on-call, runbook | The duty manager's phone, and the written procedure beside it |
 | Staging, tests | The test kitchen: the chef tastes before the menu goes live |
 | Job (Kubernetes) | A one-time set-up |

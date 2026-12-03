@@ -76,7 +76,7 @@ d.save(B + "SESSION-16B_github-and-team-workflows/diagrams/team-workflow.svg")
 
 # ---------- S17
 d = Diagram(1100, 690, "Jenkins: the first jobs and the first pipeline (Session 17)",
-            "A job runs steps and shows a log. The same conveyor, written as a Jenkinsfile, lives in the repository.")
+            "A job runs steps and shows a log. The same steps, written as a Jenkinsfile, live in the repository.")
 flow(d, 100, [("Jenkins", "2.580.2 LTS in Docker", "purple"), ("Job", "parameter, shell step", "blue"),
               ("Build", "red or green", "orange"), ("Console log", "read from the bottom", "green")], w=230, gap=44)
 d.zone(24, 210, 520, 200, "Read a red build", "red")
@@ -184,8 +184,8 @@ d.note(24, 722, "Not tested: self-hosted runners, GitLab CI, reusable workflow i
 d.save(B + "SESSION-20_github-actions-and-devsecops/diagrams/actions-gates-oidc.svg")
 
 # ---------- S21
-d = Diagram(1100, 700, "What a Docker truck really is (Session 21)",
-            "An image is a sealed design. A container is that design running as a process, with a disposable layer on top.")
+d = Diagram(1100, 790, "What a Docker container really is (Session 21)",
+            "An image is a read-only template. A container is that template running as a process, with a disposable layer on top.")
 flow(d, 90, [("Image", "layers, tag, digest", "purple"), ("docker run", "memory, restart, log limits", "blue"),
              ("Container", "a process; layer vanishes", "green")], w=300, gap=70)
 d.zone(24, 200, 520, 220, "Read the exit", "red")
@@ -201,9 +201,11 @@ d.note(596, 332, "That bypass was not tested (no ufw on a Mac).")
 d.zone(24, 450, 1052, 170, "Data and teamwork", "green")
 d.card(44, 490, 240, 64, "Volume pgdata", "row 1 survives the container", "green")
 d.card(314, 490, 230, 64, "Backup", "tgz about 4.6 MB, restored", "purple")
-d.card(574, 490, 230, 64, "Network", "trucks find each other by name", "blue")
+d.card(574, 490, 230, 64, "Network", "containers find each other by name", "blue")
 d.card(834, 490, 222, 64, "Compose", "the same, from one file", "orange")
 d.arrow([(284, 522), (314, 522)], "")
 d.note(44, 590, "Bind mounts and tmpfs are in D5.")
-d.note(24, 660, "Run on Docker Desktop 29.8.2 on a Mac. Not tested: install on Ubuntu, the ufw bypass, Docker's AI assistant, Compose on several machines.", "#8a94a3")
+story_key(d, 640, ["stall -> container   ·   stall design, its layers -> image, layers   ·   stall desk -> Docker daemon   ·   supplier's catalogue -> registry   ·   edition label, content number -> tag, digest",
+                   "serving window joined to a hall door -> published port   ·   stock-folder in the almari -> volume   ·   intercom by name -> user-defined network   ·   layout chart -> Compose"])
+d.note(24, 750, "Run on Docker Desktop 29.8.2 on a Mac. Not tested: install on Ubuntu, the ufw bypass, Docker's AI assistant, Compose on several machines.", "#8a94a3")
 d.save(B + "SESSION-21_docker-fundamentals/diagrams/image-container-data.svg")

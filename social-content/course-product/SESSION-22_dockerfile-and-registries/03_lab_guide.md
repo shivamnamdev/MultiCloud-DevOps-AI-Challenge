@@ -31,9 +31,9 @@ The handover note you write at the end is in Part D, before "Clean up".
 
 ## The picture
 
-![Diagram: Dockerfile, build, image, scan and registry, with the three image sizes, the safe habits and the tags](diagrams/dockerfile-image-depot.png)
+![Diagram: Dockerfile, build, image, scan and registry, with the three image sizes, the safe habits and the tags](diagrams/dockerfile-image-registry.png)
 
-From fit-out sheet to a tagged image in a depot, with the sizes and safe habits we measured. The editable source is `diagrams/dockerfile-image-depot.svg` (open it in a browser).
+From Dockerfile to a tagged image in a registry, with the sizes and safe habits we measured. The editable source is `diagrams/dockerfile-image-registry.svg` (open it in a browser).
 
 ---
 
@@ -63,9 +63,9 @@ You should see `app.py`, `requirements.txt`, `.dockerignore`, `.github/workflows
 
 ---
 
-## Part A: the first fit-out sheet (Episode 1)
+## Part A: the first Dockerfile (Episode 1)
 
-**Goal:** build the rooms-service as a truck, see why the dev server is not for production, and see why the listening address matters.
+**Goal:** build the rooms-service as a container, see why the dev server is not for production, and see why the listening address matters.
 
 ### A1. The first Dockerfile (dev server)
 
@@ -79,7 +79,7 @@ curl -s localhost:5050/health
 docker logs rooms
 ```
 
-Expected: `Atithi rooms-service`, then `ok`, then the log, which includes the line `WARNING: This is a development server. Do not use it in a production deployment.` and `Running on all addresses (0.0.0.0)`. That is Flask telling you in plain words that this is a designer's test server. (In our test, `pip` installed Flask 3.1.3 and gunicorn 27.0.1.)
+Expected: `Atithi rooms-service`, then `ok`, then the log, which includes the line `WARNING: This is a development server. Do not use it in a production deployment.` and `Running on all addresses (0.0.0.0)`. That is Flask telling you in plain words that this is a test server only. (In our test, `pip` installed Flask 3.1.3 and gunicorn 27.0.1.)
 
 `docker rm -f rooms` before moving on.
 
@@ -145,7 +145,7 @@ docker exec rooms python -c "import urllib.request;print(urllib.request.urlopen(
 docker logs rooms | grep Listening
 ```
 
-Expected (ours): `curl exit=56` (the connection is reset), **but** `rooms Up 5 seconds (healthy)`, and from inside the truck `b'ok'`, and the log says `Listening at: http://127.0.0.1:5000`. The app is fine from the inside, and unreachable from the outside, and the health check is blind to it, because the check also runs inside. A green health status does **not** prove the serving window works.
+Expected (ours): `curl exit=56` (the connection is reset), **but** `rooms Up 5 seconds (healthy)`, and from inside the container `b'ok'`, and the log says `Listening at: http://127.0.0.1:5000`. The app is fine from the inside, and unreachable from the outside, and the health check is blind to it, because the check also runs inside. A green health status does **not** prove the serving window works.
 
 Clean up: `docker rm -f rooms`.
 
@@ -280,7 +280,7 @@ Clean up: `docker rmi rooms:leak rooms:secret; rm pip.conf`.
 
 **Goal:** compare image sizes and scan results, run as a non-root user, harden the run, and see the architecture trap.
 
-### C1. Three designs, three sizes
+### C1. Three images, three sizes
 
 `Dockerfile.full` is the same service on the full `python:3.12` base. `Dockerfile.gunicorn` is on `slim`. `Dockerfile.slim` is the multi-stage, non-root one from the script.
 
@@ -316,7 +316,7 @@ Expected: `uid=10001(app) gid=10001(app) groups=10001(app)`, then `touch: cannot
 
 `/app` is not writable even by `app`: Docker created the folder (`WORKDIR`) as root before the files were copied in as `app`. The files are owned by `app`, the folder is not. That is a good default for this service. If your app needs to write there, make that a deliberate choice.
 
-### C3. Scan both designs with Trivy
+### C3. Scan both images with Trivy
 
 We ran Trivy as a container, on image files saved to disk, so we did not give it access to the Docker socket:
 
@@ -393,11 +393,11 @@ To fix it on your Mac you need to enable emulation (Docker Desktop settings) or 
 
 ---
 
-## Part D: labels, a depot and the conveyor (Episode 4)
+## Part D: tags, a registry and the CI pipeline (Episode 4)
 
-**Goal:** push a design to a registry with two labels, see that a tag can move and a digest cannot, produce a parts list, and read the CI workflow.
+**Goal:** push a image to a registry with two tags, see that a tag can move and a digest cannot, produce a parts list, and read the CI workflow.
 
-### D1. A depot on your laptop
+### D1. A registry on your laptop (the container is named `registry`, a tested name)
 
 We used the plain `registry:2` image, bound to the loopback only. It has no login, so it is for practice only.
 
@@ -411,9 +411,9 @@ curl -s localhost:5055/v2/_catalog
 curl -s localhost:5055/v2/atithi/rooms-service/tags/list
 ```
 
-What we saw: the first push listed `Pushed` for each layer and ended with `1.4.2: digest: sha256:76319cc1...b65 size: 856`. The second push said `Layer already exists` and printed **the same digest**. The catalog was `{"repositories":["atithi/rooms-service"]}` and the tags were `{"name":"atithi/rooms-service","tags":["1.4.2-a1b2c3d","1.4.2"]}`. Two labels, one design.
+What we saw: the first push listed `Pushed` for each layer and ended with `1.4.2: digest: sha256:76319cc1...b65 size: 856`. The second push said `Layer already exists` and printed **the same digest**. The catalog was `{"repositories":["atithi/rooms-service"]}` and the tags were `{"name":"atithi/rooms-service","tags":["1.4.2-a1b2c3d","1.4.2"]}`. Two tags, one image.
 
-(The `1.4.2-a1b2c3d` shape here is a label we typed by hand. The workflow in D4 produces `sha-a1b2c3d`, see below.)
+(The `1.4.2-a1b2c3d` shape here is a tag we typed by hand. The workflow in D4 produces `sha-a1b2c3d`, see below.)
 
 ### D2. Pull by digest, and watch a tag move
 
@@ -437,7 +437,7 @@ echo "by old digest: $(curl -s localhost:5051/)"; echo "by tag 1.4.2:  $(curl -s
 docker rm -f old new; mv app.py.bak app.py
 ```
 
-Expected (ours): the push printed a **different** digest (`sha256:5d4d46fa...`), then `by old digest: Atithi rooms-service` and `by tag 1.4.2:  Atithi rooms-service v2`. The tag `1.4.2` quietly pointed to new content, and the old digest still gave the old design. A registry like this one lets you overwrite a tag. That is why you deploy by digest or immutable tag, and why real registries offer "tag immutability".
+Expected (ours): the push printed a **different** digest (`sha256:5d4d46fa...`), then `by old digest: Atithi rooms-service` and `by tag 1.4.2:  Atithi rooms-service v2`. The tag `1.4.2` quietly pointed to new content, and the old digest still gave the old image. A registry like this one lets you overwrite a tag. That is why you deploy by digest or immutable tag, and why real registries offer "tag immutability".
 
 ### D3. A parts list (SBOM) with Trivy
 
@@ -520,7 +520,7 @@ docker volume rm trivycache 2>/dev/null
 docker system df
 ```
 
-If you wrote real secrets into any test image, delete the image, and if you pushed it anywhere other than the practice depot, treat the secret as leaked and replace it. Delete lab repositories and packages from ECR or GHCR the same day.
+If you wrote real secrets into any test image, delete the image, and if you pushed it anywhere other than the practice registry, treat the secret as leaked and replace it. Delete lab repositories and packages from ECR or GHCR the same day.
 
 ## If something goes wrong
 
@@ -533,7 +533,7 @@ If you wrote real secrets into any test image, delete the image, and if you push
 | `Read-only file system` error in gunicorn's log | Control socket path not writable | C4, fix A or B |
 | `docker build` is slow at "transferring context" | No `.dockerignore`, big folders | B2 |
 | `--secret` build says "did not complete successfully" | The secret file path is wrong, or it is empty | Check `src=` and run with `--no-cache` |
-| `docker push` to `localhost:5055` is refused | The depot is not running, or the port is in use | `docker ps`, change the port |
+| `docker push` to `localhost:5055` is refused | The registry is not running, or the port is in use | `docker ps`, change the port |
 | `unauthorized` pushing to GHCR from your laptop | You need a token with package rights | Use the workflow, or `docker login ghcr.io` with a token |
 
 ## What we did not test

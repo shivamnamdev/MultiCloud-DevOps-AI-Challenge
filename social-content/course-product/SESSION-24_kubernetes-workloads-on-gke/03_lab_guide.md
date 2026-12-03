@@ -10,7 +10,7 @@ Companion to `02_script.md`. The script teaches the ideas; this guide is the han
 
 ## Ticket ATITHI-024: the sale day, and a bad release
 
-**Client asks (Mrs. Mehta):** "Sale ke din trucks apne aap badh jaayein. Aur agar naya release kharab nikle to purana turant wapas aaye."
+**Client asks (Mrs. Mehta):** "Sale ke din service apne aap badh jaaye. Aur agar naya release kharab nikle to purana turant wapas aaye."
 
 **Constraints:** Parts A to C on a local `kind` cluster (free). Part D on a real GKE Autopilot cluster in your own Google Cloud project: it bills while it exists, so create it and delete it the same day.
 
@@ -22,7 +22,7 @@ Companion to `02_script.md`. The script teaches the ideas; this guide is the han
 |---|---|---|
 | You can name why a pod is sick | `get`, `describe` Events, logs, exit code | five pods, five causes (`not found`, exit 1, `OOMKilled` 137, `Insufficient cpu`, exit 127) |
 | A bad release is undone | `set image` to a tag that does not exist, then `rollout undo` | the old pods keep serving; the image is back to the old tag |
-| One name reaches the pods | a Service with a selector | the name answers from any wing |
+| One name reaches the pods | a Service with a selector | the name answers from any namespace |
 | The autoscaler works | `kubectl autoscale`, then load | on GKE, 2 to 5 replicas in about 40 s under heavy load |
 | Nothing is left billing | the cleanup in Part D | no cluster, no load balancer, no disks |
 
@@ -183,7 +183,7 @@ kubectl apply -f two.yaml
 kubectl get pods
 ```
 
-Expected: `two-trucks   1/2   Error   2 (17s ago)`. One of two containers is ready. Pods do not count the pod, they count the trucks inside it.
+Expected: `two-trucks   1/2   Error   2 (17s ago)`. One of two containers is ready. READY does not count pods, it counts the containers inside one pod (the pod name `two-trucks` is the tested name).
 
 ### A sixth sick pod: Pending because of a taint, and a label that does not exist
 
@@ -347,7 +347,7 @@ kubectl delete deploy rooms
 
 ---
 
-## Part C: two wings and one name (Episode 3)
+## Part C: two namespaces and one name (Episode 3)
 
 **Goal:** use namespaces to separate environments, call a service across them, and see what an empty endpoint list looks like.
 
@@ -361,9 +361,9 @@ done
 kubectl get pods -A | grep rooms
 ```
 
-Expected: two `rooms` pods in `dev` and two in `staging`, all `1/1 Running`. Same names, different wings.
+Expected: two `rooms` pods in `dev` and two in `staging`, all `1/1 Running`. Same names, different namespaces.
 
-**Call across wings** from a throwaway pod in `staging`:
+**Call across namespaces** from a throwaway pod in `staging`:
 
 ```bash
 kubectl run tmp -n staging --rm -it --image=busybox:1.36 --restart=Never -- wget -qO- rooms.dev.svc.cluster.local

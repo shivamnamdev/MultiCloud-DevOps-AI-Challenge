@@ -34,7 +34,7 @@ The handover note is in Part D, before "Clean up".
 
 ![Diagram: the Atithi services (web, rooms-service, bookings-service, postgres with a volume claim) inside the atithi namespace, reached through Traefik](diagrams/atithi-on-kubernetes.png)
 
-Keep this open while you work. It shows what the lab builds: the guest comes in through the concierge (Traefik), each path goes to one service, `bookings-service` calls `rooms-service` and the database, and a default-deny policy closes the wing except for the doors drawn. The editable source is `diagrams/atithi-on-kubernetes.svg` (open it in a browser). It is drawn from the manifests in `lab_files/k8s/`, not from a screenshot.
+Keep this open while you work. It shows what the lab builds: the guest comes in through the Ingress (Traefik), each path goes to one service, `bookings-service` calls `rooms-service` and the database, and a default-deny policy closes the namespace except for the doors drawn. The editable source is `diagrams/atithi-on-kubernetes.svg` (open it in a browser). It is drawn from the manifests in `lab_files/k8s/`, not from a screenshot.
 
 ---
 
@@ -79,7 +79,7 @@ No commands. Fill the table from the script for five services (`web`, `rooms`, `
 
 ## Part B: config, budget, probes and calls (Episode 2)
 
-**Goal:** give the trucks settings and limits, then break each one on purpose and read what Kubernetes says.
+**Goal:** give the containers settings and limits, then break each one on purpose and read what Kubernetes says.
 
 ### B1. ConfigMap and Secret
 
@@ -130,7 +130,7 @@ kubectl exec -n atithi tester -- wget -qO- http://rooms-service:5000/api/rooms/
 kubectl exec -n atithi tester -- wget -qO- http://rooms-service.atithi.svc.cluster.local:5000/health
 ```
 
-Expected (ours): `{"mode":"demo","per_page":"20","service":"rooms"}` (the ConfigMap values came in through `envFrom`), then `ok`. Both the short and the full DNS name work from inside the same wing. Read `lab_files/k8s/10-rooms.yaml` once: `envFrom`, `resources` (requests and limits), a `readinessProbe` and a `livenessProbe`, both on `/health`.
+Expected (ours): `{"mode":"demo","per_page":"20","service":"rooms"}` (the ConfigMap values came in through `envFrom`), then `ok`. Both the short and the full DNS name work from inside the same namespace. Read `lab_files/k8s/10-rooms.yaml` once: `envFrom`, `resources` (requests and limits), a `readinessProbe` and a `livenessProbe`, both on `/health`.
 
 ### B3. A changed ConfigMap does not change running pods
 
@@ -176,7 +176,7 @@ kubectl delete pod noresources -n atithi --wait=false
 
 Expected: `{"limits":{"cpu":"500m","memory":"256Mi"},"requests":{"cpu":"100m","memory":"64Mi"}}`. The pod asked for nothing and got the LimitRange defaults.
 
-Now the budget, a quota of four pods in the wing:
+Now the budget, a quota of four pods in the namespace:
 
 ```bash
 kubectl apply -f lab_files/k8s/21-quota.yaml
@@ -301,9 +301,9 @@ Expected (ours): `wget: server returned error: HTTP/1.1 503 SERVICE UNAVAILABLE`
 
 ---
 
-## Part C: lockers (Episode 3)
+## Part C: persistent storage (Episode 3)
 
-**Goal:** make storage three ways and meet every trap in the script.
+**Goal:** make storage three ways and meet every trap in the script. (Object names such as `locker-1`, `locker-claim`, `per-truck` and `wing-budget` are the tested names from the first version of the story; they are kept as they are.)
 
 ### C1. Dynamic provisioning: Postgres with a claim
 
@@ -338,7 +338,7 @@ kubectl patch pvc postgres-data -n atithi -p '{"spec":{"accessModes":["ReadWrite
 
 Expected (ours): the first says `Forbidden: only dynamically provisioned pvc can be resized and the storageclass that provisions the pvc must support resize`. kind's default class does not allow expansion, so on this cluster you cannot see a resize succeed (the script's `allowVolumeExpansion` rule, confirmed by its absence). The second says `spec is immutable after creation except resources.requests and volumeAttributesClassName for bound claims`.
 
-### C3. A manual locker, and the default-class trap
+### C3. A manual PV, and the default-class trap
 
 The script's lab makes a PV (`hostPath`) and a PVC and expects them to bind. **They do not, if you leave out `storageClassName`.** We tried it:
 
@@ -524,11 +524,11 @@ The same `j2-deployment-pvc.yaml` on a zonal GKE Standard cluster (2 nodes, Kube
 
 ---
 
-## Part D: concierge, locks and the franchise kit (Episode 4)
+## Part D: Ingress, network policy, RBAC and Helm (Episode 4)
 
-**Goal:** one entrance, a closed wing, a limited duty badge and a packaged release.
+**Goal:** one entry point, a default-deny namespace, a limited ServiceAccount and a packaged release.
 
-### D1. The concierge
+### D1. The Ingress
 
 The script warns that `ingress-nginx` is retired, so we used Traefik, installed with Helm:
 
@@ -578,7 +578,7 @@ spec:
 
 and add the annotation `traefik.ingress.kubernetes.io/router.middlewares: atithi-strip-plain@kubernetescrd` to the Ingress. Then `curl localhost:8081/plain/health` printed **`ok` with 200**. (That annotation is Traefik's own. A different controller has its own way, and Gateway API has another.) The lab image `atithi-demo` avoids the problem by serving its routes under `/api/<service>/`.
 
-### D3. A closed wing
+### D3. A default-deny namespace
 
 First, what is reachable with no policy:
 
@@ -602,11 +602,11 @@ kubectl exec -n atithi tester -- sh -c 'nc -zv -w3 rooms-service 5000'
 curl -s -m6 -o /dev/null -w '%{http_code}\n' localhost:8081/api/rooms/
 ```
 
-What we saw: `Operation timed out` and `Connection timed out`, and the concierge call returned `000` (curl gave up). **kind's network plugin (kindnet) did enforce the policy** on our version, which the script's handout says to check. Two lessons: a blocked path does not say "refused", it hangs; and the closed wing also closed the **front door**: Traefik lives in another namespace, so default-deny cut it off too.
+What we saw: `Operation timed out` and `Connection timed out`, and the Ingress call returned `000` (curl gave up). **kind's network plugin (kindnet) did enforce the policy** on our version, which the script's handout says to check. Two lessons: a blocked path does not say "refused", it hangs; and the closed namespace also closed the **front door**: Traefik lives in another namespace, so default-deny cut it off too.
 
-The service call under default-deny: we ran the bookings call to `rooms-service` from inside the `bookings` pod with a 3 second timeout. It failed after **4 seconds** with `URLError <urlopen error timed out>`. Through the concierge, `/api/bookings/` gave `000` after the 12 seconds we allowed. This is the timeout lesson of Episode 2, live: a timeout in the code is what turns a hang into an answer.
+The service call under default-deny: we ran the bookings call to `rooms-service` from inside the `bookings` pod with a 3 second timeout. It failed after **4 seconds** with `URLError <urlopen error timed out>`. Through the Ingress, `/api/bookings/` gave `000` after the 12 seconds we allowed. This is the timeout lesson of Episode 2, live: a timeout in the code is what turns a hang into an answer.
 
-Now apply the real set, `lab_files/k8s/50-netpol.yaml`. It has five policies: default-deny, allow the concierge's namespace to `web`/`rooms`/`bookings`, `web` and `bookings` to `rooms` on 5000, `web` to `bookings` on 5000, and only `bookings` to `postgres` on 5432.
+Now apply the real set, `lab_files/k8s/50-netpol.yaml`. It has five policies: default-deny, allow the Ingress controller's namespace to `web`/`rooms`/`bookings`, `web` and `bookings` to `rooms` on 5000, `web` to `bookings` on 5000, and only `bookings` to `postgres` on 5432.
 
 ```bash
 kubectl apply -f lab_files/k8s/50-netpol.yaml
@@ -619,9 +619,9 @@ kubectl exec -n atithi deploy/bookings-service -- python -c "import socket; sock
 for p in / /api/rooms/ /api/bookings/; do curl -s -m6 -o /dev/null -w "$p %{http_code}\n" localhost:8081$p; done
 ```
 
-Expected (ours): `web -> rooms` open, `web -> bookings` open, **`web -> postgres` timed out**, the unlabelled `tester -> rooms` timed out, `bookings -> postgres` open, and all three concierge paths `200`. Only the paths we named exist. (We did not add egress rules, so DNS needed no special rule. If you add egress deny, open DNS.)
+Expected (ours): `web -> rooms` open, `web -> bookings` open, **`web -> postgres` timed out**, the unlabelled `tester -> rooms` timed out, `bookings -> postgres` open, and all three Ingress paths `200`. Only the paths we named exist. (We did not add egress rules, so DNS needed no special rule. If you add egress deny, open DNS.)
 
-### D4. A limited duty badge
+### D4. A limited ServiceAccount
 
 ```bash
 SA=system:serviceaccount:atithi:bookings-sa
@@ -632,9 +632,9 @@ kubectl auth can-i get configmaps --as=$SA -n default
 kubectl auth can-i list secrets -n atithi
 ```
 
-Expected (ours): `no`, `yes`, `no`, `no`, `yes` (the last one is you, the cluster admin). The service account can read ConfigMaps in its own wing and nothing else, not even the same thing in another wing. We did **not** test the `securityContext` hardening the script mentions (non-root, read-only filesystem) on these pods.
+Expected (ours): `no`, `yes`, `no`, `no`, `yes` (the last one is you, the cluster admin). The service account can read ConfigMaps in its own namespace and nothing else, not even the same thing in another namespace. We did **not** test the `securityContext` hardening the script mentions (non-root, read-only filesystem) on these pods.
 
-### D5. The franchise kit
+### D5. The Helm chart
 
 ```bash
 helm lint lab_files/chart/atithi
@@ -658,8 +658,8 @@ We exercised most rows of the script's table during this guide: `Pending` (quota
 
 **Check yourself:**
 
-- [ ] All three concierge paths answer 200.
-- [ ] You saw the closed wing close the front door too, and fixed it with the allow policy.
+- [ ] All three Ingress paths answer 200.
+- [ ] You saw default-deny block the Ingress too, and fixed it with the allow policy.
 - [ ] You can show with `can-i` that the service account cannot list secrets.
 - [ ] You rolled back a Helm release and saw the revision number go up.
 
@@ -696,10 +696,10 @@ Expected from the delete: `Deleted nodes: [...]` with three names. Deleting the 
 | `kind load ... ctr: content digest ... not found` | Multi-platform image pulled from a registry (Docker's containerd image store) | Do not load it; let the nodes pull it, or load only images you built |
 | `exec: "wget": executable file not found` in an app pod | The slim image has no `wget` | Use the `tester` pod, or `python -c` |
 | Env var still old after a ConfigMap change | Env is read at start | `kubectl rollout restart`, then check pods by name |
-| `FailedCreate ... exceeded quota` on the ReplicaSet | The wing's budget is full | Scale down, or raise the quota |
+| `FailedCreate ... exceeded quota` on the ReplicaSet | The namespace's budget is full | Scale down, or raise the quota |
 | Manual PVC stays `Pending`, PV `Available` | No `storageClassName`, so the default class was used | Same class name on both |
 | New claim for a `Released` volume stays `Pending` | Released volumes are not reused automatically | Clean up and re-create the volume on purpose |
-| Ingress works, then everything times out after default-deny | The concierge's namespace is blocked too | Allow it (policy 2 in `50-netpol.yaml`) |
+| Ingress works, then everything times out after default-deny | The Ingress controller's namespace is blocked too | Allow it (policy 2 in `50-netpol.yaml`) |
 | 404 from the app behind an Ingress path | The prefix is passed on unchanged | Strip it (D2) or serve the prefix |
 | `pg_isready` passes but `psql` is refused on a new volume | Postgres' temporary start-up server | `-h 127.0.0.1` (Session 21 guide) |
 
@@ -719,7 +719,7 @@ Same manifests, with the image pushed to Artifact Registry (`docker buildx build
 | `securityContext` (`runAsNonRoot`, `readOnlyRootFilesystem`, drop `ALL`, `allowPrivilegeEscalation: false`) | `uid=10001`; writing `/x` gave `Read-only file system`; writing to the `emptyDir` at `/tmp` worked |
 | Deleting the namespace | removed the PVs and all four Persistent Disks; no disks or load-balancer parts were left |
 
-**GKE built-in Ingress (the "concierge" on a managed cluster).**
+**GKE built-in Ingress (Ingress on a managed cluster).**
 
 - **Do not write `ingressClassName: gce`.** GKE has no IngressClass object (`kubectl get ingressclass` is empty), so the Ingress is silently ignored (no address, no events). Use the annotation `kubernetes.io/ingress.class: gce` (or leave the class out).
 - Services need no change (Autopilot uses container-native load balancing; the Service gets a `cloud.google.com/neg` annotation by itself).

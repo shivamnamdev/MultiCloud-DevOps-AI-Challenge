@@ -8,9 +8,9 @@ Companion to `02_script.md`. The script teaches the ideas; this guide is the han
 | **Cost** | Free. The cluster runs inside Docker on your laptop and needs a few GB of memory. Delete it at the end. |
 | **Skill check before you start** | You did Sessions 21 and 22 (containers, the `rooms:slim` image) and can read YAML. |
 
-## Ticket ATITHI-023: one building falls, the site must not
+## Ticket ATITHI-023: one server falls, the site must not
 
-**Client asks (Mrs. Mehta):** "Sale wale din ek building gir jaaye to bhi site chalni chahiye. Aur jab aap patching karo, guest ko pata na chale."
+**Client asks (Mrs. Mehta):** "Sale wale din ek server gir jaaye to bhi site chalni chahiye. Aur jab aap patching karo, guest ko pata na chale."
 
 **Constraints:** a local `kind` cluster with three nodes (free, inside Docker); the `rooms:slim` image from Session 22; delete the cluster at the end.
 
@@ -73,7 +73,7 @@ Expected (ours): `w1`, `w2`, `w4`, `w5`, all `Up`. Four are left, and nothing br
 
 ### A2. What `--restart unless-stopped` really does (a correction to the first script)
 
-The first version of the script said this flag brings back a killed truck. We tested three cases:
+The first version of the script said this flag brings back a killed container. We tested three cases:
 
 ```bash
 # 1. killed with docker kill

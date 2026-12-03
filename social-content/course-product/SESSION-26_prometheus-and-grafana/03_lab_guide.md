@@ -105,7 +105,7 @@ That is where the script's "about 43 minutes" comes from. Then write who looks a
 
 ---
 
-## Part B: the inspector, on your laptop (Episode 2)
+## Part B: Prometheus, on your laptop (Episode 2)
 
 **Goal:** let Prometheus read your service, ask it questions in PromQL, and watch `up` fall.
 
@@ -201,7 +201,7 @@ Clean up: `docker rm -f prom rooms; docker network rm appnet`.
 
 ---
 
-## Part C: the franchise kit and the screens (Episode 3)
+## Part C: the Helm stack and Grafana (Episode 3)
 
 **Goal:** install the whole control room with one command, then add your service to it.
 
@@ -413,7 +413,7 @@ Behaviour:     alert needs about 10 minutes (the rule's wait plus the error wind
 Cost running:  free on a laptop; on a cloud cluster the nodes and disks bill
 Undo:          kind delete cluster, stop the Docker containers from Part B
 Known gaps:    Prometheus data sits in an emptyDir by default (lost with the pod); alerts are not sent to a phone or chat (Alertmanager routing to a receiver was not tested); no logs yet
-Next ticket:   ATITHI-027 build the campus from a document (Session 27)
+Next ticket:   ATITHI-027 build the infrastructure from a file (Session 27)
 ```
 
 ## Clean up

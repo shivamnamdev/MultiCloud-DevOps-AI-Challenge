@@ -1,4 +1,4 @@
-# Practice records truck. In production this is RDS (Session 13).
+# Practice database container. In production this is RDS (Session 13).
 # Create the Secret first:
 #   kubectl create secret generic bookings-db -n atithi --from-literal=POSTGRES_PASSWORD=practice-only
 apiVersion: v1
