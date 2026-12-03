@@ -20,7 +20,7 @@ def test_list_pods_allowed(fake):
 
 
 @pytest.mark.parametrize("ns", ["kube-system", "default", "", "atithi;ls", "ATITHI"])
-def test_list_pods_wrong_wing_refused(fake, ns):
+def test_list_pods_wrong_namespace_refused(fake, ns):
     with pytest.raises(ValueError):
         hatch.list_pods(ns)
     assert fake.calls == []                      # kubectl was never even called

@@ -333,10 +333,17 @@ How they sit together: Terraform books the halls and passages, Ansible sets up e
 | App Service, Application Gateway, private endpoint | A hall the landlord fully services (you bring only your content); the marshal who reads where a guest wants to go; a private doorway from the passages to a landlord service |
 | Service connection, environment approval, variable group | The conveyor's connection badge (from a signed note); the production door that waits for a named "haan"; a key cabinet linked to the landlord's safe |
 | AI agent | The assistant, now given tools and limited authority to act on its own |
-| MCP server | A standard service hatch through which the assistant can safely use the hotel's tools |
-| AIOps | The assistant watches the control room and logbooks and gives first response |
-| AI API (Gemini) | An outside expert on the phone, paid per question |
-| MLOps | A "smart recommendation" stall whose trained brain is packaged, shipped and re-trained like any stall |
+| AI API (LLM API), tokens | An outside expert on the phone, billed for every word sent and every word received (Session 32) |
+| Backend service, timeout, retry, `max_tokens`, cache, rate limit | Atithi's own desk in the middle (the guest's screen never phones the expert); a time limit per call; ring again only when busy or broken; a cap on the answer's length; answering from memory; number tickets with one shared roll |
+| Prompt injection defence, PII scrubbing, fake client, circuit breaker | The guest's text kept between markers as data only; names and numbers crossed out before the call; a stand-in expert for practice; "baar baar fail to phone band" |
+| MLOps, model, experiment tracking, model version, quality gate | A "smart recommendation" stall whose **trained brain** is packaged, shipped and re-trained like any stall; the training's record card; the brain's label; the brain's gate (brain ka darwaza) |
+| Canary, shadow deployment, data drift | A new menu at a few tables first; a new brain that listens quietly and is only compared; the world changed since training |
+| AIOps | **Night duty**: the assistant sits in the control room, reads the screens and logbooks, joins alarms with one cause onto one slip and gives first response; the duty manager (you) decides (Session 33) |
+| Anomaly, confirmation window | "Is ghante ke liye ajeeb", said only after three readings in a row |
+| Autonomy ladder, allow-list, dry run, approval, rate limit, audit log, kill switch | The assistant's four steps (watch, suggest, fix after "haan", small undoable fixes alone); the permission list; "pehle bolo kya karoge"; the duty manager's "haan"; once in thirty minutes per stall; the action logbook; the big red button |
+| MCP server | A standard **service hatch** through which the assistant can safely use the hotel's tools |
+| MCP host and client, tools, resources, prompts, stdio, HTTP | The assistant's app with its plug; the hatch's jobs, things to read and ready forms; a hatch in the same room; a hatch across the road that needs a login |
+| Read-only MCP server, its service account and Role | A hatch with only looking windows; the hatch's own badge, which lets it look in one section and nothing more |
 | GitHub Actions | A conveyor built into the vault itself |
 | Hosted / self-hosted runner, action pinned to a SHA | A fresh workbench handed out by the vault / your own workbench; a borrowed tool called by its serial number |
 | Cache, matrix, reusable workflow | A shelf of yesterday's materials keyed by the materials list; the same check on every combination; a shared conveyor sheet called by edition |

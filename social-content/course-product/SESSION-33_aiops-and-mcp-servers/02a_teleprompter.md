@@ -2,15 +2,19 @@
 
 *Extracted word-for-word from `02_script.md` by `tools/teleprompter/extract.py` (voiceover prose only; [VISUAL] directives, code fences and metadata removed; markdown stripped). If you edit spoken text, edit the script first, then re-run extraction. `teleprompter/` videos are built from this file.*
 
-**Spoken words:** ~2,682 · **Episodes:** 4
+**Spoken words:** ~3,750 · **Episodes:** 4
 
 ---
 
 # EPISODE 1: Raat ki Duty
 
-## Teen Baje, Do Hazaar Alerts
+## Teen Baje, Do Hazaar Alarm (sirf kahaani)
 
-Raat ke teen baje Atithi ka records office ruk jaata hai. Control room mein do hazaar alerts: billing ki latency, reservations ke errors, kitchen queue ka lag. Duty manager ke phone par ghanti nahi, shor. Session 26 ke alarm desk ne grouping aur inhibition se kaafi shor kam kiya tha, par jab system bada ho, tab bhi insaan ko ek ek alert padhna padta hai. AIOps ka matlab hai operations mein data analysis aur AI ka upyog: alerts ko jodna, normal se alag pattern pakadna, aur duty manager ko kam shor aur zyada samajh dena. Ye manager ki jagah nahi, madad hai. Is session mein assistant raat ki duty par baithta hai, par chaabiyan manager ke paas hi rehti hain.
+Raat ke teen baje Atithi ka records office jawab dena band kar deta hai. Control room mein screens ki deewar laal: billing stall dheemi, reservations stall mein errors, kitchen stall ki line lambi, aur do purani disk ki chetavniyaan alag se. Alarm desk ne kaafi shor roka, phir bhi duty manager ka phone baj raha hai, aur har alarm padhna padta hai. Ab ek naya saathi raat ki duty par: assistant. Wo saare alarm saath rakhta hai. Jinka kaaran ek hai, unhe ek parchi par jodta hai: "records office band, baaki uska asar". Wo batata hai ki kya is ghante ke liye ajeeb hai, aur likhi hui procedure ki sahi line dikhata hai. Par chaabiyan aur aakhri faisla duty manager ke paas. Ab asli naam.
+
+## Ab Asli Naam: AIOps
+
+Raat ki duty hai AIOps: operations mein data analysis aur AI ka upyog. Alarm hain Prometheus aur Alertmanager ke alerts. Ek parchi par jodna hai correlation, aur "is ghante ke liye ajeeb" hai anomaly detection. Likhi hui procedure hai runbook. Duty manager hai on-call engineer, aur faisla hamesha insaan ka. AIOps engineer ki jagah nahi, uski madad hai.
 
 ## AIOps ke Paanch Kaam
 
@@ -18,23 +22,33 @@ AIOps ke paanch kaam. Ek, correlation: ek hi kaaran ke kai alerts ek incident me
 
 ## Pehle Data, Phir AI
 
-Ek sacchai: AIOps ki neev achhi observability hai. Agar saaf meters, logs, labels aur service ke maalik ka naam nahi, to AI bhi andhera hi dikhayega, aur andhere mein LLM aksar andaza lagata hai, jo sunne mein sahi lagta hai par galat hota hai. Isliye is course mein pehle control room, Session 26, aaya, aur AIOps ab. Pehle labels aur ownership theek karo, SLO tay karo, alerts saaf karo, runbook likho. Phir assistant ke paas padhne ke liye kuch bharosemand hoga. Aur wahi runbook assistant ko batayega ki is alert par kya karna hai.
+Ek sacchai: AIOps ki neev achhi observability hai. Agar saaf metrics, logs, labels aur service ke maalik ka naam nahi, to AI bhi andhera hi dikhayega, aur andhere mein LLM aksar andaza lagata hai, jo sunne mein sahi lagta hai par galat hota hai. Isliye is course mein pehle monitoring, Session 26, aaya, aur AIOps ab. Pehle labels aur ownership theek karo, SLO tay karo, alerts saaf karo, runbook likho. Phir AI ke paas padhne ke liye kuch bharosemand hoga. Aur wahi runbook AI ko batayega ki is alert par kya karna hai.
 
 ## LLM Kahan Achha, Kahan Nahi
 
-LLM kahan achha hai: log ke tukde ka saransh, anjaan error ka matlab, timeline se post-incident review ka pehla draft, PromQL samjhana, aur "agla kya dekhna chahiye" ka suggestion. Kahan nahi: metrics par sahi hisaab, akele severity tay karna, bina nigrani ke commands chalana, aur wo cheezein jo use dikhayi hi nahi gayi. Hisaab ke liye code use karo, jaise agle episode ka z-score. Aur ek niyam jo bahut kaam aata hai: assistant jab kuch kahe, to saath mein wo lines bhi dikhaye jin par uska andaza tika hai, taaki duty manager ek nazar mein jaanch sake. Bina saboot ka jawab, chahe kitna bhi saaf bole, sirf ek raay hai.
+LLM kahan achha hai: log ke tukde ka saransh, anjaan error ka matlab, timeline se post-incident review ka pehla draft, PromQL samjhana, aur "agla kya dekhna chahiye" ka suggestion. Kahan nahi: metrics par sahi hisaab, akele severity tay karna, bina nigrani ke commands chalana, aur wo cheezein jo use dikhayi hi nahi gayi. Hisaab ke liye code use karo, jaise agle episode ka z-score. Aur ek niyam jo bahut kaam aata hai: LLM jab kuch kahe, to saath mein wo lines bhi dikhaye jin par uska andaza tika hai, taaki on-call engineer ek nazar mein jaanch sake. Bina saboot ka jawab, chahe kitna bhi saaf bole, sirf ek raay hai.
 
 ## Lab: Do Hazaar Mein Se Bees
 
-Lab (kaagaz par): ek kalpanik incident ke bees alerts: records office ki latency, bookings ke 5xx, queue lag, frontend errors, aur do disk ke jo pehle se chal rahe the. Unhe time aur dependency se group karo. Pehla alert kaun sa tha? Kaun sa sirf shor tha? Root cause kya ho sakta hai, aur kya saboot hai? Phir har group ke saamne likho ki Session 26 ke runbook ki kaun si line lagegi. Ye haath se kiya hua kaam hi samjhata hai ki correlation ka asli maqsad kya hai: manager ko ek incident dikhana, bees alert nahi. Agle episode mein isi kaam ka ek chhota hissa code mein karte hain.
+Lab (kaagaz par): ek kalpanik incident ke bees alerts: database ki latency, bookings ke 5xx, queue lag, frontend errors, aur do disk ke jo pehle se chal rahe the. Unhe time aur dependency se group karo. Pehla alert kaun sa tha? Kaun sa sirf shor tha? Root cause kya ho sakta hai, aur kya saboot hai? Phir har group ke saamne likho ki Session 26 ke runbook ki kaun si line lagegi. Ye haath se kiya hua kaam hi samjhata hai ki correlation ka asli maqsad kya hai: on-call engineer ko ek incident dikhana, bees alert nahi. Agle episode mein isi kaam ka ek chhota hissa code mein karte hain.
+
+Is session ka ticket, ATITHI-033. Mrs. Mehta kehti hain: "Raat ko do hazaar alert aate hain aur koi dekhta nahi. Mujhe ek madadgaar chahiye jo pehle batayen ki asli baat kya hai, par wo khud kuch bigad na sake." Done when: bees alert ek incident ban jayein, detector asli Prometheus par kaam kare, restart helper sirf insaan ki ijazat se chale aur har koshish log mein likhi jaye, aur MCP server sirf padh sake, likh nahi. Ant mein handover note likhna: abhi kisi asli AI host ne MCP server use nahi kiya, ye gap likh dena.
 
 ## Recap aur Bridge
 
-Recap: AIOps kya hai, uski neev, aur LLM ki jagah. Ab hands-on: anomaly detection aur surakshit healing.
+Recap: AIOps kya hai, uski neev, aur LLM ki jagah. Ab hands-on: anomaly detection aur surakshit healing. Kahaani mein agla kadam: assistant ki chaar seedhiyaan, aur bada laal button.
 
 ---
 
 # EPISODE 2: Pehle Dekho, Phir Suggest Karo, Phir Karo
+
+## Chaar Seedhiyaan aur Laal Button (sirf kahaani)
+
+Raat ki duty phir se. Rooms stall mein errors hain. Shaam ki bheed mein itne errors normal hote, par raat teen baje ajeeb hain. Assistant ek baar dekh kar nahi bolta, lagaatar teen baar dekh kar bolta hai. Ab sawaal: kya wo khud kuch karega? Iske liye chaar seedhiyaan. Pehli: sirf dekhna aur batana. Doosri: fix suggest karna, saboot ke saath. Teesri: duty manager ki "haan" ke baad fix. Chauthi: sirf chhote, ulte ho sakne wale kaam khud karna, jaise ek atki hui stall dobara kholna. Upar ek laal hissa: records phenkna, records office chhota karna, darwaze ke niyam badalna, paisa kharchna, ye kabhi akele nahi. Har fix ke saath pehre: ijaazat wali list, "pehle bolo kya karoge", duty manager ki "haan", ek stall ko tees minute mein ek baar se zyada nahi, har koshish ki action logbook mein ek line, aur ek bada laal button jo sab rok de. Aur helper ka apna badge bhi sirf wahi stalls dobara khol sake. Subah ke liye assistant ek chhota saransh likhta hai: alarm, deploy logbook ki aakhri line, aur kuch logbook ki lines. Logbook mein guest ka likha bhi sirf data hai. Ab asli naam.
+
+## Ab Asli Naam: Anomaly, Autonomy, Guardrails
+
+"Is ghante ke liye ajeeb" hai anomaly detection, aur teen baar lagaatar hai confirmation window. Chaar seedhiyaan hain autonomy ladder. Stall dobara kholna hai kubectl rollout restart. Ijaazat wali list hai allow-list, "pehle bolo" dry run, "haan" approval, tees minute wala niyam rate limit, action logbook audit log, aur laal button kill switch. Badge hai service account aur uska chhota Kubernetes Role. Aur raat ka saransh hai saboot wala LLM summary, jisme log ki lines untrusted text hain.
 
 ## Threshold Kamzor Kyun
 
@@ -46,15 +60,15 @@ Sabse saral tareeka: rolling average aur standard deviation. Agar naya value ave
 
 ## Autonomy ki Seedhi
 
-Automatic fix ek seedhi par chadhta hai. Pehla paaydaan: sirf dekhna aur batana. Doosra: fix suggest karna, saboot ke saath. Teesra: duty manager ki manzoori ke baad fix. Aur sabse upar: sirf kam khatre aur ulte ho sakne wale kaam khud karna, jaise ek atki hui parking bay ko restart karna. Bahut si teams doosre ya teesre paaydaan par hi rukti hain, aur ye bilkul theek hai. Upar ke lal hisse mein kuch kaam kabhi akele nahi: data delete karna, database chhota karna, security ke niyam badalna, aur wo kaam jisme paisa lagta ho. Seedhi ek ek paaydaan chadho, aur har paaydaan par pehle kuch hafte sirf record karo ki assistant kya karta, aur manager kya karta.
+Automatic fix ek seedhi par chadhta hai. Pehla paaydaan: sirf dekhna aur batana. Doosra: fix suggest karna, saboot ke saath. Teesra: on-call engineer ki manzoori ke baad fix. Aur sabse upar: sirf kam khatre aur ulte ho sakne wale kaam khud karna, jaise ek atke hue pod ko restart karna. Bahut si teams doosre ya teesre paaydaan par hi rukti hain, aur ye bilkul theek hai. Upar ke lal hisse mein kuch kaam kabhi akele nahi: data delete karna, database chhota karna, security ke niyam badalna, aur wo kaam jisme paisa lagta ho. Seedhi ek ek paaydaan chadho, aur har paaydaan par pehle kuch hafte sirf record karo ki AI kya karta, aur engineer kya karta.
 
 ## Guardrails
 
-Guardrails, ek ek karke. Allow-list: sirf wahi exact actions jinki ijaazat hai, jaise atithi wing ki do services ka restart. Dry run pehle: pehle bolo ki kya karoge. Approval: bina --approve ya manager ke "haan" ke nahi. Rate limit: ek service ko tees minute mein ek baar se zyada restart nahi, warna restart ka loop ban jaata hai. Audit log: har koshish ki ek line, kisne, kya, kab. Kill switch: ek file ya flag jo sab band kar de. Aur sabse zaroori: code ke guardrail ke saath cluster ki taraf se bhi guardrail. Helper ka apna duty badge, yaani Kubernetes role, sirf wahi deployments restart kar sake. Code mein bug ho to bhi badge ki seema bachati hai. Ye Session 4 aur 9 ka least privilege hi hai.
+Guardrails, ek ek karke. Allow-list: sirf wahi exact actions jinki ijaazat hai, jaise atithi namespace ki do services ka restart. Dry run pehle: pehle bolo ki kya karoge. Approval: bina --approve ya engineer ke "haan" ke nahi. Rate limit: ek service ko tees minute mein ek baar se zyada restart nahi, warna restart ka loop ban jaata hai. Audit log: har koshish ki ek line, kisne, kya, kab. Kill switch: ek file ya flag jo sab band kar de. Aur sabse zaroori: code ke guardrail ke saath cluster ki taraf se bhi guardrail. Helper ka apna service account, aur uska Kubernetes Role, sirf wahi deployments restart kar sake. Code mein bug ho to bhi Role ki seema bachati hai. Ye Session 4 aur 9 ka least privilege hi hai.
 
 ## Incident ka Saransh: Saboot ke Saath
 
-Ab LLM ka sahi upyog. Alert ke saath ye cheezein jodo: sabse haali deploy ki line, kuch log ki lines, aur teen chaar metric ke numbers. Inhe ek prompt mein markers ke beech rakho, aur kaho ki saransh dena hai aur har dawe ke saath wo line batani hai jis par wo tika hai. Phir ye duty manager ko jaaye, runbook ke link ke saath. Ek khaas chetavani, jo Session 32 se aati hai: log ki lines bhi untrusted text hain. Kisi guest ke naam ya request mein chhupi instruction log mein aa sakti hai, aur wo summary tool ko behka sakti hai. Isliye markers, tools ke bina, aur jawab sirf ek suggestion, kabhi seedha action nahi. Aur personal data log se pehle hata do.
+Ab LLM ka sahi upyog. Alert ke saath ye cheezein jodo: sabse haali deploy ki line, kuch log ki lines, aur teen chaar metric ke numbers. Inhe ek prompt mein markers ke beech rakho, aur kaho ki saransh dena hai aur har dawe ke saath wo line batani hai jis par wo tika hai. Phir ye on-call engineer ko jaaye, runbook ke link ke saath. Ek khaas chetavani, jo Session 32 se aati hai: log ki lines bhi untrusted text hain. Kisi user ke naam ya request mein chhupi instruction log mein aa sakti hai, aur wo summary tool ko behka sakti hai. Isliye markers, tools ke bina, aur jawab sirf ek suggestion, kabhi seedha action nahi. Aur personal data log se pehle hata do.
 
 ## Lab: Detector aur Safe Restart
 
@@ -66,72 +80,96 @@ Chalao bina --approve ke: sirf plan. Do kamiyan hamare test mein dikhin: LOG aur
 
 ## Recap aur Bridge
 
-Recap: saral anomaly detection aur surakshit healing. Ab ek naya standard jo assistant ko hotel ke tools se jodta hai: service hatch, yaani MCP.
+Recap: saral anomaly detection aur surakshit healing. Ab ek naya standard jo AI apps ko tools se jodta hai: MCP. Kahaani mein agla kadam: service hatch.
 
 ---
 
 # EPISODE 3: Service Hatch ka Standard
 
-## Har Assistant, Har Tool ke Liye Alag Wiring?
+## Har Assistant ke Liye Alag Taar? (sirf kahaani)
 
-Maan lo Atithi mein teen alag AI apps hain: ek IDE mein, ek chat mein, ek control room ke liye. Aur paanch tools: Git, Kubernetes, Prometheus, ticketing aur docs. Har app ko har tool se alag jodna, pandrah alag taar. Model Context Protocol, yaani MCP, ek standard hai jisse AI apps tools aur data se ek hi tareeke se jud sakti hain. Isse pandrah taar ki jagah aath: har app ek taraf, har tool doosri taraf. Jaise USB: ek port, kai device. Hamari story mein ye service hatch hai: ek saaf khidki jisse assistant hotel ke tools ko chhoota hai, aur har tool apni hatch par apne niyam tay karta hai.
+Atithi mein ab teen assistant hain: ek designers ke paas, ek staff chat mein, ek raat ki duty par. Aur paanch cheezein jinki unhe zaroorat hai: vault, expo coordinator, meter reader, ticket board aur procedures ki shelf. Har assistant ko har cheez se alag taar se jodo, to pandrah taar ka jaal. Isliye ek standard service hatch. Ek taraf teen assistant, doosri taraf paanch hatch, aur pandrah ki jagah aath jod. Har hatch teen tarah ka saamaan deti hai: kaam jo wo kar sakti hai, padhne ki cheezein, aur ready forms. Kuch hatch usi kamre mein lagti hain, aur kuch sadak paar, jahan login zaroori hai. Khatre bhi hain. Anjaan hatch apne kamre mein lagana. Hatch ke label par baarik akshar mein chhupa hukum. Logbook ke panne mein chhupa hukum. Jahan sirf dekhna tha, wahan badalne wali hatch. Sadak paar bina login ki hatch. Aur aisi hatch jisme ek ched ho jisse kuch bhi kiya ja sake. Isliye pehli hatch kaagaz par: teen khidkiyaan, sirf dekhne ki. Ek section ki stall spaces ki list, logbook ki kuch lines, aur meter reader se ek sawaal. Chauthi khidki, "stall dobara kholo", abhi nahi. Ab asli naam.
 
-## Hatch ke Hisse
+## Ab Asli Naam: MCP
 
-MCP mein teen bhumikayein. Host wo AI app hai jisse aap baat karte ho. Host ke andar MCP client hota hai, jo server se jud jaata hai. MCP server wo program hai jo capabilities deta hai, yaani hamari service hatch. Server teen cheezein de sakta hai: tools, yaani kaam jaise "pods ki list do"; resources, yaani padhne layak data jaise "ek log ka snapshot"; aur prompts, yaani ready templates. Transport ke do tareeke: local ke liye stdio, jahan host server ko apni hi machine par chalata hai, aur remote ke liye HTTP, jahan server door ki machine par hai aur wahan authentication zaroori hai. Assistant tool chunta hai, par host ke control mein, aur host aksar insaan se manzoori maangta hai.
+Assistant hain AI apps, jinhe MCP mein host kehte hain, aur service hatch hai MCP server. Kaam, padhne ki cheezein aur ready forms hain tools, resources aur prompts. Kamre ki hatch hai stdio, sadak paar wali HTTP, authentication ke saath. Label ya logbook mein chhupa hukum hai prompt injection. Sirf dekhne ki hatch hai read-only. Aur teen khidkiyaan hain list_pods, get_pod_logs aur query_prometheus.
 
-## Hatch ki Suraksha
+## Har App, Har Tool ke Liye Alag Wiring?
 
-Pehla: koi anjaan server apne host se jodna, matlab anjaan program apni machine par chalana. Doosra: tool ke description mein ya uske jawab mein chhupi instruction ho sakti hai, jise model padhta hai, isliye server ka source dekho aur sirf bharose wale server jodo. Teesra: tool ke jawab, jaise log, bhi untrusted text hain, wahi prompt injection jo Session 32 mein dekha. Chautha: token ka daayra, yaani wahi least privilege: shuruat read-only se, aur cluster ki taraf se bhi read-only badge. Paanchva: remote hatch par login zaroori hai. Chhatha: koi bhi tool jo "koi bhi shell command chalao" kahe, wo hatch nahi, khuli khidki hai. Tool chhote hon, aur apne input ko khud jaanchein.
+Maan lo Atithi mein teen alag AI apps hain: ek IDE mein, ek chat mein, ek monitoring ke liye. Aur paanch tools: Git, Kubernetes, Prometheus, ticketing aur docs. Har app ko har tool se alag jodna, pandrah alag integrations. Model Context Protocol, yaani MCP, ek standard hai jisse AI apps tools aur data se ek hi tareeke se jud sakti hain. Isse pandrah ki jagah aath: har app ek baar MCP client se, har tool ek baar MCP server se. Jaise USB: ek port, kai device. Aur har MCP server apne tool ke niyam khud tay karta hai.
 
-## Hatch Kaun Si Cheezein Kholega
+## MCP ke Hisse
 
-Hatch ka design pehle kaagaz par. Teen tools. list_pods(namespace): allowed namespaces mein pods aur unki halat. get_pod_logs(namespace, pod, tail): kuch aakhri lines, jisme tail ki seema ho aur secrets hata diye gaye hon. query_prometheus(promql): inspector se ek sawaal, jisme URL fixed ho, samay ki seema ho aur jawab chhota ho. Teeno ke saamne risk "sirf padhna". Chautha tool, restart, abhi nahi: wo episode 2 ka alag, manzoori wala helper hai, aur use hatch se jodna ek alag, soch-samajh kar liya hua faisla hoga. Pehle hatch se sirf dekhna sikho.
+MCP mein teen bhumikayein. Host wo AI app hai jisse aap baat karte ho. Host ke andar MCP client hota hai, jo server se jud jaata hai. MCP server wo program hai jo capabilities deta hai. Server teen cheezein de sakta hai: tools, yaani kaam jaise "pods ki list do"; resources, yaani padhne layak data jaise "ek log ka snapshot"; aur prompts, yaani ready templates. Transport ke do tareeke: local ke liye stdio, jahan host server ko apni hi machine par ek process ki tarah chalata hai, aur remote ke liye HTTP, jahan server network par kahin aur hai aur wahan authentication zaroori hai. Model tool chunta hai, par host ke control mein, aur host aksar insaan se manzoori maangta hai.
+
+## MCP ki Suraksha
+
+Pehla: koi anjaan server apne host se jodna, matlab anjaan program apni machine par chalana. Doosra: tool ke description mein ya uske jawab mein chhupi instruction ho sakti hai, jise model padhta hai, isliye server ka source dekho aur sirf bharose wale server jodo. Teesra: tool ke jawab, jaise log, bhi untrusted text hain, wahi prompt injection jo Session 32 mein dekha. Chautha: token ka daayra, yaani wahi least privilege: shuruat read-only se, aur cluster ki taraf se bhi read-only service account. Paanchva: remote server par login zaroori hai. Chhatha: koi bhi tool jo "koi bhi shell command chalao" kahe, wo tool nahi, khula darwaza hai. Tool chhote hon, aur apne input ko khud jaanchein.
+
+## Server Kaun Se Tools Dega
+
+Server ka design pehle kaagaz par. Teen tools. list_pods(namespace): allowed namespaces mein pods aur unki halat. get_pod_logs(namespace, pod, tail): kuch aakhri lines, jisme tail ki seema ho aur secrets hata diye gaye hon. query_prometheus(promql): Prometheus se ek sawaal, jisme URL fixed ho, samay ki seema ho aur jawab chhota ho. Teeno ke saamne risk "sirf padhna". Chautha tool, restart, abhi nahi: wo episode 2 ka alag, manzoori wala helper hai, aur use MCP server se jodna ek alag, soch-samajh kar liya hua faisla hoga. Pehle sirf dekhna sikho.
 
 ## Lab: Design ko Test Karo
 
-Lab (design): har tool ke liye teen galat istemaal likho. Galat wing mein pods maangna. Pod ke naam mein semicolon aur command daalna. Bahut bada output maangna, jaise ek lakh log lines ya ek bahut bhaari PromQL. Phir har ek ke saamne likho ki server kya karega: mana karega, input saaf karega, ya output kaat dega. Agle episode mein hum yahi code mein likhenge, aur jo likha hai wo test bhi karenge.
+Lab (design): har tool ke liye teen galat istemaal likho. Galat namespace mein pods maangna. Pod ke naam mein semicolon aur command daalna. Bahut bada output maangna, jaise ek lakh log lines ya ek bahut bhaari PromQL. Phir har ek ke saamne likho ki server kya karega: mana karega, input saaf karega, ya output kaat dega. Agle episode mein hum yahi code mein likhenge, aur jo likha hai wo test bhi karenge.
 
 ## Recap aur Bridge
 
-Recap: MCP ka idea, uske hisse, aur uski suraksha. Ab apni service hatch banate hain.
+Recap: MCP ka idea, uske hisse, aur uski suraksha. Ab apna MCP server banate hain. Kahaani mein agla kadam: pehli hatch lagti hai, aur raat ki duty ka poora chakkar.
 
 ---
 
-# EPISODE 4: Apni Service Hatch Banao
+# EPISODE 4: Apna MCP Server Banao
 
-## Chat Mein Pucho, Control Room Jawab De
+## Hatch se Pehli Raat (sirf kahaani)
 
-Soch ke dekho: duty manager chat mein poochta hai "rooms-service baar baar restart kyun ho rahi hai?" Assistant list_pods chalata hai, phir get_pod_logs, phir ek query_prometheus, aur jawab deta hai ki memory limit par OOMKilled ho raha hai, ye rahi wo lines, aur ye rahi memory ki query. Saath mein saaf kehta hai ki restart wo nahi kar sakta, kyunki hatch mein wo tool hai hi nahi. Faisla manager ka. Is episode mein hum aisi hatch banate hain.
+Duty manager staff chat mein poochta hai: "rooms stall baar baar band kyun ho rahi hai?" Assistant hatch ki teen khidkiyaan ek ek karke use karta hai: stall spaces ki list, logbook ki kuch lines, aur meter reader se ek sawaal. Jawab: "stall ne jitni table space mili thi usse zyada le li, isliye hall ke control office ne use band kar diya. Ye rahi lines." Aur saath mein: "main stall dobara nahi khol sakta, wo khidki hatch mein hai hi nahi. Faisla aapka." Hatch ka apna badge hai jo sirf ek section mein dekhne deta hai, isliye koi hatch ko behka bhi de, to badge rok deta hai. Phir raat ka poora chakkar: alarm, saboot, suggestion, duty manager ki "haan" ya "nahi", action logbook mein ek line, aur subah bina naam ki review ka pehla draft, jise duty manager sudharta hai. Ab asli naam.
 
-## Hatch ka Code
+## Ab Asli Naam: MCP Server aur RBAC
 
-Official Python SDK ke saath hatch chhoti hoti hai. Ek dhyaan ki baat: version 1 mein from mcp.server.fastmcp import FastMCP hai, aur version 2 mein naam MCPServer ho gaya. Hum version 1 likhte hain, aur lab mein pip install "mcp[cli]<2" lagayenge. Version 2 par jaana ho to import aur naam dono badlo: from mcp.server.mcpserver import MCPServer.
+Staff chat hai ek MCP-capable host, aur teen khidkiyaan teen tools. Zyada table space ka matlab container apni memory limit se aage gaya, aur hall ka control office, yaani kernel, use OOMKilled karta hai. Hatch ka badge hai ek service account, jo atithi namespace ke read-only Role se bandha hai. Aur raat ka chakkar hai detector, incident card, MCP se padhna, approved helper, audit log aur post-incident review ka draft.
 
-Dhyaan do: namespace allow-list, naam ki regex, timeout, error ka chhota hissa, aur shell ka istemaal nahi, sirf argument ki list, taaki naam mein semicolon ka koi matlab hi na rahe.
+## Chat Mein Pucho, Monitoring Jawab De
+
+Soch ke dekho: on-call engineer chat mein poochta hai "rooms-service baar baar restart kyun ho rahi hai?" AI list_pods chalata hai, phir get_pod_logs, phir ek query_prometheus, aur jawab deta hai ki memory limit par OOMKilled ho raha hai, ye rahi wo lines, aur ye rahi memory ki query. Saath mein saaf kehta hai ki restart wo nahi kar sakta, kyunki server mein wo tool hai hi nahi. Faisla engineer ka. Is episode mein hum aisa server banate hain.
+
+## Server ka Code
+
+Official Python SDK ke saath server chhota hota hai. Ek dhyaan ki baat: version 1 mein from mcp.server.fastmcp import FastMCP hai, aur version 2 mein naam MCPServer ho gaya. Hum version 1 likhte hain, aur lab mein pip install "mcp[cli]<2" lagayenge. Version 2 par jaana ho to import aur naam dono badlo: from mcp.server.mcpserver import MCPServer.
+
+Dhyaan do: namespace allow-list, naam ki regex, timeout, error ka chhota hissa, aur shell ka istemaal nahi, sirf argument ki list, taaki naam mein semicolon ka koi matlab hi na rahe. Server ka naam atithi-hatch hai, bas ek naam.
 
 ## Logs aur Prometheus: Chhote Output, Saaf Output
 
 Logs tool mein tail ki seema, jaise maximum 200, aur output mein password, token ya api key jaise patterns ko [redacted] kar do, kyunki log mein secrets aa hi jaate hain:
 
-Prometheus tool mein URL environment variable se, tool ke argument se kabhi nahi, taaki koi hatch ko andar ke kisi aur address par na bhej sake. Query ki lambai ki seema, timeout, aur jawab ke pehle kuch hazaar akshar. "UNTRUSTED LOG TEXT" ka prefix isliye ki host ko aur model ko dikhe ki ye data hai, instruction nahi. Ye redaction poora bachaav nahi, bas ek parat hai: hamare test mein Authorization: Bearer ..., AWS key ID aur URL ke andar ka password nikal gaye (lab ki redact.py inhe pakadti hai), isliye logs mein secrets na likhne ki aadat pehle.
+Prometheus tool mein URL environment variable se, tool ke argument se kabhi nahi, taaki koi server ko andar ke kisi aur address par na bhej sake. Query ki lambai ki seema, timeout, aur jawab ke pehle kuch hazaar akshar. "UNTRUSTED LOG TEXT" ka prefix isliye ki host ko aur model ko dikhe ki ye data hai, instruction nahi. Ye redaction poora bachaav nahi, bas ek parat hai: hamare test mein Authorization: Bearer ..., AWS key ID aur URL ke andar ka password nikal gaye (lab ki redact.py inhe pakadti hai), isliye logs mein secrets na likhne ki aadat pehle.
 
-Teesra tool ye raha. Upar ke imports mein urllib.error, urllib.parse aur urllib.request jodo, aur hatch chalate waqt PROM_URL environment variable do:
+Teesra tool ye raha. Upar ke imports mein urllib.error, urllib.parse aur urllib.request jodo, aur server chalate waqt PROM_URL environment variable do:
 
-Galat PromQL par Prometheus ka error text wapas aata hai, jo assistant ke kaam ka hai.
+Galat PromQL par Prometheus ka error text wapas aata hai, jo AI ke kaam ka hai.
 
 ## Cluster ki Taraf se Taala
 
-Code ke guardrail ke saath cluster ka guardrail. Hatch ek alag service account se kubectl chalaye, jiske Role mein atithi wing mein pods par sirf get aur list, aur pods/log par get. Delete, exec ya Secrets padhne ki koi ijaazat nahi. kubectl auth can-i delete pods --as=system:serviceaccount:atithi:hatch ka jawab no aana chahiye, aur get pods/log ka yes. Is tarah agar kal koi bug ya injection hatch ko behka bhi de, to badge hi use sirf padhne dega. Ye wahi least privilege hai jo Session 4 se chala aa raha hai, bas ab assistant ke liye.
+Code ke guardrail ke saath cluster ka guardrail. Server ek alag service account se kubectl chalaye, jiske Role mein atithi namespace mein pods par sirf get aur list, aur pods/log par get. Delete, exec ya Secrets padhne ki koi ijaazat nahi. kubectl auth can-i delete pods --as=system:serviceaccount:atithi:hatch ka jawab no aana chahiye, aur get pods/log ka yes. Is tarah agar kal koi bug ya injection server ko behka bhi de, to Role hi use sirf padhne dega. Ye wahi least privilege hai jo Session 4 se chala aa raha hai, bas ab AI ke liye.
 
-## Lab: Hatch Chalao aur Todo
+## Lab: Server Chalao aur Todo
 
-Lab: SDK install karo: pip install "mcp[cli]<2". Iske liye Python 3.10 ya naya chahiye: python3.12 -m venv .venv jaisa naya interpreter lo, ya python:3.12-slim container use karo. fastmcp naam ka alag package bhi hai, jiska import alag hai. MCP Inspector ya kisi MCP-capable host mein server jodo. list_pods("atithi"): pods dikhenge. list_pods("kube-system"): mana, kyunki wo allow-list mein nahi. get_pod_logs("atithi", "x; rm -rf /"): mana, naam ki jaanch se. tail=100000 do: 200 par kat jaata hai. Phir kubectl ki jagah ek nakli function lagakar unit tests likho. Aur ek log mein jaan-boojh kar password=abc123 rakho, aur dekho ki [redacted] aata hai. Host ki config mein command python hatch.py, aur hatch ko wahi service account jo pichhle scene mein banaya.
+Lab: SDK install karo: pip install "mcp[cli]<2". Iske liye Python 3.10 ya naya chahiye: python3.12 -m venv .venv jaisa naya interpreter lo, ya python:3.12-slim container use karo. fastmcp naam ka alag package bhi hai, jiska import alag hai. MCP Inspector ya kisi MCP-capable host mein server jodo. list_pods("atithi"): pods dikhenge. list_pods("kube-system"): mana, kyunki wo allow-list mein nahi. get_pod_logs("atithi", "x; rm -rf /"): mana, naam ki jaanch se. tail=100000 do: 200 par kat jaata hai. Phir kubectl ki jagah ek nakli function lagakar unit tests likho. Aur ek log mein jaan-boojh kar password=abc123 rakho, aur dekho ki [redacted] aata hai. Host ki config mein command python hatch.py, aur server ko wahi service account jo pichhle scene mein banaya.
 
-## Hatch aur Helper Saath Mein
+## Server aur Helper Saath Mein
 
-Ab dono ko jodo, par ek ek kadam. Detector anomaly pakadta hai. Assistant hatch se pods, logs aur metrics padhta hai, aur saboot ke saath ek incident card banata hai, jisme runbook ka link hai. Wo suggest karta hai: "rooms-service ko restart karo". Duty manager helper ko --approve ke saath chalata hai, ya mana kar deta hai. Har kadam ki ek line audit log mein. Subah assistant post-incident review ka pehla draft likhta hai, jise manager padhta aur sudharta hai. Dekho kitni baar insaan beech mein hai: faisle ke waqt. Jab kuch hafte ke baad bharosa bane, tab hi kam khatre wale kaam, jaise ek stuck pod ka restart, autonomy ki seedhi par ek paaydaan upar jaa sakte hain, aur sirf wahi.
+Ab dono ko jodo, par ek ek kadam. Detector anomaly pakadta hai. AI MCP server se pods, logs aur metrics padhta hai, aur saboot ke saath ek incident card banata hai, jisme runbook ka link hai. Wo suggest karta hai: "rooms-service ko restart karo". On-call engineer helper ko --approve ke saath chalata hai, ya mana kar deta hai. Har kadam ki ek line audit log mein. Subah AI post-incident review ka pehla draft likhta hai, jise engineer padhta aur sudharta hai. Dekho kitni baar insaan beech mein hai: faisle ke waqt. Jab kuch hafte ke baad bharosa bane, tab hi kam khatre wale kaam, jaise ek stuck pod ka restart, autonomy ki seedhi par ek paaydaan upar jaa sakte hain, aur sirf wahi.
 
-## Course ka Antim Sabak
+## Course ka Antim Sabak (sirf kahaani)
 
-Aapne ek khaali building se shuru kiya. Linux se uske andar ke staff aur darwaze seekhe. AWS se campus. Git aur Jenkins se head office. Docker aur Kubernetes se trucks aur operations command. Prometheus se control room. Terraform aur Ansible se master plan aur setup crew. Azure se doosra landlord. AI se assistant, outside expert aur trained brain. Ye sab ek hi kahani hai: Build, Ship, Fix. Aur assistant ek tez autopilot hai, par pilot kaun hai? Aap. Draft assistant ka, jaanch aapki. Guardrail pehle, autonomy baad mein. Ab agla kadam aapka hai. Apna atithi-booking, atithi-rooms aur capstone ki conveyor ek GitHub repo mein rakho, README mein guest ki journey ke aath kadam likho, ek chhota architecture diagram banao, aur ek kharab release ko rollback hote hue record karo. Phir jab koi poochhe ki aap kya karte ho, to aap ek asli kahani, aur ek chalti hui conveyor dikha sakte ho. Isi se aap engineer banoge.
+Aapne ek khaali kiraye ke hall se shuru kiya. Pehle hall ke andar ki event team ko samjha. Phir landlord ka campus: passages, gate, marshal, door guards, warehouse aur records office. Phir head office: vault, foreman aur conveyor. Phir expo ki stalls aur expo coordinator. Phir control room: meter reader, alarm desk aur screens ki deewar. Phir master plan aur setup crew. Phir doosra landlord. Aur aakhir mein assistant, outside expert, trained brain aur service hatch. Ek guest poori yatra karta hai aur use seva milti hai. Ye sab ek hi kahani hai: Build, Ship, Fix. Assistant ek tez autopilot hai, par pilot kaun hai? Aap, duty manager. Ab asli naam.
+
+## Ab Asli Naam: Poora Course Ek Saath
+
+Hall aur event team the server aur Linux. Campus tha AWS: EC2, VPC, load balancer, security groups, S3 aur RDS. Vault, foreman aur conveyor the Git, GitHub, Jenkins aur GitHub Actions. Stalls aur coordinator the Docker aur Kubernetes. Control room tha Prometheus, Alertmanager aur Grafana. Master plan aur setup crew the Terraform aur Ansible. Doosra landlord tha Azure. Aur assistant, outside expert, trained brain aur service hatch the AI, LLM API, MLOps aur MCP. Kahaani yahin poori hoti hai.
+
+## Agla Kadam Aapka
+
+Draft AI ka, jaanch aapki. Guardrail pehle, autonomy baad mein. Ab agla kadam aapka hai. Apna atithi-booking, atithi-rooms aur capstone ki pipeline ek GitHub repo mein rakho, README mein user ki request ke aath kadam likho, DNS se database tak, ek chhota architecture diagram banao, aur ek kharab release ko rollback hote hue record karo. Phir jab koi poochhe ki aap kya karte ho, to aap ek asli kahani, aur ek chalti hui pipeline dikha sakte ho. Isi se aap engineer banoge. Aur is saari kamai ko ek sachchi resume, LinkedIn aur portfolio mein kaise badlein, wo Session thirty-four mein, jo is course ka aakhri session hai.

@@ -25,7 +25,7 @@ def check(namespace: str, name: str | None = None) -> None:
 
 @mcp.tool()
 def list_pods(namespace: str) -> str:
-    """List pods and their phase in an allowed wing. Read only."""
+    """List pods and their phase in an allowed namespace. Read only."""
     check(namespace)
     data = json.loads(kubectl("get", "pods", "-n", namespace, "-o", "json"))
     return json.dumps([{"name": p["metadata"]["name"], "phase": p["status"]["phase"]}
