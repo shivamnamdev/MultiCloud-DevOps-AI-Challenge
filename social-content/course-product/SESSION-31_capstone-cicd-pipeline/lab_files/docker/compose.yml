@@ -19,14 +19,14 @@ services:
     privileged: true
     environment: { DOCKER_TLS_CERTDIR: "" }
     command: ["--insecure-registry", "registry:5000"]
-  registry:                                   # the depot (stand-in for GHCR), protected by a user and password
+  registry:                                   # the registry (stand-in for GHCR), protected by a user and password
     image: registry:2
     environment:
       REGISTRY_AUTH: htpasswd
       REGISTRY_AUTH_HTPASSWD_REALM: atithi
       REGISTRY_AUTH_HTPASSWD_PATH: /auth/htpasswd
     volumes: ["./auth:/auth:ro"]
-  app:                                        # the app building that Jenkins deploys to over SSH
+  app:                                        # the app server that Jenkins deploys to over SSH
     build: { context: ., dockerfile: Dockerfile.app }
     hostname: app
     privileged: true

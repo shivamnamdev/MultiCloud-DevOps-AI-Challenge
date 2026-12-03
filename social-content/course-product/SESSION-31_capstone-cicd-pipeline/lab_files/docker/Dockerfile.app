@@ -1,4 +1,4 @@
-# The "app building": a host with its own Docker engine, an SSH door, sudo and curl. Practice only.
+# The app server: a host with its own Docker engine, an SSH door, sudo and curl. Practice only.
 FROM docker:27-dind
 RUN apk upgrade --no-cache && apk add --no-cache openssh bash curl sudo shadow
 RUN ssh-keygen -A

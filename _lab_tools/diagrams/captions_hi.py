@@ -45,7 +45,7 @@ HI = {
  },
  "s31b": {
   0: "GitOps mein Git hi sach hai. Cluster uska peecha karta hai, koi cluster mein haath se push nahi karta.",
-  1: "Git repo mein design hai: ek base, aur dev aur prod ke overlays.",
+  1: "Git repo mein manifests hain: ek base, aur dev aur prod ke overlays.",
   2: "Argo CD Git ko dekhta hai aur cluster ko usse match karata hai. Pehla sync Synced aur Healthy hota hai.",
   3: "Koi haath se scale 5 kar deta hai. Argo CD ko OutOfSync dikhta hai, aur self-heal use seconds mein Git ki value par wapas laa deta hai.",
   4: "Ek commit se ek hi environment badalta hai: dev mein naya tag, prod mein purana.",

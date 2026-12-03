@@ -1,18 +1,18 @@
 # Session 31 lab guide: the capstone CI/CD pipeline
 
-Companion to `02_script.md`. The script tells the story; this guide is the hands-on sheet to keep next to your terminal and browser. Commands and outputs below come from a real end-to-end run (Jenkins 2.580 LTS, Docker 27.5, Trivy 0.76.2, Python 3.12 image, a private registry, and a separate "app building" reached over SSH). Your hashes, IDs and timings will differ.
+Companion to `02_script.md`. The script tells the story; this guide is the hands-on sheet to keep next to your terminal and browser. Commands and outputs below come from a real end-to-end run (Jenkins 2.580 LTS, Docker 27.5, Trivy 0.76.2, Python 3.12 image, a private registry, and a separate "app server" reached over SSH). Your hashes, IDs and timings will differ.
 
 | | |
 |---|---|
 | **Time** | Part A 30 min, Part B 40 min, Part C 60 min, Part D 60 min |
-| **Cost** | **Docker practice: free** (it needs about 3 GB of free memory and a few GB of disk). For the real version: two small cloud buildings (Jenkins and the app), a GitHub account (free), and a package depot (GHCR is free for public images). Stop or delete the buildings when you finish. |
+| **Cost** | **Docker practice: free** (it needs about 3 GB of free memory and a few GB of disk). For the real version: two small cloud VM (Jenkins and the app), a GitHub account (free), and a package registry (GHCR is free for public images). Stop or delete the servers when you finish. |
 | **Skill check** | You finished Sessions 16B (pull requests), 17 to 19 (Jenkins, multibranch, credentials), 21 and 22 (Docker, Dockerfile) and 26 (health and metrics). |
 
 Starter files are in `lab_files/` next to this guide:
 
 ```
 lab_files/
-  atithi-rooms/   the service and conveyor: app.py, tests/, pytest.ini, Dockerfile, .dockerignore, .gitignore,
+  atithi-rooms/   the service and pipeline: app.py, tests/, pytest.ini, Dockerfile, .dockerignore, .gitignore,
                   .github/CODEOWNERS, Jenkinsfile, Jenkinsfile.deploy, deploy/deploy.sh
   docker/         a practice stack: compose.yml, Dockerfile.jenkins, Dockerfile.app, app-start.sh, plugins.txt, jenkins.yaml
 ```
@@ -39,33 +39,33 @@ The handover note is at the end of Part D, before the final checklist.
 
 ## The picture
 
-![Diagram: a pull request through test, build, scan, push and deploy with a health loop and rollback, and what stops a change](diagrams/capstone-conveyor.png)
+![Diagram: a pull request through test, build, scan, push and deploy with a health loop and rollback, and what stops a change](diagrams/capstone-pipeline.png)
 
-The whole conveyor from pull request to production, and what stops a bad change. The editable source is `diagrams/capstone-conveyor.svg` (open it in a browser).
+The whole pipeline from pull request to production, and what stops a bad change. The editable source is `diagrams/capstone-pipeline.svg` (open it in a browser).
 
 ---
 
 ## Before you start
 
-**Option 1: Docker (free, self-contained).** The practice stack has four containers, none of which touch your own Docker: **jenkins** (the foreman, with Docker CLI, Trivy and Python), **builder** (a separate Docker engine where images are built and scanned), **registry** (the depot, protected by a user and password, standing in for GHCR), and **app** (the app building: its own Docker engine and an SSH door).
+**Option 1: Docker (free, self-contained).** The practice stack has four containers, none of which touch your own Docker: **jenkins** (the CI server, with Docker CLI, Trivy and Python), **builder** (a separate Docker engine where images are built and scanned), **registry** (the registry, protected by a user and password, standing in for GHCR), and **app** (the app server: its own Docker engine and an SSH door).
 
 ```bash
 cp -R lab_files/atithi-rooms ~/atithi-rooms
 cd ~/atithi-rooms && git init -b main && git add . && git commit -m "atithi-rooms: first service"
 cd /path/to/lab_files/docker
 mkdir -p keys auth
-ssh-keygen -t ed25519 -N "" -f keys/app_key                                   # the key Jenkins uses to reach the app building
-docker run --rm --entrypoint htpasswd httpd:2 -Bbn atithi practice-pass > auth/htpasswd   # the depot's user and password
+ssh-keygen -t ed25519 -N "" -f keys/app_key                                   # the key Jenkins uses to reach the app server
+docker run --rm --entrypoint htpasswd httpd:2 -Bbn atithi practice-pass > auth/htpasswd   # the registry's user and password
 ATITHI_REPO=~/atithi-rooms docker compose up -d --build
 ```
 
 The first build downloads several images and takes a few minutes. Open `http://localhost:8080` and log in as **admin** / **practice** (lab only). Port busy? Put `JENKINS_PORT=18080` in front. The app, when deployed, answers on `http://localhost:8081`.
 
-Practice shortcuts (never on a real server): no setup wizard, a folder path works as a repository URL, the depot has no HTTPS, `docker` runs as root, and the SSH door accepts a known key and `accept-new` host keys.
+Practice shortcuts (never on a real server): no setup wizard, a folder path works as a repository URL, the registry has no HTTPS, `docker` runs as root, and the SSH door accepts a known key and `accept-new` host keys.
 
 Remove everything at the end: `docker compose down -v` from `lab_files/docker`, then delete the `keys/` and `auth/` folders (the first holds a private key).
 
-**Option 2: the real thing**, as in the script: your Jenkins and an app building from Sessions 17 to 19, GitHub, and `ghcr.io`. Use the same files with `REGISTRY = 'ghcr.io/YOUR_ORG'` and `docker login ghcr.io`. We tested Option 1 only.
+**Option 2: the real thing**, as in the script: your Jenkins and an app server from Sessions 17 to 19, GitHub, and `ghcr.io`. Use the same files with `REGISTRY = 'ghcr.io/YOUR_ORG'` and `docker login ghcr.io`. We tested Option 1 only.
 
 ---
 
@@ -90,7 +90,7 @@ Then try to push straight to `main`: Git must refuse.
 
 ---
 
-## Part B: the service and its truck (Episode 2)
+## Part B: the service and its image (Episode 2)
 
 **Goal:** a small web service with tests, a safe Dockerfile, and a build you can reproduce on any machine. Do this part on your laptop first, as the script says ("local first, then the pipeline").
 
@@ -126,7 +126,7 @@ pytest does not put the repository's top folder on the import path when the test
 pythonpath = .
 ```
 
-### B3. Build and run the truck
+### B3. Build and run the container
 
 ```bash
 docker build -t rooms-local:test .
@@ -139,7 +139,7 @@ curl -s http://localhost:15000/rooms
 
 Expected: `200`, `200`, `404`, then `[{"free":4,"id":1,"type":"deluxe"},{"free":1,"id":2,"type":"suite"}]`. The third `curl` proves a wrong address gives a clean 404, not a crash.
 
-### B4. Check the truck is safe
+### B4. Check the image is safe
 
 ```bash
 docker exec rooms-local sh -c 'id; ls -a /app'
@@ -166,17 +166,17 @@ docker rm -f rooms-local && docker image rm rooms-local:test
 - [ ] 2 tests passed after adding `pytest.ini`.
 - [ ] `/rooms` and `/health` gave 200, and a wrong path gave 404.
 - [ ] The container runs as `app`, has no `.env`, and reports `healthy`.
-- [ ] A fresh clone builds the same truck.
+- [ ] A fresh clone builds the same image.
 
 ---
 
-## Part C: the conveyor with its gates (Episode 3)
+## Part C: the pipeline with its gates (Episode 3)
 
-**Goal:** every pull request is tested, built and scanned; only `main` pushes a truck to the depot, tagged with the commit id.
+**Goal:** every pull request is tested, built and scanned; only `main` pushes an image to the registry, tagged with the commit id.
 
 ### C1. Read the Jenkinsfile
 
-Four stations: **Test**, **Build image**, **Scan**, and **Push** (with `when { branch 'main' }`). The tag is the first 7 characters of the commit id. Credentials open only inside the Push station. For the practice depot the registry is `registry:5000/atithi`; for GHCR use `ghcr.io/YOUR_ORG` and `docker login ghcr.io`.
+Four stages: **Test**, **Build image**, **Scan**, and **Push** (with `when { branch 'main' }`). The tag is the first 7 characters of the commit id. Credentials open only inside the Push stage. For the practice registry the registry is `registry:5000/atithi`; for GHCR use `ghcr.io/YOUR_ORG` and `docker login ghcr.io`.
 
 ### C2. Credentials and the project
 
@@ -196,9 +196,9 @@ Scan the repository. Expected: two branch jobs, `main` and `feature/first-servic
 
 ### C3. What the first run looks like
 
-Expected on `main`: **Test, Build image, Scan, Push** all `SUCCESS` (our run took under a minute). On `feature/first-service`: Test, Build image and Scan succeed and the log says `Stage "Push" skipped due to when conditional`. A pull request must never push a truck.
+Expected on `main`: **Test, Build image, Scan, Push** all `SUCCESS` (our run took under a minute). On `feature/first-service`: Test, Build image and Scan succeed and the log says `Stage "Push" skipped due to when conditional`. A pull request must never push a container.
 
-Check the depot:
+Check the registry:
 
 ```bash
 docker compose exec jenkins sh -c 'curl -s -u atithi:practice-pass http://registry:5000/v2/atithi/rooms-service/tags/list'
@@ -221,15 +221,15 @@ FAILED tests/test_app.py::test_rooms_returns_list - AssertionError: assert 2 >= 
 1 failed, 1 passed
 ```
 
-`Test` is red and no later station runs: no truck is built. Revert the commit (`git revert --no-edit HEAD`).
+`Test` is red and no later stage runs: no image is built. Revert the commit (`git revert --no-edit HEAD`).
 
 ### Drill 2: an old base image
 
-Change the last stage of the `Dockerfile` to `FROM python:3.12.0-slim-bookworm` and delete the `apt-get update && apt-get upgrade -y ...` line. Commit and rebuild. Expected: **Test and Build image pass, Scan fails.** Trivy reports `debian 12.2` with about **90** fixable HIGH or CRITICAL findings, and the build stops there. Nothing after Scan runs, so this truck never reaches the depot. Find where the reason is written: the **Report Summary** table in the Scan log. Restore the original `Dockerfile`.
+Change the last stage of the `Dockerfile` to `FROM python:3.12.0-slim-bookworm` and delete the `apt-get update && apt-get upgrade -y ...` line. Commit and rebuild. Expected: **Test and Build image pass, Scan fails.** Trivy reports `debian 12.2` with about **90** fixable HIGH or CRITICAL findings, and the build stops there. Nothing after Scan runs, so this container never reaches the registry. Find where the reason is written: the **Report Summary** table in the Scan log. Restore the original `Dockerfile`.
 
 Why the real Dockerfile passes: `python:3.12-slim` is current, and its `apt-get upgrade -y` line picks up fixes that have already been released. `--ignore-unfixed` skips only findings for which no fix exists yet (our first scan of an unpatched `python:3.12-slim` found 48, of which one was fixable). Add a short, dated ignore list only with a written reason.
 
-### Drill 3: the wrong depot password
+### Drill 3: the wrong registry password
 
 Edit the `ghcr` credential and set a wrong password. Commit a small change on `main` (for example a line in `README.md`), scan the repository. Expected: Test, Build image and Scan succeed and **Push fails**:
 
@@ -237,15 +237,15 @@ Edit the `ghcr` credential and set a wrong password. Commit a small change on `m
 Error response from daemon: login attempt to http://registry:5000/v2/ failed with status: 401 Unauthorized
 ```
 
-Fix the credential and **Build Now**: Push succeeds and the depot lists a second tag, the new commit id. Note a small oddity in the log: Jenkins masks the username too, so `registry:5000/atithi/rooms-service` appears as `registry:5000/****/rooms-service`. Anything that equals a credential value is hidden, including common words used as usernames.
+Fix the credential and **Build Now**: Push succeeds and the registry lists a second tag, the new commit id. Note a small oddity in the log: Jenkins masks the username too, so `registry:5000/atithi/rooms-service` appears as `registry:5000/****/rooms-service`. Anything that equals a credential value is hidden, including common words used as usernames.
 
-### The bell and the required check (GitHub; tested on a temporary public repository, 2026-11-24)
+### The webhook and the required check (GitHub; tested on a temporary public repository, 2026-11-24)
 
-Add the webhook (`/github-webhook/`, Session 18), and then in branch protection mark the Jenkins check as **required**. A pull request now needs the review and a green conveyor. Keep the fork trust setting at the strict choice (Session 19).
+Add the webhook (`/github-webhook/`, Session 18), and then in branch protection mark the Jenkins check as **required**. A pull request now needs the review and a green pipeline. Keep the fork trust setting at the strict choice (Session 19).
 
 ### Check yourself
 
-- [ ] `main` pushed one truck tagged with the commit id; the feature branch pushed none.
+- [ ] `main` pushed one image tagged with the commit id; the feature branch pushed none.
 - [ ] You triggered each drill and found the reason in the right log place.
 - [ ] You can say why a "Synced"-looking Push of a bad image is not yet a release (Part D shows it).
 
@@ -253,11 +253,11 @@ Add the webhook (`/github-webhook/`, Session 18), and then in branch protection 
 
 ## Part D: deliver, check, roll back (Episode 4)
 
-**Goal:** the new truck reaches the app building, is checked, and rolls back by itself if it is sick.
+**Goal:** the new image reaches the app server, is checked, and rolls back by itself if it is sick.
 
-### D1. The deploy script and the Deploy station
+### D1. The deploy script and the Deploy stage
 
-`deploy/deploy.sh` (run on the app building): remember the current truck's image, pull the new one, replace the container, then check `/health` up to 20 times, 3 seconds apart. If it never answers, it logs `FAILED`, removes the new truck, restarts the previous one, and exits with an error so the Jenkins station turns red. `Jenkinsfile.deploy` is the same conveyor plus a **Deploy** station, `when { branch 'main' }`, that sends the script over SSH:
+`deploy/deploy.sh` (run on the app server): remember the current container's image, pull the new one, replace the container, then check `/health` up to 20 times, 3 seconds apart. If it never answers, it logs `FAILED`, removes the new container, restarts the previous one, and exits with an error so the Jenkins stage turns red. `Jenkinsfile.deploy` is the same pipeline plus a **Deploy** stage, `when { branch 'main' }`, that sends the script over SSH:
 
 ```groovy
 sshagent(['app-server-key']) {
@@ -265,9 +265,9 @@ sshagent(['app-server-key']) {
 }
 ```
 
-`accept-new` trusts the building's host key the first time: a build cannot answer a "continue connecting?" question. Copy it over `Jenkinsfile`, add the `deploy/` folder, commit on `main`, and scan the repository.
+`accept-new` trusts the server's host key the first time: a build cannot answer a "continue connecting?" question. Copy it over `Jenkinsfile`, add the `deploy/` folder, commit on `main`, and scan the repository.
 
-### Deliberate break: the app building cannot pull
+### Deliberate break: the app server cannot pull
 
 Expected on the first deploy: everything up to Push is green and **Deploy fails**:
 
@@ -276,7 +276,7 @@ Error response from daemon: Head "http://registry:5000/v2/atithi/rooms-service/m
 ERROR: script returned exit code 1
 ```
 
-Jenkins pushed with a password; the app building has none. Log in **once** on the app building (a real building pulling from GHCR needs the same, unless the package is public):
+Jenkins pushed with a password; the app server has none. Log in **once** on the app server (a real server pulling from GHCR needs the same, unless the package is public):
 
 ```bash
 docker compose exec jenkins ssh -i /keys/app_key ubuntu@app \
@@ -287,7 +287,7 @@ Expected: `Login Succeeded`. **Build Now** again.
 
 ### D2. The first deploy
 
-Expected: all five stations green. On the app building:
+Expected: all five stages green. On the app server:
 
 ```bash
 docker compose exec jenkins ssh -i /keys/app_key ubuntu@app 'cat /var/log/atithi-deploys.log'
@@ -307,7 +307,7 @@ Add a third room to `ROOMS` in `app.py`:
 {"id": 3, "type": "family", "free": 2}
 ```
 
-Commit it on `main` (in real life: a pull request, a review, a merge) and scan the repository. Expected: five green stations, a new log line `deployed ...:eb987f3 (was ...:5d1341b)`, and `curl http://localhost:8081/rooms` now lists the `family` room. The old tag stays in the depot.
+Commit it on `main` (in real life: a pull request, a review, a merge) and scan the repository. Expected: five green stages, a new log line `deployed ...:eb987f3 (was ...:5d1341b)`, and `curl http://localhost:8081/rooms` now lists the `family` room. The old tag stays in the registry.
 
 ### D4. A release that looks fine and is not
 
@@ -326,7 +326,7 @@ Expected:
 Test SUCCESS, Build image SUCCESS, Scan SUCCESS, Push SUCCESS, Deploy FAILED
 ```
 
-Every earlier gate was green; only the real health check in the app building caught it. Look at the deploy log on the app building:
+Every earlier gate was green; only the real health check in the app server caught it. Look at the deploy log on the app server:
 
 ```
 ... deployed registry:5000/atithi/rooms-service:eb987f3 (was ...)
@@ -339,17 +339,17 @@ and the site never went down:
 curl -s http://localhost:8081/rooms        # still lists the family room
 ```
 
-(Right after a rollback, `docker ps` can show `(health: starting)` for a few seconds on the old truck: give it a moment, as the script says.) Three things to notice:
+(Right after a rollback, `docker ps` can show `(health: starting)` for a few seconds on the old container: give it a moment, as the script says.) Three things to notice:
 
-1. The bad image is **already in the depot** (Push happened before Deploy). A pushed image is not a released image.
-2. The site stayed up, because the script restored the previous truck.
+1. The bad image is **already in the registry** (Push happened before Deploy). A pushed image is not a released image.
+2. The site stayed up, because the script restored the previous container.
 3. The Jenkins log says the deploy failed, but **not why**, because the script removes the failed container. Add one line before `docker rm -f "$NAME"` in the failure path of `deploy/deploy.sh`:
 
 ```bash
 docker logs --tail 20 "$NAME" || true
 ```
 
-Commit it and build again. The Deploy station log now ends with the cause:
+Commit it and build again. The Deploy stage log now ends with the cause:
 
 ```
     EXTRA = json.load(open("rooms.json"))
@@ -364,22 +364,22 @@ FileNotFoundError: [Errno 2] No such file or directory: 'rooms.json'
 git revert --no-edit <the bad commit id>
 ```
 
-Commit stays in history, as Session 16B taught. Scan the repository. Expected: all five green and a log line `deployed ...:<new id> (was ...:eb987f3)`, with the family room still served. The rollback layers are: the script (seconds), re-deploying an older tag by hand (minutes), and `git revert` so the history is honest. A database change cannot be undone by swapping trucks, so keep database changes small and backward compatible.
+Commit stays in history, as Session 16B taught. Scan the repository. Expected: all five green and a log line `deployed ...:<new id> (was ...:eb987f3)`, with the family room still served. The rollback layers are: the script (seconds), re-deploying an older tag by hand (minutes), and `git revert` so the history is honest. A database change cannot be undone by swapping containers, so keep database changes small and backward compatible.
 
 ### Staging and approval (described, not run)
 
-The script describes staging first, a smoke test, an `input` approval with a timeout (with `agent none` so no machine is held, Session 18), then production. In our lab there is one app building, so we did not run it. It is the same script with a different address.
+The script describes staging first, a smoke test, an `input` approval with a timeout (with `agent none` so no machine is held, Session 18), then production. In our lab there is one app server, so we did not run it. It is the same script with a different address.
 
 ### Cleanup and review (do not skip)
 
 - **Docker:** `docker compose down -v` from `lab_files/docker`, `docker image rm docker-jenkins docker-app`, and delete `keys/` and `auth/`.
-- **Real setup:** stop or terminate the two buildings; revoke the depot token; delete the `ghcr` and `app-server-key` credentials in Jenkins and the key from the app building's `authorized_keys`; delete test images from the depot; check for leftover volumes, public IPs and security group rules; keep a budget alert.
+- **Real setup:** stop or terminate the two servers; revoke the registry token; delete the `ghcr` and `app-server-key` credentials in Jenkins and the key from the app server's `authorized_keys`; delete test images from the registry; check for leftover volumes, public IPs and security group rules; keep a budget alert.
 - **Blameless review:** write four lines: what happened (a release passed every gate but crashed in the image), what the checks caught (the health check and the rollback), what they missed (a file not copied into the image), and one change for next time (a Test or Build step that runs the container and checks `/health` before Push).
 
 ### Check yourself
 
 - [ ] The first deploy log said `(was none)`; the upgrade said `(was <old tag>)`.
-- [ ] The broken release failed at Deploy, the old truck came back, and `/rooms` kept answering.
+- [ ] The broken release failed at Deploy, the old container came back, and `/rooms` kept answering.
 - [ ] You read the cause (`FileNotFoundError`) in the Jenkins log after adding the `docker logs` line.
 - [ ] A `git revert` brought a green, deployed fix.
 - [ ] Everything is cleaned up.
@@ -402,10 +402,10 @@ Next ticket:   ATITHI-032 AI apps and MLOps (Session 32)
 ## Final checklist for Session 31
 
 - [ ] Part A: protected `main`, `CODEOWNERS`, a pull request that cannot merge without review
-- [ ] Part B: tests pass (with `pytest.ini`), a non-root, healthy truck, a clean clone builds
-- [ ] Part C: a multibranch conveyor; `main` pushed a tagged truck, a branch did not; three drills read in the logs
+- [ ] Part B: tests pass (with `pytest.ini`), a non-root, healthy image, a clean clone builds
+- [ ] Part C: a multibranch pipeline; `main` pushed a tagged image, a branch did not; three drills read in the logs
 - [ ] Part D: first deploy, an upgrade, a broken release rolled back automatically, a `git revert` fix
-- [ ] Practice stack, keys and password file removed (or the buildings stopped and tokens revoked)
+- [ ] Practice stack, keys and password file removed (or the servers stopped and tokens revoked)
 
 ## If something goes wrong
 
@@ -414,16 +414,16 @@ Next ticket:   ATITHI-032 AI apps and MLOps (Session 32)
 | `ModuleNotFoundError: No module named 'app'` | No `pytest.ini` | Add `[pytest]` and `pythonpath = .` |
 | Scan crashes with `fatal error: fault` / `SIGBUS` on the first run | Two scans writing Trivy's database cache | Build again; or download the database once first |
 | Scan fails with many findings | Old or unpatched base image | Use a current base image and keep `apt-get upgrade -y`; read the Report Summary |
-| Push fails with `401 Unauthorized` | Wrong or expired depot credential | Fix the `ghcr` credential |
-| Deploy fails with `no basic auth credentials` | The app building is not logged in to the depot | `docker login` once on the app building |
+| Push fails with `401 Unauthorized` | Wrong or expired registry credential | Fix the `ghcr` credential |
+| Deploy fails with `no basic auth credentials` | The app server is not logged in to the registry | `docker login` once on the app server |
 | Deploy fails with `Host key verification failed` | First SSH connection, strict checking | Use `-o StrictHostKeyChecking=accept-new` or add the key to `known_hosts` |
 | Deploy fails at health check, cause unknown | The script removed the failed container | Add `docker logs --tail 20 "$NAME" \|\| true` before the removal |
-| The site is down after a deploy | No previous truck to roll back to (first deploy) | Fix and redeploy; keep the previous tag available |
+| The site is down after a deploy | No previous container to roll back to (first deploy) | Fix and redeploy; keep the previous tag available |
 | Jenkins hides part of a log line as `****` | The text equals a credential value | Expected; use a unique username |
 
 ## Real GitHub results (temporary public repository, deleted afterwards)
 
-- **The bell:** `/github-webhook/` works once the GitHub plugin is installed; a push started the build in about 11 seconds (details in the Session 18 guide, "Real webhook results").
+- **The webhook:** `/github-webhook/` works once the GitHub plugin is installed; a push started the build in about 11 seconds (details in the Session 18 guide, "Real webhook results").
 - **CODEOWNERS + branch protection** (`require_code_owner_reviews: true`, 1 approving review, required status check `jenkins/hook-build`, `strict: true`, `enforce_admins: false`): a pull request showed `mergeStateStatus BLOCKED`, `reviewDecision REVIEW_REQUIRED`.
   - **Approving your own pull request is refused:** `Review Can not approve your own pull request`. A one-person team therefore cannot get past a required review; use a second account, or the admin override.
   - `gh pr merge` without override: `the base branch policy prohibits the merge`.
@@ -447,4 +447,4 @@ Next ticket:   ATITHI-032 AI apps and MLOps (Session 32)
 
 ## What we did not test
 
-Part B and the whole conveyor ran in the Docker practice stack (Jenkins 2.580.2 LTS, a private registry with a password instead of GHCR, a Docker-in-Docker build machine and app building). The jobs and credentials were created through the Jenkins command line with the settings the browser forms would save; we did not click through the web pages. We did not run: GitHub's fork trust and Jenkins posting the real status (branch protection, `CODEOWNERS`, reviews, the bell and a required check were tested on a temporary repo), GHCR and its tokens, real cloud buildings and security groups, the staging, smoke test and approval stages, Prometheus and Grafana on the deployed app, rolling or blue-green deploys, or HTTPS. The practice app building runs its Docker engine inside a container, which is not how a real server works.
+Part B and the whole pipeline ran in the Docker practice stack (Jenkins 2.580.2 LTS, a private registry with a password instead of GHCR, a Docker-in-Docker build machine and app server). The jobs and credentials were created through the Jenkins command line with the settings the browser forms would save; we did not click through the web pages. We did not run: GitHub's fork trust and Jenkins posting the real status (branch protection, `CODEOWNERS`, reviews, the bell and a required check were tested on a temporary repo), GHCR and its tokens, real cloud VM and security groups, the staging, smoke test and approval stages, Prometheus and Grafana on the deployed app, rolling or blue-green deploys, or HTTPS. The practice app server runs its Docker engine inside a container, which is not how a real server works.

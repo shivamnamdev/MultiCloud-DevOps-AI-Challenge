@@ -2,7 +2,7 @@ pipeline {
   agent any
   options { timeout(time: 20, unit: 'MINUTES') }
   environment {
-    // Practice depot. For GitHub's depot use  'ghcr.io/YOUR_ORG'  and  docker login ghcr.io  below.
+    // Practice registry. For GitHub's registry use  'ghcr.io/YOUR_ORG'  and  docker login ghcr.io  below.
     REGISTRY = 'registry:5000/atithi'
     IMAGE    = "${REGISTRY}/rooms-service"
     TAG      = "${env.GIT_COMMIT.take(7)}"

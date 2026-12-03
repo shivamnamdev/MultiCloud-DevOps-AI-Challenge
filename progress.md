@@ -754,3 +754,12 @@
 - Diagram: `azure-translation` redrawn with a story key.
 - Re-timed: S30 46.8 minutes. Teleprompter text re-extracted; videos not rebuilt.
 - Still open: Sessions 31 onward (capstone, GitOps, AI, career) use v1 words; S31 says "campus main gate"; S31B's "site supervisor" clashes with systemd's shift supervisor.
+
+## 2026-12-03: version 2 story rolled out to the capstone module (Sessions 31 and 31B)
+- `SESSION-31_*/02_script.md` and `SESSION-31B_*/02_script.md` rewritten (v1 backups kept outside the repo): a story-only scene and an "Ab asli naam" decoder at the start of every episode, real names only in teaching and lab scenes, "Kahaani mein agla kadam" bridges, and a "Kahaani se asli naam" table in each handout.
+- Version 1 words removed: truck, depot, building, campus, wing, operations command, fit-out sheet, register, inspector for tests in teaching text. Session 31 no longer says "campus main gate": the guest's visit now follows the v2 order (DNS once and cached, roads, the main gate of Atithi's passages, marshal, door guard, stall, records office and warehouse, the reply back), with the control room as a watcher, not a step.
+- Clash fixed: Argo CD was the "site supervisor", which clashed with systemd's shift supervisor (S5). It is now the **site warden**. New 31B words: the warden's assignment card (Application), two lights (Sync, Health), two switches (prune, selfHeal), base orders and a section's page (Kustomize base and overlay), the warden's permit (AppProject), a template clerk (ApplicationSet). S31 adds only a deploy slip (`deploy.sh`, a script, so "slip" is right) and an owners list (`CODEOWNERS`).
+- Lab guides: prose and comments only; S31 lab file comments updated (compose, Dockerfiles, Jenkinsfiles, CODEOWNERS). Tested strings kept: the practice Jenkins message "Atithi practice foreman, capstone". In 31B one practice commit message changed from "rooms: first standing order" to "rooms: first manifests".
+- Diagrams: S31 renamed `capstone-pipeline` and redrawn with a story key; S31B redrawn with a story key; one 31B clip caption changed ("design" to "manifests"); the 31B clip is not re-rendered.
+- Re-timed: S31 48.8, S31B 49.8 minutes. Teleprompter text re-extracted; videos not rebuilt.
+- Still open: Sessions 32 to 34 (AI apps, AIOps and MCP, career) still use v1 words.

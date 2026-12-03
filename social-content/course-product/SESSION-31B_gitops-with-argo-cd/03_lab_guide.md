@@ -13,13 +13,13 @@ Starter files are in `lab_files/` next to this guide:
 ```
 lab_files/
   gitserver.yaml                  a tiny Git server inside the cluster (practice only)
-  config_repo/part_b/rooms/       the config vault for Part B: deployment.yaml, service.yaml
+  config_repo/part_b/rooms/       the config repo for Part B: deployment.yaml, service.yaml
   config_repo/part_c/             the same, split into base/ and overlays/dev, overlays/prod
   apps/                           the Argo CD objects: Application (manual, dev, prod), AppProject,
                                   ApplicationSet, and one Application that should be refused
 ```
 
-## Ticket ATITHI-031B: the vault is the truth
+## Ticket ATITHI-031B: Git is the truth
 
 **Client asks (Mrs. Mehta):** "Naya feature jaldi aaye, par site tootay nahi. Aur raat ko koi haath se kuch badal de to wo apne aap theek ho jaye."
 
@@ -31,7 +31,7 @@ lab_files/
 
 | Check | How | Expected |
 |---|---|---|
-| The app follows Git | the first sync | `Synced` and `Healthy`, two pods in the `atithi` wing |
+| The app follows Git | the first sync | `Synced` and `Healthy`, two pods in the `atithi` namespace |
 | Drift is noticed | scale by hand to 5 | `OutOfSync`; with `selfHeal` back to the Git value within seconds |
 | One commit, one environment | change the dev overlay | dev shows the new tag, prod keeps the old one |
 | A bad release is visible | a tag that does not exist | `Synced` but `Progressing`, one pod `ImagePullBackOff`, the old pods still serve |
@@ -42,9 +42,9 @@ The handover note is at the end, before the final cleanup.
 
 ---
 
-## Where does the config vault live?
+## Where does the config repo live?
 
-GitOps needs a Git repository that holds the Kubernetes manifests, the "config vault". You have two choices:
+GitOps needs a Git repository that holds the Kubernetes manifests, the "config repo". You have two choices:
 
 - **Option 1: the in-cluster Git server (tested, free, recommended).** `lab_files/gitserver.yaml` runs a small Git server inside your kind cluster, at `http://gitserver.default.svc/config.git`. No login. Practice only. It forgets everything if its pod restarts.
 - **Option 2: a GitHub repository `atithi-config`** as in the script. We did not test this path. Replace every `repoURL` and `sourceRepos` value in `lab_files/apps/` with your own repo URL, and make the repo public for now (private repos need credentials, which this lab does not cover).
@@ -142,7 +142,7 @@ Expected: a short confirmation from the first command, and `secret "argocd-initi
 
 **Goal:** make Git the source of truth, then see Argo CD put things back when someone changes the cluster by hand.
 
-### B1. Put the vault in Git
+### B1. Put the manifests in Git
 
 Open a second port-forward for the Git server (keep the Argo CD one running):
 
@@ -156,7 +156,7 @@ In a third terminal:
 mkdir atithi-config && cd atithi-config
 cp -R /path/to/lab_files/config_repo/part_b/rooms .
 git init -b main
-git add . && git commit -m "rooms: first standing order"
+git add . && git commit -m "rooms: first manifests"
 git remote add origin http://localhost:8081/config.git
 git push origin main
 git ls-remote origin
@@ -168,7 +168,7 @@ If the push says `rejected ... fetch first`, the Git server still holds an earli
 
 ### B2. The Application
 
-Look at `lab_files/apps/application-rooms.yaml`: one object answering three questions (which repo, revision and path; which cluster and wing; which project). There is no `automated` section yet, so syncing is manual.
+Look at `lab_files/apps/application-rooms.yaml`: one object answering three questions (which repo, revision and path; which cluster and namespace; which project). There is no `automated` section yet, so syncing is manual.
 
 ```bash
 kubectl apply -f lab_files/apps/application-rooms.yaml
@@ -183,7 +183,7 @@ argocd app get rooms
 kubectl -n atithi get pods
 ```
 
-Expected: `Phase: Succeeded`, then `Synced to main (...)` and `Healthy`, and two `rooms` pods `Running` in the `atithi` wing. `CreateNamespace=true` made the wing for you. Argo CD also labelled the objects: `kubectl -n atithi get deploy rooms -o jsonpath='{.metadata.annotations}'` contains `argocd.argoproj.io/tracking-id`.
+Expected: `Phase: Succeeded`, then `Synced to main (...)` and `Healthy`, and two `rooms` pods `Running` in the `atithi` namespace. `CreateNamespace=true` made the namespace for you. Argo CD also labelled the objects: `kubectl -n atithi get deploy rooms -o jsonpath='{.metadata.annotations}'` contains `argocd.argoproj.io/tracking-id`.
 
 ### B3. Change Git, then watch
 
@@ -256,7 +256,7 @@ Expected: the Service exists again, with an `AGE` of a couple of seconds.
 argocd app delete rooms --cascade -y
 ```
 
-Note: the `atithi` wing (namespace) is **not** deleted, because Argo CD only created it. Remove it yourself with `kubectl delete namespace atithi`.
+Note: the `atithi` namespace (namespace) is **not** deleted, because Argo CD only created it. Remove it yourself with `kubectl delete namespace atithi`.
 
 ---
 
@@ -273,7 +273,7 @@ cp -R /path/to/lab_files/config_repo/part_c/overlays .
 git add -A && git commit -m "restructure into base and overlays" && git push origin main
 ```
 
-You now have `base/` (Deployment, Service, `kustomization.yaml`), `overlays/dev` (1 replica, wing `atithi-dev`) and `overlays/prod` (3 replicas, wing `atithi-prod`). The images are `nginx`, so the overlay changes the image tag with `images: - name: nginx newTag: ...`. (In the script the image is named `rooms`; the idea is the same.)
+You now have `base/` (Deployment, Service, `kustomization.yaml`), `overlays/dev` (1 replica, namespace `atithi-dev`) and `overlays/prod` (3 replicas, namespace `atithi-prod`). The images are `nginx`, so the overlay changes the image tag with `images: - name: nginx newTag: ...`. (In the script the image is named `rooms`; the idea is the same.)
 
 ```bash
 kubectl apply -f lab_files/apps/application-dev.yaml -f lab_files/apps/application-prod.yaml
@@ -421,7 +421,7 @@ Clean up: `kubectl delete -f shop.yaml`.
 
 ### D1. A project with limits
 
-Look at `lab_files/apps/appproject.yaml`: allowed repo, allowed wings `atithi-*`, and an empty `clusterResourceWhitelist` (no cluster-wide objects).
+Look at `lab_files/apps/appproject.yaml`: allowed repo, allowed namespaces `atithi-*`, and an empty `clusterResourceWhitelist` (no cluster-wide objects).
 
 ```bash
 kubectl apply -f lab_files/apps/appproject.yaml
@@ -503,7 +503,7 @@ Reach it:      port-forward to the Argo CD UI; the argocd CLI
 Behaviour:     Git is the truth: hand edits are undone with selfHeal; rollback is a git revert
 Cost running:  free (Docker on your laptop)
 Undo:          kind delete cluster --name argo (the practice Git server goes with it)
-Known gaps:    practice Git server only, secrets must never be stored in the vault (sealed or external secrets are the next step), blue-green and canary are only a short optional lab, not wired into Argo CD
+Known gaps:    practice Git server only, secrets must never be stored in Git (sealed or external secrets are the next step), blue-green and canary are only a short optional lab, not wired into Argo CD
 Next ticket:   none (optional bonus); the main line continues with ATITHI-031 the capstone
 ```
 
@@ -530,4 +530,4 @@ Next ticket:   none (optional bonus); the main line continues with ATITHI-031 th
 
 ## What we did not test
 
-Everything above ran on a local kind cluster with an in-cluster Git server (Option 1). We did not run: a GitHub-hosted config repo (Option 2), `prune` removing a manifest deleted from Git (documented Argo CD behaviour, stated in the script), webhooks, SSO, private-repo credentials or deploy keys, the secrets tools (Sealed Secrets, External Secrets, SOPS), a cloud cluster, Argo Rollouts, Flux, or the capstone's Jenkins stage that updates the vault (only its `sed`, commit and push lines were run).
+Everything above ran on a local kind cluster with an in-cluster Git server (Option 1). We did not run: a GitHub-hosted config repo (Option 2), `prune` removing a manifest deleted from Git (documented Argo CD behaviour, stated in the script), webhooks, SSO, private-repo credentials or deploy keys, the secrets tools (Sealed Secrets, External Secrets, SOPS), a cloud cluster, Argo Rollouts, Flux, or the capstone's Jenkins stage that updates the Git repo (only its `sed`, commit and push lines were run).

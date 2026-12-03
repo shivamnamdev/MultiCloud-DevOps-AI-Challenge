@@ -285,7 +285,9 @@ Linux users versus IAM users now make sense: one is the **event team** inside a 
 | PV, PVC, StorageClass | A storeroom from the landlord; the stall's request form for one; the list of storeroom types |
 | Ingress controller, NetworkPolicy, ServiceAccount / Role | The staff behind the concierge's desk; intercom rules (enforced only if the switchboard supports them); the stall's identity badge and the coordinator's permission list pinned to it |
 | Helm | A franchise kit: one command sets up a full set of stalls from a settings form |
-| GitOps, Argo CD | A **site supervisor** who lives at the expo and, every few minutes, compares the standing orders kept in the **config vault** (a Git repo of manifests) with what is really there, and fixes any difference. Rolling back means putting back an older page in the vault |
+| GitOps, Argo CD | A **site warden** who lives at the expo and, every few minutes, compares the standing orders kept in the **config vault** (a Git repo of manifests) with what is really there, and fixes any difference (not "supervisor": the shift supervisor is systemd, Session 5). Rolling back means a correction entry in the config vault |
+| Application, Sync / Health, `prune` / `selfHeal` | The warden's assignment card; two lights, "vault jaisa?" and "theek chal raha?"; two switches, "remove what the vault removed" and "undo hand changes" |
+| Kustomize base / overlay, AppProject, ApplicationSet | Base orders and each section's page of changes; the warden's permit; a template clerk that writes many cards |
 | GKE / EKS / AKS | The landlord runs the expo coordinator for you |
 | Prometheus, exporters | The **meter reader** who walks to every meter every few seconds (not "inspector": tests and SAST are inspectors, Sessions 17 and 20); meters fitted beside things that cannot speak |
 | ServiceMonitor, kube-state-metrics, blackbox probe | A note of which extensions to read (needs the kit's tag); the clerk who counts the coordinator's orders; a mystery guest from outside |

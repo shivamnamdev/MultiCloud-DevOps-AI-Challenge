@@ -1,4 +1,4 @@
-// The same conveyor with a Deploy station added after Push. Copy it over Jenkinsfile for Part D.
+// The same pipeline with a Deploy stage added after Push. Copy it over Jenkinsfile for Part D.
 pipeline {
   agent any
   options { timeout(time: 20, unit: 'MINUTES') }
@@ -30,7 +30,7 @@ pipeline {
       when { branch 'main' }
       steps {
         sshagent(['app-server-key']) {
-          // accept-new: trust the building's host key the first time (a build cannot answer a prompt)
+          // accept-new: trust the server's host key the first time (a build cannot answer a prompt)
           sh 'ssh -o StrictHostKeyChecking=accept-new ubuntu@app "bash -s" -- "$IMAGE:$TAG" < deploy/deploy.sh'
         }
       }

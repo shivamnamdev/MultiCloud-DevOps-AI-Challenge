@@ -206,9 +206,9 @@ d.note(24, 730, "Run for real on a new Azure free account (Central India). Not t
 d.save(B + "SESSION-30_azure-and-azure-devops/diagrams/azure-translation.svg")
 
 # ---------- S31
-d = Diagram(1100, 660, "The capstone: one conveyor from pull request to production (Session 31)",
+d = Diagram(1100, 750, "The capstone: one pipeline from pull request to production (Session 31)",
             "A change must be reviewed and tested, then built, scanned, pushed and deployed. A failure at any gate stops it.")
-flow(d, 90, [("Pull request", "reviewed", "blue"), ("Test", "must pass", "green"), ("Build", "the truck", "green"),
+flow(d, 90, [("Pull request", "reviewed", "blue"), ("Test", "must pass", "green"), ("Build", "the image", "green"),
              ("Scan", "bad base image fails", "orange"), ("Push", "needs the credential", "purple")], w=170, gap=45)
 d.card(24, 210, 330, 64, "Deploy", "new version, then a health loop", "green")
 d.arrow([(949, 154), (949, 190), (189, 190), (189, 210)], "")
@@ -225,18 +225,20 @@ d.note(596, 382, "continuous-integration/jenkins/branch on the branch.")
 d.note(596, 416, "A fixed test turns the PR CLEAN.")
 d.note(596, 442, "Two branches scanned at once the first time: a known trap.")
 d.note(24, 560, "Result: change /rooms, open a PR, get a review, merge, and the app shows the new data.")
-d.note(24, 620, "Ran in the Docker practice stack: Jenkins 2.580.2 LTS, a private registry with a password (not GHCR), a Docker-in-Docker build machine. GitHub parts used a temporary public repo.", "#8a94a3")
-d.save(B + "SESSION-31_capstone-cicd-pipeline/diagrams/capstone-conveyor.svg")
+story_key(d, 600, ["grand opening -> capstone   ·   review request, chief architect, green light, lock on the master, bell -> pull request, reviewer, required check, branch protection, webhook",
+                   "foreman's conveyor -> Jenkins pipeline   ·   X-ray, supplier's catalogue -> Trivy, registry   ·   deploy slip, knock at the open sign -> deploy.sh, /health loop   ·   slip's swap -> rollback"])
+d.note(24, 710, "Ran in the Docker practice stack: Jenkins 2.580.2 LTS, a private registry with a password (not GHCR), a Docker-in-Docker build machine. GitHub parts used a temporary public repo.", "#8a94a3")
+d.save(B + "SESSION-31_capstone-cicd-pipeline/diagrams/capstone-pipeline.svg")
 
 # ---------- S31B
-d = Diagram(1100, 660, "Git is the truth: GitOps with Argo CD (Session 31B)",
+d = Diagram(1100, 750, "Git is the truth: GitOps with Argo CD (Session 31B)",
             "The cluster follows Git. Change Git and the cluster changes; change the cluster by hand and Argo CD puts it back.")
 d.step(0, "In GitOps, Git is the truth. The cluster follows it, and nobody pushes to the cluster by hand.")
-d.step(1, "A Git repo holds the design: a base, plus a dev overlay and a prod overlay.")
+d.step(1, "A Git repo holds the manifests: a base, plus a dev overlay and a prod overlay.")
 d.card(24, 110, 260, 70, "Git repo", "base + dev and prod overlays", "purple")
 d.step(2, "Argo CD watches Git and syncs the cluster to match it. The first sync is Synced and Healthy.")
 d.card(344, 110, 200, 70, "Argo CD", "watches Git", "blue")
-d.card(604, 110, 240, 70, "Cluster", "dev and prod wings", "green")
+d.card(604, 110, 240, 70, "Cluster", "dev and prod namespaces", "green")
 d.arrow([(344, 145), (284, 145)], "watch", lx=314, ly=145)
 d.arrow([(544, 145), (604, 145)], "sync")
 d.step(3, "Someone scales to 5 by hand. Argo CD sees OutOfSync, and with self-heal puts it back to the Git value in seconds.")
@@ -256,7 +258,9 @@ d.note(596, 362, "argocd app rollback is refused while auto-sync is on.", keep=T
 d.step(7, "Guard rails: a project limits where an Application may deploy. One aimed at kube-system was refused.")
 d.zone(24, 480, 1052, 90, "Guard rails", "purple")
 d.note(44, 530, "A project limits where an Application may deploy: one aimed at kube-system was refused. One file can hold many Applications.", keep=True)
-d.note(24, 620, "Ran on a local kind cluster with an in-cluster Git server. Not run: a GitHub-hosted config repo, prune, webhooks, SSO. Blue-green and canary: plain Kubernetes only.", "#8a94a3")
+story_key(d, 600, ["site warden -> Argo CD   ·   config vault -> config repo   ·   \"vault jaisa?\" and \"theek chal raha?\" lights -> Sync Status, Health Status   ·   two switches -> prune, selfHeal",
+                   "base orders, a section's page -> Kustomize base, overlay   ·   correction entry -> git revert   ·   the warden's permit -> AppProject   ·   template clerk -> ApplicationSet"])
+d.note(24, 710, "Ran on a local kind cluster with an in-cluster Git server. Not run: a GitHub-hosted config repo, prune, webhooks, SSO. Blue-green and canary: plain Kubernetes only.", "#8a94a3")
 d.save(B + "SESSION-31B_gitops-with-argo-cd/diagrams/gitops-argo.svg")
 if "--movie" in sys.argv:
     print("s31b", d.movie(B + "SESSION-31B_gitops-with-argo-cd/diagrams/clip-gitops-argo", step_dur=3.8, crop_h=585))
