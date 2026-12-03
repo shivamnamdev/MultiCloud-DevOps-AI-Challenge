@@ -2,71 +2,73 @@
 
 *Extracted word-for-word from `02_script.md` by `tools/teleprompter/extract.py` (voiceover prose only; [VISUAL] directives, code fences and metadata removed; markdown stripped). If you edit spoken text, edit the script first, then re-run extraction. `teleprompter/` videos are built from this file.*
 
-**Spoken words:** ~2,516 · **Episodes:** 4
+**Spoken words:** ~2,948 · **Episodes:** 4
 
 ---
 
 # EPISODE 1: Linux kyun?
 
-## Har Server ka Ek Hi Raaz
+## Khaali Hall aur Event Team (sirf kahaani)
 
-Session 1 mein Atithi Hotels ne tay kiya tha ki building landlord se kiraye par lenge. Aaj us pehli building ki chaabi milti hai. Par building khaali hai. Use chalane ke liye andar ek management system chahiye: staff, kamre, taale, logbooks. Wo management system Linux hai. AWS ke servers, Google ke servers, Kubernetes ke nodes, Docker ke containers: inke andar zyadatar ek hi cheez chal rahi hai, Linux. Agar aap DevOps seekhna chahte ho, to Linux seekhna optional nahi hai. Achhi baat ye hai ki Linux ko rat ke nahi, samajh ke seekhna hai. Is session ke baad aap kisi bhi Linux server mein jaakar ghabraoge nahi.
+Session 1 mein tay hua tha ki Atithi Hotels apni building nahi banayega. Landlord se zaroorat ke hisaab se hall book karega. Aaj pehla hall book ho gaya. Par khaali hall kuch nahi karta. Na lights ka control, na saaman rakhne ki jagah, na koi niyam. Isliye har hall ke saath ek event team aati hai. Ye team Atithi ki apni nahi hai. Ye ek bahari event company ki team hai, jo hall ke andar sab kuch chalati hai: kaun andar aayega, saaman kahan rakha jaayega, aur roz ka hisaab kis logbook mein likha jaayega. Hall book karte waqt hi chunna padta hai ki kaun si company ki team aayegi. Jab tak team nahi aati, hall sirf chaar deewarein hai. Is session ke baad aap is team ke saath itne aaraam se kaam karoge ki kisi bhi hall mein jaao, ghabraoge nahi.
 
-## Kernel aur Shell: Management Office aur Instruction Desk
+## Control Office aur Instruction Desk (sirf kahaani)
 
-Atithi ki building socho. Bijli, paani aur lift ki machines ko koi seedha haath nahi lagata. Unhe ek core management office control karta hai: ye kernel hai. Aur aap us office tak apni baat ek instruction desk ke through pahunchate ho: ye shell hai. Aap desk par instruction dete ho, jaise ls. Desk use management office tak bhejta hai, aur kernel hardware se kaam karwa kar jawab wapas karta hai. Kernel Linux ka dil hai: memory, CPU, disk aur process, sab wahi sambhalta hai. Shell wo program hai jo aapki commands ko kernel tak pahunchata hai, jaise Bash.
+Ab hall ke andar chalte hain. Bijli, lights, AC aur store ki machinery ko koi seedha haath nahi lagata. Unhe team ka core control office chalata hai. Aap Atithi ke engineer ho, aur is hall mein aapka role duty manager ka hai. Aap control office mein ghuskar switch nahi dabaate. Aap ek instruction desk par apni baat likhte ho. Desk us baat ko control office tak pahunchata hai, control office machinery se kaam karwata hai, aur jawab wapas desk par aata hai. Team ka ek manager bhi hai, jiske paas master key hai; uski poori kahaani agle session mein. Aur event companies ek nahi, kai hain. Sabka control office lagbhag ek jaisa hai, par har company ka saaman mangwane ka apna catalogue aur apna tareeka hai. Ek company ka kaam seekh liya, to doosri company mein catalogue badalta hai, kaam ka dhancha nahi. Ab ye kahaani asli naamon mein kholte hain.
 
-## Distributions aur Open Source
+## Ab Asli Naam: Linux, Kernel, Shell aur Distributions
 
-Linux sirf kernel hai. Uske saath tools aur package manager jod kar jo poora system banta hai, use distribution kehte hain. Debian family mein Ubuntu hai, jo apt use karta hai. Red Hat family mein RHEL aur Rocky jaise distros hain, jo dnf ya yum use karte hain. Alpine bahut chhota hota hai aur containers mein aam hai. Amazon Linux AWS ke liye bana hai. Concept sab mein ek jaise hain; fark mostly package manager aur kuch paths ka hota hai. Ye sab open source hai, to koi bhi code padh sakta hai.
+Hall asal mein ek VM hai, cloud ki virtual machine. Event team us VM ka operating system hai, aur cloud mein zyadatar wo Linux hota hai. AWS ke servers, Google ke servers, Kubernetes ke nodes, Docker ke containers: inke andar zyadatar Linux chal raha hai. Isliye DevOps mein Linux optional nahi hai. Core control office kernel hai. Memory, CPU, disk aur processes wahi sambhalta hai, aur hardware se seedhi baat sirf wahi karta hai. Instruction desk shell hai, jaise Bash. Aap ls likhte ho, shell use kernel tak pahunchata hai, aur nateeja aapko dikhata hai. Master key wala manager root user hai. Alag event companies distributions hain. Linux asal mein sirf kernel hai; usme tools aur ek package manager jodkar jo poora system banta hai, use distribution kehte hain. Debian family mein Ubuntu hai, jo apt use karta hai. Red Hat family mein RHEL, Rocky aur Fedora hain, jo dnf ya purana yum use karte hain. Alpine bahut chhota hai aur containers mein aam hai. Amazon Linux AWS ke liye bana hai. Concepts sab mein ek jaise hain; fark mostly package manager aur kuch paths ka hai. Jaise hall book karte waqt team chunte ho, waise VM banate waqt ek image chunte ho, aur wahi tay karti hai ki kaun sa distribution chalega. Ye sab open source hai, to koi bhi code padh sakta hai. Interview mein poochha jaaye ki kernel aur shell mein kya fark hai, to jawab: kernel hardware aur processes sambhalta hai, shell user ki commands kernel tak le jaata hai.
 
 ## Command ka Dhancha aur Madad Kahan Milti Hai
 
-Terminal kholte hi ek line dikhti hai, jaise asha@atithi-web1:~. Usme user ka naam, building ka naam, abhi aap kahan ho, ~ matlab home, aur aakhir mein . Dollar ka matlab hai aap normal staff ho. Agar # dikhe, to aap general manager, yaani root ho, aur har galti bhaari padti hai. Har command ka dhancha ek hi hota hai: command, option, argument. ls -l /etc: ls kaam hai, -l kaam ka tareeka, /etc kis par. Chhote options ek saath likh sakte ho, jaise -la. Ab sabse zaroori aadat: madad kahan milti hai. ls --help chhota summary deta hai. man ls poora manual, jisse q dabakar nikalte ho. Tab key naam poora kar deti hai. Upar ka arrow pichhli command laata hai, history poori list, aur Ctrl+R se purani command ka koi hissa type karke use dhoondh lo. Command atak jaaye to Ctrl+C. Ye chhoti aadatein hi Linux par tez banati hain, aur Session 2 ka assistant bhi yahin kaam aata hai: use poocho ki ye command kya karti hai, phir man se jaanch lo.
+Terminal kholte hi ek line dikhti hai, jaise asha@atithi-web1:~. Usme user ka naam, machine ka naam yaani hostname, abhi aap kis directory mein ho, ~ matlab home, aur aakhir mein . Dollar ka matlab hai aap normal user ho. Agar # dikhe, to aap root ho, aur har galti bhaari padti hai. Har command ka dhancha ek hi hota hai: command, option, argument. ls -l /etc: ls kaam hai, -l kaam ka tareeka, /etc kis par. Chhote options ek saath likh sakte ho, jaise -la. Ab sabse zaroori aadat: madad kahan milti hai. ls --help chhota summary deta hai. man ls poora manual, jisse q dabakar nikalte ho. Tab key naam poora kar deti hai. Upar ka arrow pichhli command laata hai, history poori list, aur Ctrl+R se purani command ka koi hissa type karke use dhoondh lo. Command atak jaaye to Ctrl+C. Ye chhoti aadatein hi Linux par tez banati hain, aur Session 2 ka assistant bhi yahin kaam aata hai: use poocho ki ye command kya karti hai, phir man se jaanch lo.
 
 ## Apna Practice Ground: Teen Raaste
 
-Practice ke liye Linux chahiye, aur teen raaste hain. Ek: cloud ki VM, yaani asli kiraye ki building. Isse AWS ya GCP ke free tier se le sakte ho, par free offers ke rules badalte rehte hain aur building ghante ke hisaab se bill karti hai, isliye lab ke baad band karna ya hatana yaad rakho. Do: laptop par VM, jaise VirtualBox ya UTM, jo bilkul free hai aur internet ke bina bhi chalti hai. Teen: Windows par WSL, jo ek asli Linux ka hissa deta hai. Mac ka terminal Linux ka kareebi rishtedaar hai, par bilkul wahi nahi: kuch commands ke options alag hain. Isliye is course ke labs ke liye ek Ubuntu VM lo. Teeno raaste theek hain, par ek rakhna, aur uska ek snapshot ya notes rakhna, taaki beech mein bigad jaaye to wapas aa sako.
+Practice ke liye Linux chahiye, aur teen raaste hain. Ek: cloud ki VM. Isse AWS ya GCP ke free tier se le sakte ho, par free offers ke rules badalte rehte hain aur VM ghante ke hisaab se bill hoti hai, isliye lab ke baad band karna ya hatana yaad rakho. Do: laptop par VM, jaise VirtualBox ya UTM, jo bilkul free hai aur internet ke bina bhi chalti hai. Teen: Windows par WSL, jo ek asli Linux ka hissa deta hai. Mac ka terminal Linux ka kareebi rishtedaar hai, par bilkul wahi nahi: kuch commands ke options alag hain. Isliye is course ke labs ke liye ek Ubuntu VM lo. Teeno raaste theek hain, par ek rakhna, aur uska ek snapshot ya notes rakhna, taaki beech mein bigad jaaye to wapas aa sako.
 
 ## Lab: Pehli Command
 
-Lab. Terminal kholo, yaani instruction desk par aao. whoami batata hai aap kaun ho. hostname machine ka naam, yaani is building ka naam. uname -a kernel ki jaankari. cat /etc/os-release batata hai kaun sa distribution aur version chal raha hai. Phir ls --help aur man ls kholkar dekho. Ye chaaron commands har naye server par sabse pehle chalte hain, kyunki kisi bhi machine par kaam karne se pehle pata hona chahiye ki aap kahan ho. Screenshot lo aur apni notebook mein output likh lo.
+Lab. Terminal kholo. whoami batata hai aap kaun ho. hostname machine ka naam. uname -a kernel ki jaankari. cat /etc/os-release batata hai kaun sa distribution aur version chal raha hai. Phir ls --help aur man ls kholkar dekho. Ye chaaron commands har naye server par sabse pehle chalte hain, kyunki kisi bhi machine par kaam karne se pehle pata hona chahiye ki aap kahan ho. Screenshot lo aur apni notebook mein output likh lo.
+
+Is session ka ticket, ATITHI-003. Mrs. Mehta kehti hain: "Pehla Linux server mil gaya hai. Mujhe bharosa chahiye ki aap isme ghoom-phir sakte ho, kaam ki cheezein dhoondh sakte ho, aur galti se kuch mita nahi doge." Done when: demo folder bane, cp aur cp -i ka fark tumne dekha ho, naam mein space wali galti samajh aaye, aur log mein se do ERROR wali line grep, sort aur uniq se nikle. Ant mein handover note likhna: abhi asli VM par nahi, container mein kiya hai, ye gap likh dena.
 
 ## Recap aur Bridge
 
-Recap: Linux cloud ka base hai, kernel yaani management office hardware sambhalta hai, shell yaani instruction desk aapki baat kernel tak le jaata hai, aur distributions alag packaging hain. Aur ab aapke paas command ka dhancha, madad ke teen tareeke, aur ek practice ground bhi hai. Ab is building ka naksha chahiye. Linux ka filesystem Windows se bilkul alag dikhta hai, aur agla episode usi ka naksha hai.
+Recap: Linux cloud ka base hai. Kernel hardware aur processes sambhalta hai, shell aapki commands kernel tak le jaata hai, aur distributions ek hi kernel ki alag packaging hain. Aur ab aapke paas command ka dhancha, madad ke teen tareeke, aur ek practice ground bhi hai. Ab is machine ka naksha chahiye. Linux ka filesystem Windows se bilkul alag dikhta hai, aur agla episode usi ka naksha hai.
 
 ---
 
 # EPISODE 2: Filesystem ka Naksha
 
-## C Drive Kahan Hai?
+## Team ki Ek Master Almari (sirf kahaani)
 
-Windows mein C drive, D drive hote hain. Linux mein koi drive letter nahi. Atithi ki building ki tarah, yahan ek hi main lobby hai, aur har corridor wahin se shuru hota hai. Us lobby ko / kehte hain, root. Har file, har folder, har device, usi se nikalti ek shaakha hai. Is building mein kamra yaani directory, aur kamre ke andar ki almari yaani file. Is naksha ko samajh liya to server par kuch bhi dhoondhna aasaan ho jata hai.
+Event team apna saara kaam ek hi jagah se chalati hai: ek master almari. Do almariyan nahi, alag alag godown nahi. Sab kuch isi ek almari mein hai, folder ke andar folder, aur aakhir mein kaagaz. Almari kholo to sabse pehle kuch bade folders dikhte hain. Team ke har member ka ek personal folder. Ek rulebook folder, jahan har kaam ke niyam likhe hain. Ek logbook folder, jahan roz ka hisaab likha jaata hai. Ek tools folder, jahan kaam ke auzaar rakhe hain. Ek lost-and-found tray, jahan cheezein thodi der ke liye rakhi jaati hain. Manager ka apna alag folder. Ek switch panel, jisse hall ke equipment tak baat pahunchti hai. Aur ek live status board, jo kaagaz nahi hai: wo us pal ka haal dikhata hai. Team ka niyam seedha hai. Kuch kharab ho to logbook dekho. Koi setting badalni ho to rulebook.
 
-## Zaroori Directories ka Tour
+## Ab Asli Naam: / se Shuru Hone Wala Filesystem
 
-Building ka tour karte hain. /home staff quarters hain: har user ka apna kamra aur apni files. /etc admin office hai, jahan saari rulebooks rakhi hain, yaani configuration files. /var mein badalne wala data rehta hai, aur uske andar /var/log logbook room hai. /usr/bin tool room hai, jahan commands ke programs rakhe hain, aur /bin uska shortcut. /tmp lost-and-found hai, temporary files ke liye. /root general manager ka cabin, yaani root user ka home. /dev equipment room, jahan devices ki files hain. /proc ek live status board hai, ek virtual jagah jahan kernel running processes ki jaankari dikhata hai. Rule of thumb: kuch kharab ho to logbook room dekho, /var/log, aur settings ke liye admin office, /etc.
+Windows mein C drive, D drive hote hain. Linux mein koi drive letter nahi. Master almari Linux ka root directory hai, jise / likhte hain. Har file, har directory, har disk aur device usi / ke neeche kahin judta hai. Folder ko Linux mein directory kehte hain, aur kaagaz file hai. Ab har folder ka asli path. Personal folders /home hain, jaise /home/asha. Rulebook folder /etc hai, jahan configuration files rehti hain. Logbook folder /var/log hai; /var mein wo data rehta hai jo badalta rehta hai. Tools folder /usr/bin hai, jahan commands ke programs hain, aur /bin usi ka shortcut. Lost-and-found tray /tmp hai, temporary files ke liye. Manager ka folder /root hai, yaani root user ka home. Ise / mat samajh lena: dono alag cheezein hain, bas naam milta hai. Switch panel /dev hai, jahan devices files ki shakal mein dikhte hain. Aur live status board /proc hai: disk par koi asli file nahi, kernel wahan us pal ki processes ki jaankari dikhata hai. Rule of thumb: kuch kharab ho to /var/log, setting badalni ho to /etc.
 
 ## Absolute vs Relative Path, aur Special Symbols
 
-Path do tarah ke hote hain. Absolute path / se shuru hota hai, yaani main lobby se poora raasta, jaise /home/asha/projects. Relative path wahan se shuru hota hai jahan aap abhi khade ho, jaise projects/app. Teen symbols yaad rakho. Ek dot matlab yahin ki directory. Do dots matlab ek level upar. Aur ~ matlab aapka home directory. Aur ek zaroori baat: Linux case-sensitive hai, to App aur app do alag cheezein hain.
+Path do tarah ke hote hain. Absolute path / se shuru hota hai, yaani root se poora raasta, jaise /home/asha/projects. Relative path wahan se shuru hota hai jahan aap abhi khade ho, jaise projects/app. Teen symbols yaad rakho. Ek dot matlab yahin ki directory. Do dots matlab ek level upar. Aur ~ matlab aapka home directory. Aur ek zaroori baat: Linux case-sensitive hai, to App aur app do alag cheezein hain.
 
 ## ls -l ko Padhna: Type, Size aur Shortcut
 
-ls sirf naam dikhata hai. ls -l poori kahani. Har line ka pehla akshar batata hai ki ye kya hai: - normal file, d directory yaani kamra, l link yaani shortcut, c device. Phir nau akshar permissions ke, jo agle session mein padhenge. Phir owner aur group, size, tareekh aur naam. ls -lh size ko 4.0K ya 1.2M jaisa padhne layak banata hai. ls -a chhupi files dikhata hai, jinka naam dot se shuru hota hai, jaise .bashrc. Ek chhoti hairat: naye distributions mein ls -l / par bin -> usr/bin dikhta hai. Matlab /bin asli kamra nahi, /usr/bin ka shortcut hai, aur tir ke baad wahi asli cheez hai. Isliye tool room ek hi hai, bas do darwaze.
+ls sirf naam dikhata hai. ls -l poori kahani. Har line ka pehla akshar batata hai ki ye kya hai: - normal file, d directory, l link yaani shortcut, c device. Phir nau akshar permissions ke, jo agle session mein padhenge. Phir owner aur group, size, tareekh aur naam. ls -lh size ko 4.0K ya 1.2M jaisa padhne layak banata hai. ls -a chhupi files dikhata hai, jinka naam dot se shuru hota hai, jaise .bashrc. Ek chhoti hairat: naye distributions mein ls -l / par bin -> usr/bin dikhta hai. Matlab /bin asli directory nahi, /usr/bin ka shortcut hai, aur tir ke baad wahi asli cheez hai. Programs ki jagah ek hi hai, bas naam do.
 
-## Baaki Kamre: /opt, /srv, /mnt aur /boot
+## Baaki Directories: /opt, /srv, /mnt aur /boot
 
-Floor plan ke kuch aur kamre, jo server par roz milte hain. /opt bahari contractors ka saaman: wo software jo distribution ka hissa nahi, jaise koi bada vendor ka package. /usr/local mein wo tools jo aapne khud lagaye. /srv mein wo data jo building guests ko parosti hai, jaise web ki files. /mnt ek asthayi darwaza hai, jisse doosra disk jod kar dekhte hain; Session 5B mein disk ka poora kaam aayega. /boot mein kernel aur subah ki opening routine ki files hain, aur usse tab tak mat chhedo jab tak pata na ho. Ye sab ek hi rule ka nateeja hai: har cheez ki ek jagah, taaki naya admin bhi pehchaan le.
+/ ke neeche kuch aur directories, jo server par roz milti hain. /opt mein wo software jo distribution ka hissa nahi, jaise kisi bade vendor ka package. /usr/local mein wo tools jo aapne khud lagaye. /srv mein wo data jo ye server bahar serve karta hai, jaise web ki files. /mnt ek khaali jagah hai jahan doosra disk kuch der ke liye jodte hain, yaani mount karte hain; Session 5B mein disk ka poora kaam aayega. /boot mein kernel aur boot ki files hain, aur usse tab tak mat chhedo jab tak pata na ho. Ye sab ek hi rule ka nateeja hai: har cheez ki ek tay jagah, taaki naya admin bhi pehchaan le.
 
-## Lab: Building mein Ghoomo
+## Lab: Filesystem mein Ghoomo
 
-Lab: pwd se current jagah dekho. ls -l / se main lobby ke saare darwaze, yaani root ke andar ke folders. cd /var/log karo aur ls chalao, ye wahi logbook room hai jahan system ke logs milte hain. cd ~ se home par wapas. cd .. se ek level upar, aur cd - se pichli jagah par. Ab apne hi haath se /etc mein jaakar ls chalao. Aapko admin office ki rulebooks dikhengi. Phir ls -l / chalao aur bin -> usr/bin wali line dhoondho, ls -la ~ se chhupi files dekho, aur ls -lh /var/log mein sabse badi file ka size padho. Dhyaan: abhi kuch badalna nahi hai, sirf dekhna hai.
+Lab: pwd se current directory dekho. ls -l / se root ke andar ki saari directories. cd /var/log karo aur ls chalao: yahan system ke logs milte hain. cd ~ se home par wapas. cd .. se ek level upar, aur cd - se pichli jagah par. Ab apne hi haath se /etc mein jaakar ls chalao. Aapko configuration files dikhengi. Phir ls -l / chalao aur bin -> usr/bin wali line dhoondho, ls -la ~ se chhupi files dekho, aur ls -lh /var/log mein sabse badi file ka size padho. Dhyaan: abhi kuch badalna nahi hai, sirf dekhna hai.
 
 ## Recap aur Bridge
 
-Recap: ek building, ek main lobby, sab kuch / se shuru. Config admin office mein, /etc, aur logs logbook room mein, /var/log. Navigation aa gayi. Ab files banana, copy karna, hatana aur dhoondhna seekhte hain, aur wo bhi safely.
+Recap: ek hi tree, sab kuch / se shuru. Config /etc mein, logs /var/log mein, aur /root alag hai / se. Navigation aa gayi. Ab files banana, copy karna, hatana aur dhoondhna seekhte hain, aur wo bhi safely.
 
 ---
 
@@ -78,7 +80,7 @@ Linux mein delete ka koi recycle bin nahi hota. Isliye ye episode commands sikha
 
 ## Banana, Copy, Move, Delete
 
-mkdir naya kamra banata hai, yaani folder. touch ek khaali almari, yaani khaali file. cp source dest copy karta hai, folder ke liye cp -r. mv move karta hai aur rename bhi, kyunki rename bas ek move hai. rm file hatata hai, aur rm -r folder ko andar ki cheezon ke saath. Safe aadat: pehle ls se dekho kya hatane wale ho, aur seekhte waqt rm -i ka use karo, jo har delete se pehle poochta hai.
+mkdir nayi directory banata hai. touch ek khaali file. cp source dest copy karta hai, directory ke liye cp -r. mv move karta hai aur rename bhi, kyunki rename bas ek move hai. rm file hatata hai, aur rm -r directory ko andar ki cheezon ke saath. Safe aadat: pehle ls se dekho kya hatane wale ho, aur seekhte waqt rm -i ka use karo, jo har delete se pehle poochta hai.
 
 ## Overwrite ka Jaal: cp aur mv
 
@@ -106,7 +108,7 @@ Recap: mkdir, touch, cp, mv, rm, find, which, wildcard aur nano. Overwrite ka ja
 
 ## Log File mein Ek Line Dhoondho
 
-Atithi ki booking site har guest ki request logbook mein likhti hai, aur jab rooms page dheemi chalti hai, to pehla sawaal wahi hota hai ki logbook mein kya likha hai. Building ke logbook room mein ek lakh lines ki log file hai, aur usme ek error ki line dhoondhni hai. Notepad mein khol ke scroll karoge? Linux ne text ko ek power tool bana diya hai. Aaj hum seekhenge cat, less, head, tail, grep, aur sabse zaroori idea: pipe.
+Atithi ki booking site har request ko log file mein likhti hai, aur jab search page dheemi chalti hai, to pehla sawaal wahi hota hai ki log mein kya likha hai. /var/log mein ek lakh lines ki file hai, aur usme ek error ki line dhoondhni hai. Notepad mein khol ke scroll karoge? Linux ne text ko ek power tool bana diya hai. Aaj hum seekhenge cat, less, head, tail, grep, aur sabse zaroori idea: pipe.
 
 ## Padhne ke Tools
 
@@ -122,8 +124,8 @@ Output sirf screen par kyun? > output ko file mein likhta hai, par purani file m
 
 ## Lab: Apni Linux VM aur Log Analysis
 
-Lab. Ek Linux VM lo, VirtualBox ya cloud ki free-tier, yaani apni pehli building. Uspar SSH karo. SSH is building ka staff entrance hai: staff isi darwaze se andar aata hai. Pehli baar Linux poochega ki is machine ki pehchaan par bharosa hai ya nahi, aur yes likhne par wo use yaad rakh leta hai. Chaabiyon ka poora kaam agle session mein hai. Ek sample log banao: printf "INFO start\nERROR db timeout\nERROR db timeout\nWARN slow\n" > app.log. Ab grep ERROR app.log | sort | uniq -c chalao, aur dekho ki "db timeout" do baar aaya hai. Phir grep ERROR app.log > errors.txt aur wc -l errors.txt se dekho ki do lines hain. Ye ek mini incident investigation hai, jo asli servers par bhi bilkul isi tarah hoti hai.
+Lab. Ek Linux VM lo, VirtualBox ya cloud ki free-tier. Uspar SSH karo. SSH ek encrypted connection hai, jisse doosri machine ka terminal aapke laptop par chalta hai. Pehli baar SSH poochega ki is machine ki pehchaan par bharosa hai ya nahi, aur yes likhne par wo use yaad rakh leta hai. Keys ka poora kaam agle session mein hai. Ek sample log banao: printf "INFO start\nERROR db timeout\nERROR db timeout\nWARN slow\n" > app.log. Ab grep ERROR app.log | sort | uniq -c chalao, aur dekho ki "db timeout" do baar aaya hai. Phir grep ERROR app.log > errors.txt aur wc -l errors.txt se dekho ki do lines hain. Ye ek mini incident investigation hai, jo asli servers par bhi bilkul isi tarah hoti hai.
 
 ## Recap aur Bridge
 
-Recap: padhna, filter karna, pipe se jodna, aur redirect se report file banana. Aapke paas ab Linux ki neev hai: building ka naksha, navigation aur text tools. Agle session mein is building mein staff rakhenge aur kamron par taale lagayenge: users, permissions aur SSH keys, yaani server ko safe kaise rakhte hain.
+Recap: padhna, filter karna, pipe se jodna, aur redirect se report file banana. Aapke paas ab Linux ki neev hai: filesystem ka naksha, navigation aur text tools. Agle session mein users, groups, permissions aur SSH keys: server ko safe kaise rakhte hain. Kahaani mein wahi agla kadam hai: event team ke ID cards, folders par taale, aur hall ka back door.
