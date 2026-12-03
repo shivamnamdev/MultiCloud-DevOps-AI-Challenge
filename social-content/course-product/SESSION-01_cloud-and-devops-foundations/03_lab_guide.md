@@ -75,7 +75,7 @@ sysctl -n kern.hv_support                  # 1 = the CPU/OS offer hardware virtu
 docker info --format '{{.Name}} kernel={{.KernelVersion}} cpus={{.NCPU}} mem={{.MemTotal}}'
 ```
 
-We saw `1` and `docker-desktop kernel=...-linuxkit cpus=12 mem=8.3 GB`: Docker is running a small hidden **Linux VM** with its own kernel and its own share of CPU and RAM. That is the building-engineer idea from the script, on your own laptop.
+We saw `1` and `docker-desktop kernel=...-linuxkit cpus=12 mem=8.3 GB`: Docker is running a small hidden **Linux VM** with its own kernel and its own share of CPU and RAM. That is the hypervisor idea from the script (the story's soundproof walls that split one floor into halls), on your own laptop.
 
 ### A4. Container versus VM, measured (tested)
 
@@ -87,7 +87,7 @@ uname -sr                                  # Darwin 27.0.0          (your Mac's 
 docker run --rm alpine sh -c 'head -2 /etc/os-release'    # Alpine Linux
 ```
 
-Our result: **0.14 to 0.18 seconds** to start a container, and **a different operating system than the host** (Alpine, on a Linux kernel, on a Mac). A full VM takes tens of seconds to minutes to boot, because it starts its own whole operating system. The container **shares the kernel** of whatever runs it, which is the "truck inside a building, sharing its management office" picture. On a Mac the kernel being shared is the hidden VM's, which is why `uname` differs. On Linux it would match the host.
+Our result: **0.14 to 0.18 seconds** to start a container, and **a different operating system than the host** (Alpine, on a Linux kernel, on a Mac). A full VM takes tens of seconds to minutes to boot, because it starts its own whole operating system. The container **shares the kernel** of whatever runs it, which is the "stall inside a hall, using the hall's power and the same event team" picture from the story. On a Mac the kernel being shared is the hidden VM's, which is why `uname` differs. On Linux it would match the host.
 
 ---
 

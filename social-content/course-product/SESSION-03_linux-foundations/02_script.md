@@ -1,10 +1,10 @@
 # ✍️ 02: SCRIPT — SESSION-03: Linux Foundations
 ### *DevOps with AI: Build, Ship, Fix — Original Hinglish Script (Faceless Production Edition)*
-*Rules: 3s visual hook + promise + course story (Atithi Hotels) + hands-on lab in every episode + binge bridge. Topic map: `SYLLABUS_BLUEPRINT.md` (original wording). Story words: `ANALOGY_STORY_v2_DRAFT.md` (version 2 pilot). Story scenes use story words only; real names come in a separate "Ab asli naam" scene; teaching and lab scenes use real names only.*
+*Rules: 3s visual hook + promise + course story (Atithi Hotels) + hands-on lab in every episode + binge bridge. Topic map: `SYLLABUS_BLUEPRINT.md` (original wording). Story words: `ANALOGY_STORY.md` (version 2). Story scenes use story words only; real names come in a separate "Ab asli naam" scene; teaching and lab scenes use real names only.*
 
 ## 🎯 Production Metadata
 - **Script ID:** `DEVOPS-S03`
-- **Story version:** v2 pilot (2026-12-03). The first Linux session written in the version 2 story, for the author to judge while studying. Session 01 and Session 02 still use the version 1 words until the roll-out.
+- **Story version:** v2 (2026-12-03). The first Linux session written in the version 2 story (the pilot); Sessions 00 to 03 now all use it.
 - **Focus:** Why Linux, kernel and shell, distributions, prompt and command anatomy, getting help (`--help`, `man`, Tab, history), filesystem hierarchy, absolute and relative paths, reading `ls -l` (file types, links, hidden files), core commands, wildcards, `nano` and `vi` basics, `find` and `which`, reading text (`cat`, `less`, `head`, `tail -f`), `grep`, pipes, redirects, `wc`, `sort`, `cut`, `uniq`, getting a Linux VM
 - **Builds on:** Session 01 (the landlord; Atithi books halls instead of building its own), Session 02 (using the assistant to explain a command, then checking it with `man`)
 - **Lab project:** Atithi's first Linux VM and its logs: walk the filesystem, build a small project folder, and find the error in a log

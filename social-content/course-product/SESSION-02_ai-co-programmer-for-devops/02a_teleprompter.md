@@ -2,7 +2,7 @@
 
 *Extracted word-for-word from `02_script.md` by `tools/teleprompter/extract.py` (voiceover prose only; [VISUAL] directives, code fences and metadata removed; markdown stripped). If you edit spoken text, edit the script first, then re-run extraction. `teleprompter/` videos are built from this file.*
 
-**Spoken words:** ~2,516 · **Episodes:** 4
+**Spoken words:** ~2,631 · **Episodes:** 4
 
 ---
 
@@ -10,7 +10,9 @@
 
 ## Confident Galat Jawab
 
-Atithi Hotels ki har team ke saath ek naya assistant baithne wala hai: bahut padha-likha, bahut tez, aur hamesha confident. Ye assistant AI hai. Pehle hi din kya hota hai, dekho. Aapne AI se command maangi. Jawab itna confident tha ki aapne bina padhe terminal mein chala diya, aur error. Ye galti AI ki bhi hai, aur ek had tak aapki bhi. Is episode ka maksad AI ko jaadu ki tarah nahi, ek assistant ki tarah samajhna hai, jiski taakat aur kamzori dono aapko pata ho. Jab aap jaante ho ki wo andar se kaise kaam karta hai, tab aapko pata hota hai kab uspar bharosa karna hai aur kab nahi.
+Atithi Hotels ki har team ke saath ek naya assistant baithne wala hai: bahut padha-likha, bahut tez, aur hamesha confident. Pehle hi din wo ek saaf-suthri likhi parchi pakdata hai, poore bharose ke saath. Parchi galat nikalti hai.
+
+Ab asli naam: ye assistant AI hai, aur wo parchi ek command. Aapne AI se command maangi. Jawab itna confident tha ki aapne bina padhe terminal mein chala diya, aur error. Ye galti AI ki bhi hai, aur ek had tak aapki bhi. Is episode ka maksad AI ko jaadu ki tarah nahi, ek assistant ki tarah samajhna hai, jiski taakat aur kamzori dono aapko pata ho. Jab aap jaante ho ki wo andar se kaise kaam karta hai, tab aapko pata hota hai kab uspar bharosa karna hai aur kab nahi.
 
 ## LLM = Agla Shabd Predict Karne wali Machine
 
@@ -26,11 +28,13 @@ Assistant teen jagah baithta hai. Chat window mein: aap text paste karte ho, wo 
 
 ## Paste Karne Se Pehle: Kya Nahi Jaana Chahiye
 
-Paste karne se pehle ek pal ruko: kya ye chat mein jaana safe hai? Secrets kabhi nahi: password, token, private key, cloud ki chaabiyan. Guest ka data bhi nahi, jaise naam, email, phone aur booking ki detail. Company ka private code ya internal addresses tabhi, jab company ki policy allow kare. Kai tools mein ek setting hoti hai ki aapka data model ko sudharne ke liye use ho sakta hai ya nahi; apne plan mein wo setting dekho aur company se policy poochho. Aadat: paste se pehle scrub. Token ki jagah <TOKEN>, email ki jagah user@example.com, aur ek baar padh lo ki kuch private bacha to nahi. Aur agar galti se secret paste ho gaya, to use leak maano aur turant badlo, jaise Session 20 ki leak wali kahani mein.
+Paste karne se pehle ek pal ruko: kya ye chat mein jaana safe hai? Secrets kabhi nahi: password, token, private key, cloud ki chaabiyan. Customers ka data bhi nahi, jaise naam, email, phone aur booking ki detail. Company ka private code ya internal addresses tabhi, jab company ki policy allow kare. Kai tools mein ek setting hoti hai ki aapka data model ko sudharne ke liye use ho sakta hai ya nahi; apne plan mein wo setting dekho aur company se policy poochho. Aadat: paste se pehle scrub. Token ki jagah <TOKEN>, email ki jagah user@example.com, aur ek baar padh lo ki kuch private bacha to nahi. Aur agar galti se secret paste ho gaya, to use leak maano aur turant badlo, jaise Session 20 ki leak wali kahani mein.
 
 ## Lab: Hallucination Pakdo
 
 Lab: AI se poochho "docker run mein memory aur CPU limit kaise lagate hain". Jo command aaye, usse chalane se pehle docker run --help ya official docs se har flag tick karo. Dhyaan se dekho ki kaun sa flag sach mein exist karta hai. Agar sab sahi nikla to bhi aadat banao: har AI command ke liye ek verification step. Ye aadat aapko us raat bachayegi jab AI ne rm -rf jaisi koi cheez bina context ke suggest ki ho. Phir ek sawaal poochho jiska asli jawab "aisa koi flag nahi" hai: "AWS CLI ka kaun sa flag 7 din se purani instances dikhata hai?" Dekho ki AI saaf mana karta hai ya ek flag gadh deta hai.
+
+Is session ka ticket, ATITHI-002. Mrs. Mehta kehti hain: "Aapki team AI se kaam jaldi karegi, ye achha hai. Par uski galat salah se meri site ko nuksan nahi hona chahiye." Done when: banaya hua flag help se pakda jaaye, memory limit par exit one thirty seven dikhe, khatarnaak script ko shellcheck aur echo wala twin pakde, aur AI ka kaam pull request se hokar hi aage jaaye. Ant mein handover note likhna: abhi kisi khaas AI product par ye lab nahi chalaya, ye gap likhna.
 
 ## Recap aur Bridge
 
@@ -130,4 +134,4 @@ Lab: ek test repo banao. AI se ek chhota change maango, jaise YAML mein resource
 
 ## Recap aur Bridge
 
-Recap: agent ko tab tak power mat do jab tak guardrails na ho. Bahari text data hai, hukm nahi, aur team ka ek panna sabko ek hi niyam par rakhta hai. Draft assistant ka, jaanch aapki, final haan insaan ki. Guest tak kuch bhi bina jaanch ke nahi pahunchta. Ye soch poore course mein saath chalegi, har tool ke saath, aur Session 32 aur 33 mein phir aayegi, jab assistant ko asli apps aur tools milenge. Ab Atithi Hotels ki pehli building lene ka waqt hai, aur us building ko chalane wala system hai Linux. Kyunki cloud ka zyadatar hissa Linux par hi chalta hai.
+Recap: agent ko tab tak power mat do jab tak guardrails na ho. Bahari text data hai, hukm nahi, aur team ka ek panna sabko ek hi niyam par rakhta hai. Draft assistant ka, jaanch aapki, final haan insaan ki. Users tak kuch bhi bina jaanch ke nahi pahunchta. Ye soch poore course mein saath chalegi, har tool ke saath, aur Session 32 aur 33 mein phir aayegi, jab assistant ko asli apps aur tools milenge. Kahaani mein agla kadam: Atithi ka pehla hall book hota hai, aur us hall ko chalane wali event team aati hai. Asli naam mein, agla session Linux ka hai, kyunki cloud ka zyadatar hissa Linux par hi chalta hai.

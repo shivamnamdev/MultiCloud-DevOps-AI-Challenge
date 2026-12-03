@@ -277,7 +277,7 @@ Behaviour:     a dry run checks permissions and syntax, not quota or cost; kubec
 Cost running:  free; nothing runs in the cloud
 Undo:          docker image rm python:3.12-alpine if you like; delete the practice repo and branch after Session 16B
 Known gaps:    no named AI product was run through the labs, so answers, review quality and injection behaviour are untested; kubectl --dry-run=client with a cluster, --dry-run=server, an agent editing files itself, and the template appearing in the browser were not tested
-Next ticket:   ATITHI-003 the first walk through a Linux building (Session 3)
+Next ticket:   ATITHI-003 the first walk through a Linux server (Session 3)
 ```
 
 ## Clean up

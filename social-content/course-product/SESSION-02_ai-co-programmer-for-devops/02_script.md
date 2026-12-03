@@ -1,6 +1,6 @@
 # ✍️ 02: SCRIPT — SESSION-02: AI Co-Programmer for DevOps
 ### *DevOps with AI: Build, Ship, Fix — Original Hinglish Script (Faceless Production Edition)*
-*Rules: 3s visual hook + promise + course story (Atithi Hotels) + hands-on lab in every episode + binge bridge. Topic map: `SYLLABUS_BLUEPRINT.md` (original wording). Story words: `ANALOGY_STORY.md`.*
+*Rules: 3s visual hook + promise + course story (Atithi Hotels) + hands-on lab in every episode + binge bridge. Topic map: `SYLLABUS_BLUEPRINT.md` (original wording). Story words: `ANALOGY_STORY.md` (version 2). Story lines use story words only; real names come after, never in the same sentence.*
 
 ## 🎯 Production Metadata
 - **Script ID:** `DEVOPS-S02`
@@ -9,7 +9,8 @@
 - **Lab project:** Atithi's first assistant: catch a made-up flag, fix a prompt, review a risky script, and open a pull request for an AI-written change
 - **Tested with:** the verification commands were run (shellcheck, `bash -n`, `docker run --help`) in November 2026; no AI product or model is named, because those change often
 - **Story position:** Zoom level 3, head office. Atithi Hotels ki har team ke saath ek padha-likha assistant baithta hai.
-- **Story words used:** assistant (AI), brief (prompt), auzaar aur chaabiyan (agent ke tools aur permissions), guest (end user)
+- **Story version:** v2 (2026-12-03).
+- **Story words used:** assistant (AI), brief (prompt), auzaar aur chaabiyan (agent ke tools aur permissions)
 - **Episodes:**
   - Episode 1: AI andar se kaise sochta hai: tokens, context aur hallucination
   - Episode 2: Prompt Engineering: DevOps ke liye RTCF framework
@@ -20,37 +21,39 @@
 
 # 📺 EPISODE 1: AI andar se kaise sochta hai
 
-### [00:00 – 01:05] Scene 1: Confident Galat Jawab
+### [00:00 – 01:20] Scene 1: Confident Galat Jawab
 **[VISUAL: Atithi head office. A new assistant sits down beside an engineer and hands over a neatly written slip. Cut to a chat window. User: "Command to list EC2 instances older than 7 days?" AI answers with a smooth command. The terminal runs it: red "Unknown option". Stamp: "SOUNDS RIGHT ≠ IS RIGHT".]**
 
 **(Voiceover):**
-Atithi Hotels ki har team ke saath ek naya assistant baithne wala hai: bahut padha-likha, bahut tez, aur hamesha confident. Ye assistant AI hai. Pehle hi din kya hota hai, dekho. Aapne AI se command maangi. Jawab itna confident tha ki aapne bina padhe terminal mein chala diya, aur error. Ye galti AI ki bhi hai, aur ek had tak aapki bhi. Is episode ka maksad AI ko jaadu ki tarah nahi, ek assistant ki tarah samajhna hai, jiski taakat aur kamzori dono aapko pata ho. Jab aap jaante ho ki wo andar se kaise kaam karta hai, tab aapko pata hota hai kab uspar bharosa karna hai aur kab nahi.
+Atithi Hotels ki har team ke saath ek naya assistant baithne wala hai: bahut padha-likha, bahut tez, aur hamesha confident. Pehle hi din wo ek saaf-suthri likhi parchi pakdata hai, poore bharose ke saath. Parchi galat nikalti hai.
 
-### [01:05 – 02:00] Scene 2: LLM = Agla Shabd Predict Karne wali Machine
+Ab asli naam: ye assistant AI hai, aur wo parchi ek command. Aapne AI se command maangi. Jawab itna confident tha ki aapne bina padhe terminal mein chala diya, aur error. Ye galti AI ki bhi hai, aur ek had tak aapki bhi. Is episode ka maksad AI ko jaadu ki tarah nahi, ek assistant ki tarah samajhna hai, jiski taakat aur kamzori dono aapko pata ho. Jab aap jaante ho ki wo andar se kaise kaam karta hai, tab aapko pata hota hai kab uspar bharosa karna hai aur kab nahi.
+
+### [01:20 – 02:15] Scene 2: LLM = Agla Shabd Predict Karne wali Machine
 **[VISUAL: A sentence typed word by word: "Kubernetes is a container ___" with a probability bar: "orchestration 62%, platform 21%, system 9%...". The top word is picked.]**
 
 **(Voiceover):**
 Large Language Model, yaani LLM, ka basic kaam hai agla shabd predict karna. Usne internet ka bahut saara text padha hai, aur ab wo har baar poochta hai: is context ke baad sabse sambhavit agla tukda kya hai. Is tukde ko token kehte hain, jo ek shabd, shabd ka hissa ya symbol ho sakta hai. Isse do cheezein samajh aati hain. Ek, AI ko "pata" nahi hota, wo sambhavit likhta hai. Do, jab context mein sahi jaankari na ho, wo bhi kuch sambhavit sa likh deta hai. Wahi hallucination hai.
 
-### [02:00 – 02:50] Scene 3: Context Window, Training Cutoff aur Tool Versions
+### [02:15 – 03:05] Scene 3: Context Window, Training Cutoff aur Tool Versions
 **[VISUAL: A window frame holding a chat. Old messages scroll out of the left side and fade. A calendar marked "Training cutoff" with newer tool logos beyond it greyed.]**
 
 **(Voiceover):**
 Do limits yaad rakho. Pehli, context window: AI ek baar mein sirf utna text dekh sakta hai. Lambi chat mein shuru ki baatein bhoolne lagti hain, isliye important cheezein baar baar yaad dilao. Doosri, training cutoff: model ne ek tareekh tak ka hi data dekha hota hai. Naye tool versions, naye flags, naye cloud features, wo galat ya purane de sakta hai. DevOps mein ye bahut kaata hai, kyunki tools har mahine badalte hain. Isliye official docs hi final authority hain.
 
-### [02:50 – 04:00] Scene 4: Kaun Sa Assistant: Chat, Editor ya Terminal
+### [03:05 – 04:15] Scene 4: Kaun Sa Assistant: Chat, Editor ya Terminal
 **[VISUAL: Three seats at head office. A chat window (sees only what you paste), an editor sidebar (sees your open files, suggests, you accept), and a terminal agent (sees your folder, can run commands). Under each: "what it can see" and "what it can change".]**
 
 **(Voiceover):**
 Assistant teen jagah baithta hai. Chat window mein: aap text paste karte ho, wo jawab deta hai, aur wo sirf wahi dekhta hai jo aapne diya. Editor mein: wo aapka khula code dekhta hai, suggestions deta hai, aur aap accept karte ho. Terminal mein: ek agent, jo aapka folder dekh sakta hai aur commands bhi chala sakta hai. Teeno ke naam aur features har saal badalte hain, isliye naam ke peeche mat bhaago. Do sawaal poochho. Ye kya dekh sakta hai? Ye kya badal sakta hai? Jitna zyada dekhta aur badalta hai, utni zyada jaanch zaroori. Is course mein hum chat se shuru karenge, kyunki use sirf wahi milta hai jo aap dete ho.
 
-### [04:00 – 05:20] Scene 5: Paste Karne Se Pehle: Kya Nahi Jaana Chahiye
-**[VISUAL: A clipboard holding a log excerpt. Red stamps on a cloud access key, a guest's email and phone, and a list of internal IP addresses. A second clipboard with the same text scrubbed: `<TOKEN>`, `user@example.com`, a green stamp "checked".]**
+### [04:15 – 05:35] Scene 5: Paste Karne Se Pehle: Kya Nahi Jaana Chahiye
+**[VISUAL: A clipboard holding a log excerpt. Red stamps on a cloud access key, a customer's email and phone, and a list of internal IP addresses. A second clipboard with the same text scrubbed: `<TOKEN>`, `user@example.com`, a green stamp "checked".]**
 
 **(Voiceover):**
-Paste karne se pehle ek pal ruko: kya ye chat mein jaana safe hai? Secrets kabhi nahi: password, token, private key, cloud ki chaabiyan. Guest ka data bhi nahi, jaise naam, email, phone aur booking ki detail. Company ka private code ya internal addresses tabhi, jab company ki policy allow kare. Kai tools mein ek setting hoti hai ki aapka data model ko sudharne ke liye use ho sakta hai ya nahi; apne plan mein wo setting dekho aur company se policy poochho. Aadat: paste se pehle scrub. Token ki jagah `<TOKEN>`, email ki jagah `user@example.com`, aur ek baar padh lo ki kuch private bacha to nahi. Aur agar galti se secret paste ho gaya, to use leak maano aur turant badlo, jaise Session 20 ki leak wali kahani mein.
+Paste karne se pehle ek pal ruko: kya ye chat mein jaana safe hai? Secrets kabhi nahi: password, token, private key, cloud ki chaabiyan. Customers ka data bhi nahi, jaise naam, email, phone aur booking ki detail. Company ka private code ya internal addresses tabhi, jab company ki policy allow kare. Kai tools mein ek setting hoti hai ki aapka data model ko sudharne ke liye use ho sakta hai ya nahi; apne plan mein wo setting dekho aur company se policy poochho. Aadat: paste se pehle scrub. Token ki jagah `<TOKEN>`, email ki jagah `user@example.com`, aur ek baar padh lo ki kuch private bacha to nahi. Aur agar galti se secret paste ho gaya, to use leak maano aur turant badlo, jaise Session 20 ki leak wali kahani mein.
 
-### [05:20 – 09:20] Scene 6: Lab: Hallucination Pakdo
+### [05:35 – 09:35] Scene 6: Lab: Hallucination Pakdo
 **[VISUAL: Split terminal and chat. User asks for "docker run flags to limit memory and cpu". AI answers. The user opens `docker run --help` and ticks each flag green or red.]**
 
 **(Voiceover):**
@@ -58,7 +61,7 @@ Lab: AI se poochho "docker run mein memory aur CPU limit kaise lagate hain". Jo 
 
 Is session ka ticket, ATITHI-002. Mrs. Mehta kehti hain: "Aapki team AI se kaam jaldi karegi, ye achha hai. Par uski galat salah se meri site ko nuksan nahi hona chahiye." Done when: banaya hua flag help se pakda jaaye, memory limit par exit one thirty seven dikhe, khatarnaak script ko shellcheck aur echo wala twin pakde, aur AI ka kaam pull request se hokar hi aage jaaye. Ant mein handover note likhna: abhi kisi khaas AI product par ye lab nahi chalaya, ye gap likhna.
 
-### [09:20 – 10:10] Scene 7: Recap aur Bridge
+### [09:35 – 10:25] Scene 7: Recap aur Bridge
 **[VISUAL: Two-column card: "AI is good at: drafts, boilerplate, explanations" / "AI is risky at: versions, your environment, secrets".]**
 
 **(Voiceover):**
@@ -196,11 +199,11 @@ Aakhir mein team ka ek panna: kahan AI use karenge, kya kabhi paste nahi karenge
 **(Voiceover):**
 Lab: ek test repo banao. AI se ek chhota change maango, jaise YAML mein resource limit add karna, aur use main par nahi, ek alag branch par karwao. Fir ek pull request kholo, pipeline chalao, khud diff padho aur tab merge karo. Pull request mein ek line likho: "AI-assisted: yes". Diff padhte waqt dekho ki AI ne kuch aisa to nahi badla jo aapne maanga hi nahi tha; aisa ho to us hisse ko reject karo. Ye safe workflow hai: AI draft karta hai, git history record karti hai, pipeline test karti hai, aur insaan final haan deta hai.
 
-### [07:15 – 08:20] Scene 7: Recap aur Bridge
+### [07:15 – 08:25] Scene 7: Recap aur Bridge
 **[VISUAL: A closing card: "AI = assistant. You = in charge." with the Build → Ship → Fix arrow.]**
 
 **(Voiceover):**
-Recap: agent ko tab tak power mat do jab tak guardrails na ho. Bahari text data hai, hukm nahi, aur team ka ek panna sabko ek hi niyam par rakhta hai. Draft assistant ka, jaanch aapki, final haan insaan ki. Guest tak kuch bhi bina jaanch ke nahi pahunchta. Ye soch poore course mein saath chalegi, har tool ke saath, aur Session 32 aur 33 mein phir aayegi, jab assistant ko asli apps aur tools milenge. Ab Atithi Hotels ki pehli building lene ka waqt hai, aur us building ko chalane wala system hai Linux. Kyunki cloud ka zyadatar hissa Linux par hi chalta hai.
+Recap: agent ko tab tak power mat do jab tak guardrails na ho. Bahari text data hai, hukm nahi, aur team ka ek panna sabko ek hi niyam par rakhta hai. Draft assistant ka, jaanch aapki, final haan insaan ki. Users tak kuch bhi bina jaanch ke nahi pahunchta. Ye soch poore course mein saath chalegi, har tool ke saath, aur Session 32 aur 33 mein phir aayegi, jab assistant ko asli apps aur tools milenge. Kahaani mein agla kadam: Atithi ka pehla hall book hota hai, aur us hall ko chalane wali event team aati hai. Asli naam mein, agla session Linux ka hai, kyunki cloud ka zyadatar hissa Linux par hi chalta hai.
 
 
 ---
@@ -214,7 +217,7 @@ Recap: agent ko tab tak power mat do jab tak guardrails na ho. Bahari text data 
 | Limits | Context window (lambi chat mein shuru bhoolta hai), training cutoff (naye flags galat) |
 | Teen assistant | Chat (jo paste karo wahi dekhta), editor (aap accept karte ho), terminal agent (commands chalata hai) |
 | Do sawaal | Ye kya dekh sakta hai? Ye kya badal sakta hai? |
-| Paste mat karo | Secrets, guest ka data, company ka private code (policy dekho); scrub: `<TOKEN>`, `user@example.com` |
+| Paste mat karo | Secrets, customers ka data, company ka private code (policy dekho); scrub: `<TOKEN>`, `user@example.com` |
 | RTCF | Role, Task, Context (sabse zaroori), Format |
 | Docs saath lao | Official text paste, "sirf isse jawab do", versions likho |
 | Jawab badal sakta hai | Draft maano, pramaan nahi; jo chalana hai use test karo |

@@ -1,31 +1,53 @@
 # One story for the whole Multi-Cloud DevOps course
 
-Every session in this course is taught as part of one story: you are building and running a hotel chain. A single hotel explains Linux well but has no place for Git, Jenkins, Docker, Kubernetes or Terraform. A hotel *company* that rents buildings, designs its services at head office and ships them to every building has a place for all of them.
+Every session in this course is taught as part of one story: you run a hotel company, **Atithi Hotels**, that does not own its buildings. It books halls from a landlord, an outside event team runs each hall, and Atithi puts on its event (the application) for guests. A head office designs the event's stalls and ships them to every hall.
 
-- This file is the master story and the locked vocabulary.
+- This file is the master story and the locked vocabulary. **Version 2, live from 2026-12-03** (piloted in Sessions 00 and 03; version 1 with buildings and trucks is in git history).
 - [ANALOGY_SESSION_MAP.md](ANALOGY_SESSION_MAP.md) gives the story beat for each of the 34 numbered sessions (plus 05B, 16B and the optional 31B) in [SYLLABUS_BLUEPRINT.md](SYLLABUS_BLUEPRINT.md).
+
+## The first rule: the story never changes how things really work
+
+From the author, 2026-12-02: "Analogy shouldn't change the real idea or flow of how things actually work. Technicality should be maintained."
+
+- Check the real sequence first (what happens, in what order, what is cached, what only watches). The story follows the real flow, never the other way round.
+- **Story first, real names second, never mixed.** A story scene uses story words only. A separate "Ab asli naam" scene (or a separate key on a diagram) maps each story word to its real name. Teaching and lab scenes use real names only.
+- If a comparison needs more than one sentence of explanation, drop it for that concept.
 
 ## The pictures
 
-The whole course on one page, and the guest's journey that every session returns to. Both are drawn from this file and from [ANALOGY_SESSION_MAP.md](ANALOGY_SESSION_MAP.md); the editable sources are the `.svg` files next to the images, and `_lab_tools/diagrams/story_s00.py` redraws them.
+The whole course on one page, and the guest's journey that every session returns to. The editable sources are the `.svg` files next to the images, and `_lab_tools/diagrams/story_s00.py` redraws them.
 
 ![The Atithi Hotels story map: foundation, three zoom levels, roads, and the grand openings, with session numbers](social-content/course-product/SESSION-00_the-story-of-atithi-hotels/diagrams/story-map.png)
 
-![The guest's journey in eight stops, from the directory to the control room, with the sessions that teach each stop](social-content/course-product/SESSION-00_the-story-of-atithi-hotels/diagrams/guest-journey.png)
+![The guest's journey: DNS once, then roads, gate, marshal, door guard, stall, records office and warehouse; Book Now as a second request; the control room watches from the side](social-content/course-product/SESSION-00_the-story-of-atithi-hotels/diagrams/guest-journey.png)
+
+## The structure in one picture
+
+```
+Landlord's city ............. Region
+  A separate campus ........ Availability Zone (a data centre, its own power)
+    A building ............. A server rack (the landlord's; you never see it)
+      A floor .............. A physical server
+        A hall or room ..... A VM (an EC2 instance)
+          The event team ... The operating system (an outside company; Linux users and groups)
+            The event ...... Our application / service
+              A stall ...... A container
+Lobbies, staircases, escalators, passages ... networking
+```
 
 ## The story in one telling
 
-You are starting a hotel company. It is called **Atithi Hotels**, from "Atithi Devo Bhava": the guest comes first, exactly as the end user does in software.
+You are starting a hotel company called **Atithi Hotels**, from "Atithi Devo Bhava": the guest comes first, exactly as the end user does in software.
 
-1. **The old way (on-premise).** You buy land, construct a building, install generators and hire guards. It takes months and a lot of money before the first guest arrives.
-2. **The landlords (cloud).** Three giant real-estate companies (AWS, Azure, GCP) have already built hotel-ready towers in every major city. You rent a building by the hour and return it when you are done. They own the land, the power and the maintenance.
-3. **Running one building (Linux).** A rented building is empty. You need a management system inside it: staff with ID cards, locks on every room, a floor layout, logbooks, a security gate and an opening routine every morning. That management system is Linux.
-4. **The campus (AWS services).** One building becomes a gated campus: a public wing and a private wing, a main gate, a warehouse, a records office, CCTV and a marshal who sends guests to whichever building is free.
-5. **Head office (Git, Jenkins).** What guests actually enjoy are the hotel's services: the restaurant, the booking desk, the spa. Designers at head office write the blueprints for these services. A blueprint vault keeps every revision, and an automated workshop turns each new revision into a finished unit and delivers it.
-6. **Trucks and autopilot (Docker, Kubernetes, monitoring).** Each service is built as a sealed service truck (picture a food truck) that parks at any building, plugs into its power and water, and works identically everywhere. An operations command keeps the right number of trucks running across all buildings, and a control room watches everything.
-7. **Building from documents (Terraform, Ansible, scripting).** You stop renting and furnishing by hand. A master plan document builds a whole campus, and a checklist crew sets up every building the same way.
+1. **The old way (on-premise).** You build your own building: racks, floors, your own engineer to split floors into halls, generators and guards. It takes months and a lot of money before the first guest arrives.
+2. **The landlords (cloud).** Three giant landlords (AWS, Azure, GCP) own campuses in every major city. You book a **hall** by the hour, by size and purpose, and release it when you are done. You never choose the building or the floor.
+3. **Inside one hall (Linux).** An empty hall does nothing. Each hall comes with an **event team** from an outside event company: a control office, an instruction desk, one master almari of folders, ID cards, locks and logbooks. That team is the operating system, and different event companies are different distributions.
+4. **The campus (AWS services).** Your halls are linked by your own private **passages** (a software network, not a place), with a road-facing gate, door guards, a marshal who sends guests to an open hall, a warehouse and a records office.
+5. **Head office (Git, Jenkins).** Designers write the blueprints of the event's stalls. A vault keeps every revision, and an automated workshop turns each revision into a finished stall design and delivers it.
+6. **Stalls and the coordinator (Docker, Kubernetes, monitoring).** Inside the event, each job runs in a **stall**: its own equipment and stock, plugged into the hall's power, following the event team's rules. An **expo coordinator** keeps the right number of stalls running across all halls, and a control room watches everything.
+7. **Building from documents (Terraform, Ansible, scripting).** You stop booking and setting up by hand. A master plan books halls and passages, and a setup crew briefs every event team and sets up every hall the same way.
 8. **More landlords and an assistant (Azure, AI).** You expand to a second and third landlord. The business is the same and only the names change. A very well-read assistant joins every team.
-9. **Grand openings (projects).** You open complete hotels end to end, using everything above.
+9. **Grand openings (projects).** You open complete events end to end, using everything above.
 
 ## The three zoom levels
 
@@ -33,17 +55,51 @@ Every topic in the course lives at exactly one level. This is what stops the ana
 
 | Zoom level | What you see | Course topics |
 |---|---|---|
-| **1. Inside one building** | Staff, rooms, locks, logbooks, gate | Linux, Bash |
-| **2. The rented campus** | Buildings, wings, gates, warehouse, landlord's office | AWS, Azure, GCP, Terraform, Ansible |
-| **3. Head office** | Blueprints, workshop, trucks, operations command, control room | Git, Jenkins, Docker, Kubernetes, Prometheus/Grafana, AI |
+| **1. Inside one hall** | The event team, its control office and desk, the master almari of folders, ID cards, locks, logbooks | Linux, Bash |
+| **2. The landlord's campus** | Halls, passages, gates, door guards, marshal, warehouse, records office, the landlord's office | AWS, Azure, GCP, Terraform, Ansible |
+| **3. Head office and the expo** | Blueprints, vault, workshop, stalls, expo coordinator, control room | Git, Jenkins, Docker, Kubernetes, Prometheus/Grafana, AI |
 
-Roads connect all three: the internet.
+Public roads connect all three: the internet.
 
-## Three rules that keep it consistent
+## Three groups of people, and the client
 
-1. **Staff are not guests.** Linux users and cloud IAM users are *staff*. End users of the website are *guests*. Guests never get a staff ID card. They only arrive by road, get served and leave.
-2. **In this world, buildings can be photocopied.** A furnished building can be cloned in minutes and demolished at no cost. This is the one "magic" rule, and it is the reason cloud, containers and infrastructure-as-code exist.
-3. **The client is neither staff nor guest (added 2026-11-25).** Mrs. Mehta, the owner of Atithi Hotels, is the *client*: she states what the business needs and receives the handover. She appears only in the client brief (Session 00) and in the one-line "Client asks" of a ticket. Tickets, "Done when" checks and handover notes are written in plain technical English with no story words. Details: `CLIENT_BRIEF_DRAFT.md`.
+| Group | Who they are | Real idea |
+|---|---|---|
+| **Atithi's staff** | Your own team, working at the landlord's office to book, release and manage halls and stalls | Cloud identities: IAM users and roles, RBAC, service accounts, access keys |
+| **The event team** | An outside company's people who run each hall while Atithi uses it | The operating system's accounts: Linux users, groups, permissions, `root` |
+| **Guests** | People who attend the event | End users of the website or app |
+
+- Guests never get any staff ID card. They arrive by road, are served and leave.
+- The learner is Atithi's engineer. Inside a hall, the learner is a **duty manager** who follows the event team's rules (a `sudo` user), not a member of that company. `root` is the event team's manager with the master key.
+- **Two kinds of key, kept apart:** an access key or role opens the landlord's office (the cloud API). The SSH key pair opens the hall's back door, which the event team's system recognises.
+- Kubernetes RBAC decides who may instruct the expo coordinator. A service account is the identity badge a stall carries.
+- **The client is none of these (added 2026-11-25).** Mrs. Mehta, the owner of Atithi Hotels, states what the business needs and receives the handover. She appears only in the client brief (Session 00) and in the one-line "Client asks" of a ticket. Tickets, "Done when" checks and handover notes are written in plain technical English with no story words. Details: `CLIENT_BRIEF_DRAFT.md`.
+
+## Two rules of this world
+
+1. **In this world, halls can be photocopied.** A set-up hall (its event team already briefed) can be cloned in minutes and released at no cost. This is the one "magic" rule behind cloud, containers and infrastructure as code. Real buildings do not copy themselves; software does, and it is worth saying aloud once.
+2. **The landlord decides where your hall sits.** You choose the size and type of hall, never the floor or the building. Other companies' halls share your floor, separated by soundproof walls (multi-tenancy, the hypervisor).
+
+## Locked vocabulary
+
+| Word | Means | Never means |
+|---|---|---|
+| building | a server rack, the landlord's and usually invisible | a server |
+| floor | a physical server | a disk, or a storey of your own |
+| hall | a VM | a physical server |
+| event team | the operating system and its accounts | Atithi's staff |
+| event | our application or service | a one-off calendar occasion (use "festival season" for load, "one-time set-up" for a Job) |
+| stall | a container | anything that moves |
+| campus | an Availability Zone (a data centre) | your private network |
+| passages | the private network and its links (VPC, subnets, routes) | a physical place |
+| master almari, folder, kaagaz | `/`, a directory, a file | a hall or a room |
+| landlord | the cloud provider | Atithi |
+| blueprint | code | |
+| guest | end user | |
+| assistant | AI only | |
+| concierge | Ingress only | |
+
+Removed from version 1: **truck, food truck, courtyard, parking bay, truck depot, truck park**, building = server, tower = Availability Zone, wing = subnet, room = directory, main lobby = `/`. Words not to bring in: kiosk, appliance, plant, machine.
 
 ## The map, module by module
 
@@ -51,98 +107,104 @@ Roads connect all three: the internet.
 
 | Concept | In the story |
 |---|---|
-| On-premise | Buying land and constructing your own hotel |
-| Cloud provider | Landlord who rents ready buildings by the hour |
-| Virtualization, hypervisor | One huge tower divided into many independent hotels by a building engineer |
-| IaaS / PaaS / SaaS | Rent an empty building / rent a fully serviced banquet hall / just book a room |
-| Dev vs Ops | Designers at head office vs the people running the hotels, blaming each other |
-| DevOps | One team, with a conveyor between design and operations and guest feedback flowing back |
+| On-premise | Building your own building: racks, floors, and your own engineer to carve halls |
+| Cloud provider | A landlord who rents ready **halls** by the hour; you never see the rack or the floor |
+| Virtualization, hypervisor | The landlord's engineer splits one floor into soundproof halls; other companies' halls share the floor |
+| IaaS | Book a bare hall: you choose the event team and bring the event |
+| PaaS | A hall where the event team already runs a standard programme; you bring only your content |
+| SaaS | Attend someone else's event |
+| VM vs container (first look) | A whole hall with its own event team vs a stall inside a hall, using the hall's power |
+| Dev vs Ops | Designers at head office vs the people running the events, blaming each other |
+| DevOps | One team, with a conveyor from head office to the halls and guest feedback flowing back |
 | AI co-programmer | A well-read assistant beside every designer and operator; fast, but its work is always reviewed |
 | Prompt engineering | How to brief that assistant: role, context, task, format |
 
-### Roads: networking basics (used everywhere)
+### Roads and doors: networking basics (used everywhere)
 
 | Concept | In the story |
 |---|---|
-| Internet | The road network |
-| IP address | Street address of a building |
-| DNS | The directory or maps app that turns a hotel name into an address |
+| Internet | Public roads |
+| IP address | The address that reaches one hall |
+| DNS | The directory that turns Atithi's name into an address; asked once, and the answer is remembered for a while (cache) |
 | Routers, hops | Junctions on the way |
-| Port | A numbered door on the building (22 staff entrance, 80 public entrance, 443 secured public entrance) |
-| SSH | Private staff entrance opened with a personal key |
-| Firewall | Guard at the gate with a list of who may enter |
-| NAT / masquerade | All outgoing letters carry the hotel's one public address; the dispatch desk remembers who sent what (the same desk as the NAT gateway in the cloud sessions) |
-| Port forwarding | The operator at the gate passing a caller on door 22 to the right room inside |
+| Port | A numbered door of the hall (22 the back door, 80 the public door, 443 the secured public door) |
+| SSH | The hall's own back door; the event team's system recognises your key |
+| Firewall | The guard at a hall's door with a list of who may enter |
+| NAT / masquerade | All outgoing letters carry one public address; the dispatch desk remembers who sent what (the same desk as the NAT gateway in the cloud sessions) |
+| Port forwarding | The operator at the gate passing a caller on door 22 to the right hall inside |
 
-### Linux: managing one building (sessions 03–06, including 05B)
+### Linux: inside one hall (sessions 03–06, including 05B)
 
 | Concept | In the story |
 |---|---|
-| Kernel | Core management office that controls power, water and lifts; nobody touches the machines directly |
-| Shell, commands | The desk where you give instructions, in the house language |
-| root | General manager with the master key |
-| sudo user | Duty manager who may borrow the master key, with every use written in a log |
-| System user (e.g. `apache`) | Uniformed service staff with one job, who never log in as people |
-| `/etc/passwd`, `/etc/shadow` | Staff register, and the locked safe of key codes |
+| Operating system | The event team: an outside company's team that runs the hall |
+| Distribution (Ubuntu, Amazon Linux, Rocky) | Different event companies, each running events its own way |
+| Kernel | The event team's core control office: power, lights, AC and storage; nobody touches the machinery directly; stalls share it |
+| Shell, commands | The instruction desk, where you write instructions in the house language |
+| root | The event team's manager with the master key |
+| sudo user | **You**, the duty manager, allowed to borrow the master key with every use logged |
+| System user (e.g. `apache`) | The event team's uniformed staff with one job, who never log in as people |
+| `/etc/passwd`, `/etc/shadow` | The team's staff register, and the locked safe of key codes |
 | Groups (primary, secondary) | Home department, plus extra department access cards |
 | Password policy (`chage`) | ID card expiry and renewal rules |
-| Directories and files | Rooms, and the cupboards inside them |
+| `/`, directories and files | The team's one master almari: folders inside folders, papers (kaagaz) at the end |
+| Directory layout | Personal folders (`/home`), rulebook folder (`/etc`), logbook folder (`/var/log`), tools folder (`/usr/bin`), lost-and-found tray (`/tmp`), the manager's own folder (`/root`), switch panel (`/dev`), live status board (`/proc`) |
 | Permissions `rwx` for user/group/others | Each lock has three rings (owner, department, everyone) and three rights (look, change, operate) |
-| umask | The default lock setting on every new room |
+| umask | The default lock setting on every new folder |
 | SUID | A machine that lets any staff member act with the owner's authority for that one job (changing your own key) |
-| SGID | Whatever is placed in a department room belongs to the department |
-| Sticky bit (`/tmp`) | Shared lost-and-found: anyone can leave things, only the owner can remove their own |
-| Directory layout (`/etc`, `/home`, `/var/log`, `/tmp`) | Admin office, staff quarters, logbook room, lost-and-found |
+| SGID | Whatever is placed in a department folder belongs to the department |
+| Sticky bit (`/tmp`) | The shared lost-and-found tray: anyone can leave things, only the owner can remove their own |
 | Process, PID, parent/child | A work order in progress, its token number, a supervisor delegating |
 | Services, `systemd` | Always-on departments, and the shift supervisor who starts them in order |
-| Boot process | Morning opening routine: power check, pick the playbook, management wakes, supervisor opens departments |
+| Boot process | The morning opening routine: power check, pick the playbook, the control office wakes, the supervisor opens departments |
 | Logs, `logrotate` | Logbooks, and archiving old registers weekly |
-| Packages (`yum`, `apt`) | Procurement from an approved vendor catalogue |
-| CPU / RAM / swap | Workforce / work desks / slower overflow room when desks are full |
-| Disk, partition | Raw floor space, and the walls that divide it |
-| File system (`ext4`, `xfs`) | The shelving system that makes an empty hall usable |
-| Mount, `/etc/fstab` | Fitting a door from the corridor to that hall; the "open these doors every morning" list |
-| LVM | Banquet halls with movable walls: pool the floor space, carve halls, resize them for events |
-| firewalld zones | Security levels for different gates (`block` says "sorry", `drop` stays silent) |
-| SELinux | A second security layer: staff and rooms both wear labelled badges, and the labels must match even if you hold the key |
+| Packages (`apt`, `dnf`/`yum`) | Each event company's own supply catalogue and procedure |
+| CPU / RAM / swap | Workforce / work desks / a slower overflow room when desks are full |
+| Disk, partition | Raw storage space, and the walls that divide it |
+| File system (`ext4`, `xfs`) | The shelving system that makes an empty storeroom usable |
+| Mount, `/etc/fstab` | Attaching a storeroom to a folder of the master almari; the "attach these every morning" list |
+| LVM | A pooled storeroom divided with movable partitions you can resize |
+| firewalld zones | Security levels for different doors (`block` says "sorry", `drop` stays silent) |
+| SELinux | A second security layer: staff and folders both wear labelled badges, and the labels must match even if you hold the key |
 | Apache `httpd` | The front-of-house service that serves visitors on door 80 |
 | Bash script, cron | A written slip of instructions for the desk; a routine on a timetable |
 
-### AWS: the rented campus (sessions 08–15)
+### AWS: the landlord's campus (sessions 08–15)
 
 | Concept | In the story |
 |---|---|
-| Region, Availability Zone | A city, and separate towers in it with independent power |
+| Region, Availability Zone | A city, and separate campuses in it with independent power |
 | Edge location | A small pickup counter in many cities, so guests collect a brochure close to home |
-| EC2 instance, instance type | A rented building, and its size |
-| AMI | A fully furnished model hotel you can photocopy |
-| Key pair | The building key handed over when the lease is signed |
-| EBS, snapshot | An attachable storeroom that outlives the building; a photograph of its contents |
-| Auto Scaling | Opening extra identical buildings in wedding season and closing them after |
-| Load balancer, health checks | Marshal at the main gate sending guests to buildings that answer "we are open" |
-| IAM users, groups, policies | Your company's staff at the *landlord's* office, and written permission letters |
-| IAM role | A temporary duty badge that a person or a building can wear |
-| Root account, MFA | The owner who signed the lease; a second lock |
+| EC2 instance | A booked hall |
+| Instance type | The hall's **size** (a meeting room for ten up to a ballroom) and **purpose** (general hall; many-working-teams hall for compute; long-tables hall for memory; storage hall) |
+| AMI | A hall with its event company already briefed and set up, ready to photocopy |
+| Key pair | The hall's door key, handed over when you book |
+| EBS, snapshot | An attachable storeroom that outlives the hall; a photograph of its contents |
+| Auto Scaling | Booking extra identical halls in festival season and releasing them after |
+| Load balancer, health checks | The marshal at the main gate who sends guests only to halls that answer "we are open" |
+| IAM users, groups, policies | Atithi's staff at the *landlord's* office, and written permission letters |
+| IAM role | A temporary duty badge that a person or a hall can wear |
+| Root account, MFA | The owner who signed with the landlord; a second lock |
 | S3 bucket, object | An endless off-site warehouse, and labelled boxes in it (you store things there, you do not live there) |
 | S3 static website | A warehouse with a display window: brochures shown with no staff on duty |
 | RDS | A records office run by the landlord's professionals: backups and standby copies handled for you |
-| VPC, CIDR | Your gated campus, and the range of room numbers allotted to it |
-| Public / private subnet | Road-facing wing / back-office wing with no direct road access |
-| Internet gateway, route table | Campus main gate; direction boards in each wing |
-| NAT gateway | Dispatch desk that lets the back office send couriers out while no outsider can visit |
-| Security group / NACL | Guard at a building door (remembers who went out) / guard at the wing entrance (checks both ways, numbered rules) |
-| Peering, VPN | Skywalk between two campuses; private tunnel from your old hotel |
-| CloudWatch, alarms | Landlord's meters and CCTV; an alarm that phones the manager |
-| Lambda | On-call freelancer who appears when a bell rings, does one job and leaves; paid per job |
-| SNS / SQS | Public-address announcement / token queue so no request is lost |
+| VPC, CIDR | Your private network of passages linking your halls **wherever they sit** (not a physical place), and the range of addresses allotted to it |
+| Public / private subnet | A set of passages inside one campus that leads to the road-facing gate / one that leads only inside |
+| Internet gateway, route table | The campus main gate; direction boards in each set of passages |
+| NAT gateway | The dispatch desk that lets back halls send couriers out while no outsider can come in |
+| Security group / NACL | The guard at a hall's door (remembers who went out) / the guard at the entrance of a set of passages (checks both ways, numbered rules) |
+| Peering, VPN | A skywalk between two private networks; a private tunnel from your old building |
+| CloudWatch, alarms | The landlord's meters and CCTV; an alarm that phones the manager |
+| Lambda | An on-call freelancer who appears when a bell rings, does one job and leaves; paid per job |
+| SNS / SQS | A public-address announcement / a token queue so no request is lost |
 
-Linux users versus IAM users now makes sense: one is staff *inside a building*, the other is staff *at the landlord's office* who can rent or demolish buildings.
+Linux users versus IAM users now make sense: one is the **event team** inside a hall, the other is **Atithi's staff** at the landlord's office, who can book or release halls.
 
 ### Git, GitHub, Jenkins: head office (sessions 16–20)
 
 | Concept | In the story |
 |---|---|
-| Code | Blueprints of the hotel's services |
+| Code | Blueprints of the event's stalls and services |
 | Git, commit | The blueprint register; a signed, dated revision |
 | Working directory, staging area, repository | Drawing table; approval tray; the register itself |
 | Branch, merge, conflict | A draft copy; approving it into the master; two designers moved the same wall |
@@ -154,91 +216,93 @@ Linux users versus IAM users now makes sense: one is staff *inside a building*, 
 | Pull request | "Chief architect, please review before this goes into the master" |
 | Build (Maven), artifact | Workshop tools that gather materials and fabricate the unit; the finished unit |
 | Tests | Quality inspection |
-| Jenkins | Workshop foreman running an automated conveyor |
+| Jenkins | The workshop foreman running an automated conveyor |
 | Webhook | The vault rings the workshop bell when a new revision arrives |
 | Pipeline, stages, Jenkinsfile | The conveyor, its stations, and the conveyor instructions kept with the blueprint |
 | Plugins | Attachments the foreman can add |
-| Master / agent | Foreman assigns the work; workbenches do the heavy lifting |
-| CI / CD | Every revision is fabricated and inspected at once / delivered and installed without anyone carrying it |
+| Master / agent | The foreman assigns the work; workbenches do the heavy lifting |
+| CI / CD | Every revision is fabricated and inspected at once / delivered and set up in the halls without anyone carrying it |
 
 ### Docker, Kubernetes, monitoring (sessions 21–26)
 
 | Concept | In the story |
 |---|---|
-| Container | A sealed service **truck** (picture a food truck) with its own equipment and stock. It carries no generator and no water tank: it parks in a building's courtyard, plugs into the building's power and water, and works the same everywhere |
-| VM vs container | A whole separate building with its own management vs a truck that borrows the building's power, water and management |
-| Image | The master truck design, from which identical trucks roll out |
-| Dockerfile | The truck's fit-out sheet |
-| Registry (Docker Hub, ECR) | The depot that holds truck designs |
-| Port mapping | Connecting the truck's serving window to a building door |
-| Volume | Trucks get replaced, so valuables go in the building's locker room |
-| Microservices | A truck park: many small trucks, each doing one job |
-| Kubernetes | The chain's **operations command**: you state "always keep 5 coffee trucks running" and it makes reality match |
-| Cluster, node | All buildings under one command; one building and its courtyard of parking bays |
-| API server, etcd, scheduler, controllers | Command reception, master ledger, allocation officer, supervisors who compare ledger with reality |
-| kubelet | Resident manager in each building |
-| Pod | A parking bay in the courtyard, holding one truck (or a tight pair) |
-| Deployment, rolling update | A standing order; replacing trucks one at a time and rolling back if guests complain |
-| Service | One permanent extension number that reaches whichever trucks are alive |
-| Ingress | Concierge at the grand entrance who reads where the guest wants to go |
-| Namespace | Separate wings for dev, staging and production |
+| Container | A **stall** inside the event: its own equipment and stock, plugged into the hall's power, following the event team's rules. Each stall works inside its own cordoned space, so one stall cannot see another's stock |
+| VM vs container | A whole separate hall with its own event team vs a stall inside this hall, sharing the team's control office (the host kernel), so it is lighter and starts faster |
+| Image | The stall's master design, from which identical stalls are set up |
+| Dockerfile | The stall's set-up sheet |
+| Registry (Docker Hub, ECR) | The supplier's catalogue of stall designs |
+| Port mapping | The stall's serving window connected to a door of the hall |
+| Volume | The hall's storeroom: stalls are replaceable, stock must outlive them |
+| Microservices | An expo of small stalls, each doing one job |
+| Kubernetes | The **expo coordinator**: you state "always keep 5 coffee stalls running" and it makes reality match |
+| Cluster, node | All halls under one expo coordinator; one hall that hosts stalls |
+| API server, etcd, scheduler, controllers | The coordinator's reception, master ledger, allocation officer, and supervisors who compare the ledger with reality |
+| kubelet | The coordinator's resident manager in each hall |
+| Pod | A stall space holding one stall (or a tight pair) |
+| Deployment, rolling update | A standing order; replacing stalls one at a time and rolling back if guests complain |
+| Service | One permanent extension number that reaches whichever stalls are alive |
+| Ingress | The concierge at the grand entrance who reads where the guest wants to go |
+| Namespace | Separate sections of the expo for dev, staging and production |
 | ConfigMap / Secret | Notice board / sealed envelope in the safe |
-| HPA, self-healing | More trucks when queues grow; a broken truck is replaced automatically |
-| Rescheduling | A truck is never driven from one building to another; a fresh one is sent from the depot |
-| Helm | A franchise kit: one command installs a full set of trucks from a settings form |
-| GitOps, Argo CD | A **site supervisor** who lives at the campus and, every few minutes, compares the standing orders kept in the **config vault** (a Git repo of manifests) with what is really there, and fixes any difference. Rolling back means putting back an older page in the vault |
-| GKE / EKS / AKS | The landlord runs the operations command for you |
-| Prometheus, exporters | Inspector who reads every meter every few seconds; the meters themselves |
-| Alertmanager | Alarm desk that calls the right duty manager |
+| HPA, self-healing | More stalls when queues grow; a broken stall is swapped for an identical new one |
+| Rescheduling | A stall is never carried to another hall; a fresh one is set up from the catalogue |
+| Resource requests and limits | A stall's allotted table space and power |
+| OOMKilled | The marshal shuts a stall that took more table space than it was allotted |
+| Helm | A franchise kit: one command sets up a full set of stalls from a settings form |
+| GitOps, Argo CD | A **site supervisor** who lives at the expo and, every few minutes, compares the standing orders kept in the **config vault** (a Git repo of manifests) with what is really there, and fixes any difference. Rolling back means putting back an older page in the vault |
+| GKE / EKS / AKS | The landlord runs the expo coordinator for you |
+| Prometheus, exporters | The inspector who reads every meter every few seconds; the meters themselves |
+| Alertmanager | The alarm desk that calls the right duty manager |
 | Grafana | The wall of live screens in the control room |
 
 ### Terraform, Ansible, scripting (sessions 07, 27–29)
 
 | Concept | In the story |
 |---|---|
-| Terraform | The campus master plan written as a document; a contractor builds exactly what it says |
-| `plan` / `apply` / `destroy` | "Show me what will change" / build it / demolish cleanly |
+| Terraform | The master plan for the **halls and passages** (and the rest of the campus) written as a document; a contractor builds exactly what it says |
+| `plan` / `apply` / `destroy` | "Show me what will change" / book and build it / release everything cleanly |
 | State file | The as-built register of what actually exists |
 | Provider | An authorised contractor for each landlord (same plan language, different contractor) |
 | Module | A reusable standard design |
-| Drift | Someone changed a building by hand without updating the plan |
-| Ansible | The setup crew that furnishes and configures every building identically |
-| Inventory, playbook, task | List of buildings; the checklist; one step |
+| Drift | Someone changed a hall by hand without updating the plan |
+| Ansible | The setup crew that briefs the event team and sets up every hall the same way |
+| Inventory, playbook, task | The list of halls; the checklist; one step |
 | Role | A reusable checklist binder |
-| Agentless | The crew enters by the staff entrance, does the work and leaves; nobody stays behind |
+| Agentless | The crew enters by the hall's back door (SSH), does the work and leaves; nobody stays behind |
 | Idempotent | Running the checklist twice changes nothing the second time |
 | Python, boto3 | A trained operations officer who can do what a slip cannot, and their phone line to the landlord's office |
 
-How they sit together: Terraform builds the campus, Ansible sets up the buildings, Jenkins delivers new trucks, Kubernetes keeps them running, Prometheus watches.
+How they sit together: Terraform books the halls and passages, Ansible sets up each hall, Jenkins delivers new stall designs, Kubernetes keeps the stalls running, Prometheus watches.
 
 ### Azure, AI and the projects (sessions 30–33)
 
 | Concept | In the story |
 |---|---|
-| Azure, GCP | Other landlords: same kinds of buildings, different names |
+| Azure, GCP | Other landlords: the same kinds of halls, different names |
 | Azure DevOps (Boards, Repos, Pipelines, Test Plans, Artifacts) | A landlord's ready-made head office: planning wall, vault, conveyor, inspection, parts store |
 | AI agent | The assistant, now given tools and limited authority to act on its own |
 | MCP server | A standard service hatch through which the assistant can safely use the hotel's tools |
 | AIOps | The assistant watches the control room and logbooks and gives first response |
 | AI API (Gemini) | An outside expert on the phone, paid per question |
-| MLOps | A "smart recommendation" service whose trained brain is packaged, shipped and re-trained like any truck |
+| MLOps | A "smart recommendation" stall whose trained brain is packaged, shipped and re-trained like any stall |
 | GitHub Actions | A conveyor built into the vault itself |
-| DevSecOps (SonarQube, Trivy) | Inspection built into the conveyor: a blueprint inspector and an X-ray for finished truck designs |
+| DevSecOps (SonarQube, Trivy) | Inspection built into the conveyor: a blueprint inspector and an X-ray for finished stall designs |
 
-## Hotel services: what each truck carries
+## Hotel services: what each stall carries
 
-The truck is the packaging. The **hotel service** is what is inside it. Every microservice is named after a real hotel service, so "service" in software and "service" in a hotel mean the same thing to a learner. Use these in sessions 21–26 and 31–33.
+The stall is the packaging. The **hotel service** is what it serves. Every microservice is named after a real hotel service, so "service" in software and "service" in a hotel mean the same thing to a learner. Use these in sessions 21–26 and 31–33.
 
-**Naming rule:** say "the reservations truck", never "the reservations department". "Department" is already taken (Linux groups, systemd).
+**Naming rule:** say "the reservations stall", never "the reservations department". "Department" is already taken (Linux groups, systemd).
 
 | Service in the course | Hotel service it carries |
 |---|---|
 | `bookings-service` | Reservations desk |
-| `rooms-service` | Housekeeping and room status |
+| `rooms-service` | Housekeeping and room status (the hotel's guest rooms, a business word, not a VM) |
 | Orders service (food) | Restaurant and room service |
 | Payments service | Billing and cashier |
 | Background worker (emails, reports) | Laundry round and night audit |
-| Frontend / website | The lobby display and booking kiosk screen |
+| Frontend / website | The front-desk display and booking screen |
 
 **How services behave** (use one only where the session already teaches the technical idea):
 
@@ -257,55 +321,63 @@ The truck is the packaging. The **hotel service** is what is inside it. Every mi
 
 | Software idea | Real hotel moment |
 |---|---|
-| Rolling update | Renovating floor by floor while the hotel stays open |
-| Blue/green | A new wing opens, then guests are moved over at once |
+| Rolling update | Replacing stalls one at a time while the event stays open |
+| Blue/green | A second identical hall is set up, then guests are moved over at once |
 | Canary | A new menu offered to a few tables first |
-| Rollback | Back to the old menu or the old rooms |
-| Autoscaling, HPA | Extra banquet staff in wedding season |
-| Resource requests and limits | Rooms guaranteed to a group booking, and a hall's fire-code maximum |
-| OOMKilled | The fire marshal clears an overcrowded hall |
-| Readiness probe | Housekeeping marks a room "ready" before a guest is sent up |
-| Liveness probe | The duty manager's hourly walk-round: anything not responding is replaced |
+| Rollback | Back to the old menu |
+| Autoscaling, HPA | Extra stalls in festival season |
+| Resource requests and limits | A stall's allotted table space and power |
+| OOMKilled | The marshal shuts a stall that took more table space than it was allotted |
+| Readiness probe | A stall turns its "open" sign on only when its counter is ready |
+| Liveness probe | The duty manager's hourly walk-round: a stall not responding is replaced |
 | Alert, on-call, runbook | The duty manager's phone, and the written procedure beside it |
 | Staging, tests | The test kitchen: the chef tastes before the menu goes live |
-| Job (Kubernetes) | One-time wedding set-up |
+| Job (Kubernetes) | A one-time set-up |
 | CronJob | The daily laundry round or night audit |
-| DaemonSet | One guard at every entrance of every building |
-| StatefulSet | Room 101 keeps its number and its guest history |
-| Taints, node affinity | The spa only on the ground floor; the VIP floor only for VIP guests |
+| DaemonSet | One guard at the entrance of every hall |
+| StatefulSet | Stall 101 keeps its place and its records |
+| Taints, node affinity | The cooking stalls only in the hall that has a kitchen |
 | Security scan | The fire and hygiene inspection |
-| Least privilege (IAM) | A guest key card opens only their own room and the gym |
+| Least privilege (IAM) | A staff badge opens only the doors that one job needs |
 
-**Not used, on purpose:** "concierge" stays on Ingress, and "assistant" stays AI-only. A housekeeping trolley is not used for a container: the truck is already in every script.
+**Not used, on purpose:** "concierge" stays on Ingress, and "assistant" stays AI-only. No truck, kiosk or trolley for a container: the stall is the one word.
 
-## The thread you can repeat in every session: one guest's journey
+## The thread you can repeat in every session: one guest's visit, in the real order
 
-1. A guest looks up "Atithi Hotels" in the directory and gets the address (DNS).
-2. They drive over public roads and junctions (internet, hops).
-3. They reach the campus main gate (internet gateway).
-4. The marshal sends them to a building that is open (load balancer).
-5. The door guard checks the list and lets them in by door 443 (security group, port).
-6. A truck serves them (the application in a container).
-7. The truck asks the records office in the private wing for their booking (database) and fetches photos from the warehouse (S3).
-8. The control room sees the whole visit on its screens (monitoring).
+The guest **opens** the website or app.
 
-Each session can open with "where are we on this journey, and at which zoom level?"
+1. The phone asks the directory (DNS) for Atithi's address **once** and remembers the answer for a while (cache).
+2. The request travels over public roads and junctions (internet, routers).
+3. It reaches the campus main gate (internet gateway).
+4. The marshal sends it to a hall that is open (load balancer with health checks).
+5. The door guard checks the list and lets it in by door 443 (security group, port).
+6. Inside the event, a stall serves the guest (the application in a container).
+7. The stall reads and writes booking records in the records office (database) and fetches photos from the warehouse (object storage).
+8. The reply travels back along the same path.
+
+Then the guest taps **Book Now**. That is a **second request on the same path**: gate, marshal, door guard, stall. DNS is not asked again. The stall writes the booking to the records office and the guest sees "Booking Confirmed".
+
+**The control room is a watcher, not a stop.** Monitoring sees the whole visit from the side; no request passes through it.
+
+Each session can open with "where are we on this visit, and at which zoom level?"
 
 ## Where the story should stop
 
 - Use it for *why a tool exists and where it sits*. Teach commands, YAML and CIDR arithmetic directly.
-- Software copies itself for free; real buildings do not. Rule 2 covers this, and it is worth saying aloud once.
+- Never let the story reorder or invent a step (the first rule above).
 - If a comparison needs more than one sentence of explanation, drop it for that concept.
 
 ## Coverage check
 
 Every one of the 34 numbered sessions, and 05B, 16B and 31B, has a home: 01–02 foundation, 03–06 zoom level 1, 07 the bridge from level 1 to level 2, 08–15 zoom level 2, 16–26 zoom level 3, 27–29 back to zoom level 2, 30 the second landlord, 31–33 grand openings and the assistant, 34 the handover pack (career).
 
-No story term stands for two things: building = server, truck = container, blueprint = code, landlord = cloud provider, staff = system users, guest = end user, assistant = AI only.
+No story term stands for two things: building = rack, floor = physical server, hall = VM, event team = OS, event = application, stall = container, passages = private network, blueprint = code, landlord = cloud provider, guest = end user, assistant = AI only.
 
 ## Settled choices
 
 - The company is Atithi Hotels.
-- A container is a **truck**. It is introduced as a food truck; each microservice is a truck carrying one real hotel service (reservations, housekeeping, restaurant, billing, laundry). See "Hotel services" above.
-- Added 2026-11-17: hotel services are named as trucks ("the billing truck"), never as "departments".
-- Related words: truck design (image), fit-out sheet (Dockerfile), depot (registry), serving window (port), parking bay (Pod), truck park (microservices).
+- Version 2 (2026-12-02, designed by the author while studying Session 00): hall = VM, event team = OS, stall = container, expo coordinator = Kubernetes. The author confirmed "stall" and "event".
+- The learner stays the duty manager inside a hall.
+- "Event team" is said in story scenes; teaching and lab scenes say "Linux" or "the OS".
+- The master almari for `/` (folders and kaagaz) was chosen in the Session 03 pilot, because rooms are now VMs and lobbies are networking.
+- Hotel services are named as stalls ("the billing stall"), never as "departments".
