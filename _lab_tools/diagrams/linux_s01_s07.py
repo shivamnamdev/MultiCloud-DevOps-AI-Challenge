@@ -61,20 +61,7 @@ d.note(24, 394, "Prompt injection (D2) is shown as a shape, not run against a re
 d.save(B + "SESSION-02_ai-co-programmer-for-devops/diagrams/safe-ai-loop.svg")
 
 # ---------- S03
-d = Diagram(1100, 560, "The floor plan of one Linux building (Session 3)",
-            "You reach the shell over SSH, then everything lives under one root, /. Learn where things are before you change them.")
-d.card(24, 90, 170, 64, "Your laptop", "terminal", "gray")
-d.card(250, 90, 190, 64, "Linux VM", "shell: bash", "blue")
-d.arrow([(194, 122), (250, 122)], "ssh")
-d.zone(24, 190, 1052, 330, "/  the root of the building", "blue")
-rows = [("/etc", "settings, the admin office"), ("/home", "staff rooms, one per user"), ("/root", "the manager's room"), ("/var/log", "the logbooks"),
-        ("/tmp", "lost and found"), ("/bin  /sbin  /usr", "the tools"), ("/dev  /proc", "live views of the machine"), ("/opt  /srv  /mnt", "extras, served files, mounts")]
-for i, (t, s) in enumerate(rows):
-    x = 50 + (i % 4) * 255; y = 240 + (i // 4) * 120
-    d.card(x, y, 235, 70, t, s, "green" if i < 4 else "gray", mono=True)
-d.note(50, 490, "Check it yourself: ls -l /  and  ls -a ~.  Careful: cp and mv overwrite without asking (C2).")
-d.note(24, 545, "Listings in the guide are from Ubuntu 24.04 in a container; your VM may differ in small ways.", "#8a94a3")
-d.save(B + "SESSION-03_linux-foundations/diagrams/floor-plan.svg")
+# Moved to s03_filesystem_map.py (version 2 story pilot, 2026-12-03).
 
 # ---------- S04
 d = Diagram(1100, 620, "Staff, locks and the SSH gate (Session 4)",

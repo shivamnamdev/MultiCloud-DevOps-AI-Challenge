@@ -33,9 +33,9 @@ The handover note is at the end, before the final cleanup.
 
 ## The picture
 
-![Diagram: reaching a Linux VM over SSH and the top-level folders under /](diagrams/floor-plan.png)
+![Diagram: reaching a Linux VM over SSH, shell to kernel, and the top-level directories under /, with a separate story-word key](diagrams/filesystem-map.png)
 
-Where things live under `/`. Listings in this guide come from Ubuntu 24.04 in a container. The editable source is `diagrams/floor-plan.svg` (open it in a browser).
+Where things live under `/`. Listings in this guide come from Ubuntu 24.04 in a container. The editable source is `diagrams/filesystem-map.svg` (open it in a browser); it is drawn by `_lab_tools/diagrams/s03_filesystem_map.py`.
 
 ---
 
