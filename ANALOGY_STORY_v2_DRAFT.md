@@ -106,6 +106,8 @@ Zoom level 1 is now "inside one hall, run by the event team".
 | Disk, partition | Raw floor space and walls | Raw storage space and the walls that divide it (the word *floor* is now taken) |
 | LVM | Banquet halls with movable walls | A pooled storeroom divided with movable partitions you can resize |
 | SSH | Private staff entrance with a personal key | The hall's own back door; the event team's system recognises your key |
+| Filesystem `/` (Session 3 pilot) | Main lobby; rooms and cupboards | The event team's one **master almari**: folders inside folders, papers at the end (rooms are now VMs and lobbies are networking) |
+| Key directories (Session 3 pilot) | Staff quarters, admin office, logbook room, tool room, lost-and-found | Personal folders (`/home`), rulebook folder (`/etc`), logbook folder (`/var/log`), tools folder (`/usr/bin`), lost-and-found tray (`/tmp`), the manager's own folder (`/root`), switch panel (`/dev`), live status board (`/proc`) |
 
 ### AWS, the landlord's campus (Sessions 8 to 15)
 

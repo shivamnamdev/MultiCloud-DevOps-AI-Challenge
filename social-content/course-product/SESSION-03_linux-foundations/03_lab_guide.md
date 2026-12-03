@@ -8,9 +8,9 @@ Companion to `02_script.md`. The script teaches the ideas; this guide is the han
 | **Cost** | Free if you use the practice container below or a VM on your laptop. A cloud VM can bill: stop or delete it after the lab. |
 | **Skill check before you start** | None. You need to be able to open a terminal. |
 
-## Ticket ATITHI-003: walk the first building without breaking anything
+## Ticket ATITHI-003: walk the first Linux server without breaking anything
 
-**Client asks (Mrs. Mehta):** "Pehli building mil gayi hai. Mujhe bharosa chahiye ki aap isme ghoom-phir sakte ho, kaam ki cheezein dhoondh sakte ho, aur galti se kuch mita nahi doge."
+**Client asks (Mrs. Mehta):** "Pehla Linux server mil gaya hai. Mujhe bharosa chahiye ki aap isme ghoom-phir sakte ho, kaam ki cheezein dhoondh sakte ho, aur galti se kuch mita nahi doge."
 
 **Constraints:** the practice container (free); work as a normal user, not root; use a throwaway folder; no `rm -rf` on anything you have not read twice.
 
@@ -41,7 +41,7 @@ Where things live under `/`. Listings in this guide come from Ubuntu 24.04 in a 
 
 ## Before you start
 
-The script wants an Ubuntu VM. If you do not have one yet, the quickest practice "building" is a container: Ubuntu 24.04 with systemd, an SSH door and the tools of Sessions 3 to 5. You need only Docker.
+The script wants an Ubuntu VM. If you do not have one yet, the quickest practice machine is a container: Ubuntu 24.04 with systemd, an SSH server and the tools of Sessions 3 to 5. You need only Docker.
 
 ```bash
 docker build -t atithi-ubuntu:lab -f lab_files/Dockerfile.ubuntu lab_files
@@ -95,7 +95,7 @@ In `man ls`, press `q` to leave. Try the keyboard helpers from the script: Tab t
 
 ---
 
-## Part B: the floor plan (Episode 2)
+## Part B: the filesystem map (Episode 2)
 
 ```bash
 ls -l / | grep -E " (bin|sbin|lib|tmp|etc|var|home|root|dev|proc)( |$)"
@@ -108,7 +108,7 @@ What we saw on 24.04:
 
 - `bin -> usr/bin`, `lib -> usr/lib`, `sbin -> usr/sbin` as links (`lrwxrwxrwx`), exactly the "two doors, one tool room" surprise of the script.
 - Extra directories named `bin.usr-is-merged`, `lib.usr-is-merged`, `sbin.usr-is-merged`. They are a leftover of Ubuntu's switch to merged `/usr`. Ignore them.
-- `/tmp` showed `drwxrwxrwt` (the `t` is the sticky bit, Session 4). `/root` showed `drwx------`: only the general manager may enter.
+- `/tmp` showed `drwxrwxrwt` (the `t` is the sticky bit, Session 4). `/root` showed `drwx------`: only root may enter.
 - `/opt`, `/srv`, `/mnt` and `/boot` were all empty directories in the container. (On a real VM `/boot` is full of kernel files.)
 - `ls -a ~` listed `.`, `..`, `.bash_logout`, `.bashrc` and `.profile`.
 - The biggest files in `/var/log` were around 200 KB (`kern.log`, `syslog`, `dpkg.log`). On a long-running server they are larger.
@@ -263,7 +263,7 @@ The script's SSH step (a first connection and the `yes` to trust the machine's f
 ### Handover note for ATITHI-003
 
 ```
-Ticket:        ATITHI-003 First walk through the building
+Ticket:        ATITHI-003 First walk through the Linux server
 Built:         a practice Ubuntu 24.04 server (container), a demo project folder, a sample log analysed with grep, sort and uniq
 Reach it:      docker exec -it -u ubuntu atithi-web1 bash
 Behaviour:     cp and mv overwrite without asking; the shell expands wildcards, not the command; uniq only merges neighbouring lines
