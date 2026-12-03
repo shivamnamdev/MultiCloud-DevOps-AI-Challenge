@@ -3,7 +3,7 @@ from kit import Diagram
 from captions_hi import HI
 B = "social-content/course-product/"
 OUT = B + "SESSION-34_career-resume-portfolio-and-interviews/diagrams/"
-d = Diagram(1100, 640, "From evidence to a career pack (Session 34)",
+d = Diagram(1100, 700, "From evidence to a career pack (Session 34)",
             "Everything starts from what you really ran. The checks refuse a claim the ledger cannot back up.")
 d.step(0, "Your handover notes are your evidence. Everything in a career pack starts from what you really ran.")
 d.step(1, "Thirty-three handover notes. Each one says what you built, and what you did not.")
@@ -29,6 +29,10 @@ d.step(7, "We ran the three tools for real. We did not test a real ATS, LinkedIn
 d.zone(24, 470, 1052, 110, "What we ran, and what we did not", "gray")
 d.note(44, 516, "Ran for real: the three small tools, 14 self-checks passed.  Not tested: a real ATS, LinkedIn, a real interview, any hiring result.", keep=True)
 d.note(44, 542, "Real secrets never go into a sample or a public repo: keys, account numbers, state files, kubeconfigs.", keep=True)
+# Story key (version 2 story, 2026-12-03): below the clip's crop line, so the clips are unchanged.
+d.zone(24, 600, 1052, 78, "In the story (Atithi Hotels, version 2): story word -> real name", "orange", dashed=True)
+d.note(44, 642, "handover pack -> career pack   ·   shelf of handover cards -> the 33 handover notes   ·   five stamps -> real, local, emulator, paper, partial   ·   dummy landlord -> emulator (moto)", keep=True)
+d.note(44, 666, "first page -> resume   ·   word-list clerk -> ATS   ·   shop window -> LinkedIn and portfolio repo   ·   locked back room -> secrets   ·   torch walk -> portfolio_scan.py", keep=True)
 d.save(OUT + "evidence-to-career.svg")
 if "--movie" in sys.argv:
     print("s34", d.movie(OUT + "clip-career", step_dur=3.8, crop_h=600))

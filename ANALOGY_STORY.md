@@ -344,6 +344,10 @@ How they sit together: Terraform books the halls and passages, Ansible sets up e
 | MCP server | A standard **service hatch** through which the assistant can safely use the hotel's tools |
 | MCP host and client, tools, resources, prompts, stdio, HTTP | The assistant's app with its plug; the hatch's jobs, things to read and ready forms; a hatch in the same room; a hatch across the road that needs a login |
 | Read-only MCP server, its service account and Role | A hatch with only looking windows; the hatch's own badge, which lets it look in one section and nothing more |
+| Career pack, the 33 handover notes, evidence statuses | The **handover pack** Mrs. Mehta asks for at the end (Session 34); your shelf of handover cards ("kya bana" / "kya nahi hua"); five stamps (done at the landlord's, on your laptop, in front of a dummy landlord, only on paper, half done). The word "ledger" is never a story word here: the story's ledger is the SQL database (Session 13), and "evidence ledger" is only the real name of the file `ledger.csv` |
+| Resume, ATS, job description | The pack's first page; the clerk at her office who counts words shared with the job notice |
+| LinkedIn and portfolio, secrets, `portfolio_scan.py`, key rotation then history rewrite | The shop window and its name board; the locked back room; a walk round the window with a torch; change the lock first, then clean the window's old photos |
+| Two-minute walk-through | Mrs. Mehta's "ek ticket samjhao, do minute mein" |
 | GitHub Actions | A conveyor built into the vault itself |
 | Hosted / self-hosted runner, action pinned to a SHA | A fresh workbench handed out by the vault / your own workbench; a borrowed tool called by its serial number |
 | Cache, matrix, reusable workflow | A shelf of yesterday's materials keyed by the materials list; the same check on every combination; a shared conveyor sheet called by edition |

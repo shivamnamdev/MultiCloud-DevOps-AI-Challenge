@@ -118,7 +118,7 @@ Expected (ours):
 WARN bullet 1: Managed production EKS clusters for many customers.
      - no number (time, count or size)
      - claims Amazon EKS but the ledger says paper (not run; needs your own roles)
-OK   bullet 2: Built an Application Load Balancer with two EC2 buildings and watched a failed building replaced in about 90 seconds.
+OK   bullet 2: Built an Application Load Balancer with two EC2 instances and watched a failed instance replaced in about 90 seconds.
 WARN bullet 3: Worked on Terraform and various other tools.
      - no number (time, count or size)
      - vague phrase 'worked on'
@@ -159,7 +159,7 @@ A bullet is: a past-tense action verb, what you made, and **one number** that a 
 
 | Handover note says | Bullet |
 |---|---|
-| Session 11: target group unhealthy after 2 failures, failed building replaced about 90 seconds after the stop | Built an Application Load Balancer with two EC2 buildings and watched a failed building replaced in about 90 seconds. |
+| Session 11: target group unhealthy after 2 failures, failed instance replaced about 90 seconds after the stop | Built an Application Load Balancer with two EC2 instances and watched a failed instance replaced in about 90 seconds. |
 | Session 27: 10 resources, apply about 26 seconds, second plan No changes | Provisioned a 10-resource AWS network and server with Terraform in about 26 seconds, then proved a second plan showed no changes. |
 | Session 26: alert fired after 161 seconds on Autopilot | Wrote a Prometheus alert rule with a runbook link that fired after 161 seconds on a broken release. |
 | Session 32: shuffled labels give precision 0.10 and the gate stops it | Ran a model training gate in GitHub Actions that stopped a bad model with precision 0.10. |
@@ -250,7 +250,7 @@ Notice that "Next" lists a known gap from the real handover note. That is allowe
 
 ### C3. The portfolio folder
 
-Put your work in one repository with a README that has: the eight stops of the guest's journey in one line each, the architecture diagram (use the pictures from the guides as a model, drawn by you), one recorded rollback (a bad release going back), and links to the handover notes. Do not copy the course files wholesale: link to them and add your own results.
+Put your work in one repository with a README that has: the eight steps of a user's request (DNS to the database and back) in one line each, the architecture diagram (use the pictures from the guides as a model, drawn by you), one recorded rollback (a bad release going back), and links to the handover notes. Do not copy the course files wholesale: link to them and add your own results.
 
 ### C4. Scan it before anyone sees it
 
@@ -296,7 +296,7 @@ State files, `.env` files, private keys, kubeconfigs, access keys, AWS account n
 
 Pick one ticket. Say, in this order: **the ticket** (what was asked), **what you built**, **how you checked it** (the Done-when row), **what broke** (a deliberate or real failure), **a known gap**, **what you would do next**. A worked example from Session 11, with real numbers:
 
-> The ticket asked for traffic to survive one building failing. I built an Application Load Balancer, a target group that checks health every 30 seconds, and an Auto Scaling group behind it. I checked it with ten requests, which split five and five. Then I stopped nginx on one building: for about 40 seconds some guests got a 502, then the target turned unhealthy and every request was a 200 from the other building, and about 90 seconds after the stop the group replaced the building. I did not test TLS or listener rules. Next I would add HTTPS.
+> The ticket asked for traffic to survive one instance failing. I built an Application Load Balancer, a target group that checks health every 30 seconds, and an Auto Scaling group behind it. I checked it with ten requests, which split five and five. Then I stopped nginx on one instance: for about 40 seconds some requests got a 502, then the target turned unhealthy and every request was a 200 from the other instance, and about 90 seconds after the stop the group replaced the instance. I did not test TLS or listener rules. Next I would add HTTPS.
 
 Record yourself once on your phone and listen once. Cut anything that is not one of the six parts.
 
@@ -317,7 +317,7 @@ Pick two and rehearse each in three sentences: what you expected, what happened,
 
 ### D3. A mock round with your own tickets
 
-Take any five rows from five **Done when** tables. Ask yourself "how do you know it works?" and answer in one sentence using the Expected column. For example, from Session 14: "I deleted the NAT route and `curl` from the private building timed out; with the route back it returned 200." If you cannot answer in one sentence, you have found a lab to repeat.
+Take any five rows from five **Done when** tables. Ask yourself "how do you know it works?" and answer in one sentence using the Expected column. For example, from Session 14: "I deleted the NAT route and `curl` from the private instance timed out; with the route back it returned 200." If you cannot answer in one sentence, you have found a lab to repeat.
 
 ### D4. The honest "I have not done that"
 

@@ -8,7 +8,7 @@ EBS and AMI and Auto Scaling,10,real,ap-south-1; max size 2 because of the vCPU 
 Application Load Balancer,11,real,two towers; failover seen
 Amazon S3 and CloudFront,12,real,bucket and distribution on a real account
 Amazon RDS PostgreSQL,13,real,db.t4g.micro; Multi-AZ failover not seen
-AWS VPC,14,real,full campus with NAT and peering
+AWS VPC,14,real,full VPC with NAT and peering
 CloudWatch and Lambda,15,real,alarms and three functions
 Git,16,local,ran on a Mac with an automated self-check
 GitHub,16B,real,real repo; approvals and CODEOWNERS not tested

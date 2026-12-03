@@ -6,8 +6,8 @@ DevOps Engineer
 - Wrote 5 Bash scripts (roll call, safe release, health check, backup, info) and scheduled a backup with cron.
 - Wrote a Python health checker with 1 pytest test, run against a fake AWS (moto) so no real AWS calls were made.
 - Gave an EC2 instance read access to S3 through 1 IAM role, with no keys stored on the machine.
-- Built a VPC (10.0.0.0/16) with 4 wings in 2 zones, a NAT gateway and a custom network ACL.
-- Built an Application Load Balancer with two EC2 buildings and watched a failed building replaced in about 90 seconds.
+- Built a VPC (10.0.0.0/16) with 4 subnets in 2 zones, a NAT gateway and a custom network ACL.
+- Built an Application Load Balancer with two EC2 instances and watched a failed instance replaced in about 90 seconds.
 - Provisioned a 10-resource AWS network and server with Terraform in about 26 seconds, then proved a second plan showed no changes.
 - Ran a 3-node Kubernetes cluster on kind and drained a node, where a PodDisruptionBudget (4 of 4) made the drain wait.
 - Deployed the rooms service to GKE Autopilot with an autoscaler that went from 2 to 5 replicas in about 40 seconds.
