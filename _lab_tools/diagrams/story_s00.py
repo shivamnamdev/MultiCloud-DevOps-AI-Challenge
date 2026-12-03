@@ -9,7 +9,7 @@ d = Diagram(1100, 700, "One guest's visit, in the real order (Atithi Hotels)",
 stops = [
  ("1  Directory", "DNS, asked once, then cached (5, 12)", "gray", "Stop 1, the directory. The phone asks DNS for the address once and remembers it for a while. That is caching."),
  ("2  Roads, junctions", "internet, routers (5, 14)", "gray", "Stop 2. The request travels over public roads and junctions: the internet, and routers at every junction."),
- ("3  Campus main gate", "internet gateway (14)", "blue", "Stop 3. The campus main gate: the internet gateway, where the public road meets our network."),
+ ("3  Main gate", "internet gateway (14)", "blue", "Stop 3. The main gate of Atithi's passages: the internet gateway, one for the whole network, where the public road meets it."),
  ("4  Marshal", "load balancer (11)", "blue", "Stop 4. The marshal sends the request to a hall that is open and healthy. That is the load balancer."),
  ("5  Door guard", "security group, port 443 (10, 14)", "blue", "Stop 5. The door guard lets it in through the one open door: a security group, and port 443."),
  ("6  Stall, in the event", "app in a container, on a VM (8, 21-25)", "green", "Stop 6. Inside the hall the event is on, and a stall serves the guest: our app, in a container, on a VM."),

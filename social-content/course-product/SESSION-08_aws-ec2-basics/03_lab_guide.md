@@ -58,9 +58,9 @@ The handover note you write at the end is at the bottom of Part D.
 
 ## The picture
 
-![Diagram: key pair, security group, launch, web server and SSH, with how to read the three SSH errors and the stop, start and cleanup facts](diagrams/first-building.png)
+![Diagram: key pair, security group, launch, web server and SSH, with how to read the three SSH errors and the stop, start and cleanup facts](diagrams/first-ec2-instance.png)
 
-From key pair to a logged-in building, and what each error message means. Numbers are from our real run in ap-south-1. The editable source is `diagrams/first-building.svg` (open it in a browser).
+From key pair to a logged-in instance, and what each error message means. Numbers are from our real run in ap-south-1. The bottom strip maps the story words to these real names. The source is the S08 block in `_lab_tools/diagrams/aws_s08_s15.py`, and `diagrams/first-ec2-instance.svg` opens in a browser.
 
 ---
 
@@ -79,7 +79,7 @@ aws --version
 
 ---
 
-## Part A: the safe lease (Episode 1)
+## Part A: a safe account (Episode 1)
 
 This part is console work, so there is nothing to run. Do the script's checklist on your own account: MFA on root, a monthly budget with an 80% email alert, Cost Explorer on, one Region chosen, an account alias. Keep a screenshot of each step.
 
@@ -104,7 +104,7 @@ aws ec2 describe-availability-zones --region ap-south-1 --query "AvailabilityZon
 aws ec2 describe-availability-zones --region ap-south-1 --query "AvailabilityZones[].[ZoneName,State]" --output table
 ```
 
-On the emulator we got 17 region names, and `ap-south-1a`, `ap-south-1b`, `ap-south-1c` (all `available`). The script asks you to count Mumbai's towers: three. **That number is the emulator's, and so is the list of regions.** The real Mumbai region has three zones to our knowledge, but we did not check it. Run the same two commands in CloudShell on a real account and compare.
+On the emulator we got 17 region names, and `ap-south-1a`, `ap-south-1b`, `ap-south-1c` (all `available`). The script asks you to count Mumbai's Availability Zones: three. **That number is the emulator's, and so is the list of regions.** The real Mumbai region has three zones to our knowledge, but we did not check it. Run the same two commands in CloudShell on a real account and compare.
 
 ### B2. `--output`, `--query` and profiles
 
@@ -131,7 +131,7 @@ cat .awsconfig
 
 ---
 
-## Part C: the first building (Episode 3, API version)
+## Part C: the first EC2 instance (Episode 3, API version)
 
 ### C1. The key pair
 
@@ -193,7 +193,7 @@ Reading, no commands: On-Demand, Savings Plans or Reserved, Spot (can be taken b
 
 ---
 
-## Part D: inside the building, and the cleanup (Episode 4)
+## Part D: user data, metadata and the cleanup (Episode 4)
 
 ### D1. The four SSH answers (tested for real, locally)
 

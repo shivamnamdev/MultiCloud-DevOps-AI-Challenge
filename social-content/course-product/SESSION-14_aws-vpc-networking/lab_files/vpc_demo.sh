@@ -1,12 +1,12 @@
 #!/bin/bash
-# Session 14 on the emulator: the Atithi campus, gate, route tables, NAT, security groups and a skywalk.
+# Session 14 on the emulator: the Atithi VPC, internet gateway, route tables, NAT, security groups and peering.
 # Run:  export PATH="$PWD/emulator:$PATH"; ./emulator/start.sh; ./vpc_demo.sh
 set -u
 V=$(aws ec2 create-vpc --cidr-block 10.0.0.0/16 --tag-specifications 'ResourceType=vpc,Tags=[{Key=Name,Value=atithi-vpc}]' --query Vpc.VpcId --output text)
 mk() { aws ec2 create-subnet --vpc-id $V --cidr-block $1 --availability-zone $2 --query Subnet.SubnetId --output text; }
 PA=$(mk 10.0.1.0/24 us-east-1a); PB=$(mk 10.0.2.0/24 us-east-1b); RA=$(mk 10.0.11.0/24 us-east-1a); RB=$(mk 10.0.12.0/24 us-east-1b)
 aws ec2 describe-subnets --filters Name=vpc-id,Values=$V --query 'Subnets[].[CidrBlock,AvailabilityZone,AvailableIpAddressCount]' --output text | sort
-echo "-- refused: outside the campus, overlapping, too small"
+echo "-- refused: outside the VPC, overlapping, too small"
 aws ec2 create-subnet --vpc-id $V --cidr-block 192.168.1.0/24 2>&1 | tail -1 | cut -c1-120
 aws ec2 create-subnet --vpc-id $V --cidr-block 10.0.1.128/25 2>&1 | tail -1 | cut -c1-120
 aws ec2 create-subnet --vpc-id $V --cidr-block 10.0.3.0/29 2>&1 | tail -1 | cut -c1-120
@@ -27,7 +27,7 @@ BSG=$(aws ec2 create-security-group --group-name bastion-sg --description gateho
 ASG=$(aws ec2 create-security-group --group-name app-sg --description app --vpc-id $V --query GroupId --output text)
 aws ec2 authorize-security-group-ingress --group-id $BSG --protocol tcp --port 22 --cidr 203.0.113.7/32 --query 'SecurityGroupRules[0].CidrIpv4' --output text
 aws ec2 authorize-security-group-ingress --group-id $ASG --protocol tcp --port 22 --source-group $BSG --query 'SecurityGroupRules[0].FromPort' --output text
-echo "-- the skywalk to a second campus"
+echo "-- peering to a second VPC"
 V2=$(aws ec2 create-vpc --cidr-block 10.1.0.0/16 --query Vpc.VpcId --output text)
 PCX=$(aws ec2 create-vpc-peering-connection --vpc-id $V --peer-vpc-id $V2 --query VpcPeeringConnection.VpcPeeringConnectionId --output text)
 aws ec2 describe-vpc-peering-connections --vpc-peering-connection-ids $PCX --query 'VpcPeeringConnections[0].Status.Code' --output text
@@ -35,7 +35,7 @@ aws ec2 accept-vpc-peering-connection --vpc-peering-connection-id $PCX --query '
 aws ec2 create-route --route-table-id $PRV --destination-cidr-block 10.1.0.0/16 --vpc-peering-connection-id $PCX --query Return --output text
 R2=$(aws ec2 describe-route-tables --filters Name=vpc-id,Values=$V2 --query 'RouteTables[0].RouteTableId' --output text)
 aws ec2 create-route --route-table-id $R2 --destination-cidr-block 10.0.0.0/16 --vpc-peering-connection-id $PCX --query Return --output text
-echo "-- delete the campus while it still has parts"
+echo "-- delete the VPC while it still has parts"
 aws ec2 delete-vpc --vpc-id $V 2>&1 | tail -1 | cut -c1-140
 echo "-- delete the NAT: is the Elastic IP still allocated?"
 aws ec2 delete-nat-gateway --nat-gateway-id $NAT >/dev/null; sleep 2

@@ -24,7 +24,7 @@ if os.environ.get("AWS_ENDPOINT_URL"):
             TagSpecifications=[{"ResourceType": "instance", "Tags": [{"Key": "Env", "Value": env}, {"Key": "Name", "Value": name}]}]
         )["Instances"][0]["InstanceId"]
     ids = {n: launch(e, n) for n, e in [("dev-1", "dev"), ("dev-2", "dev"), ("prod-1", "prod")]}
-    ec2.stop_instances(InstanceIds=[ids["dev-2"]])          # one dev building is already asleep
+    ec2.stop_instances(InstanceIds=[ids["dev-2"]])          # one dev instance is already stopped
     print("== stop_dev")
     import stop_dev
     out = stop_dev.lambda_handler({}, None)

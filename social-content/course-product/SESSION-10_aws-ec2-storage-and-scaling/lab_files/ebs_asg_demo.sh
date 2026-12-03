@@ -1,5 +1,5 @@
 #!/bin/bash
-# Session 10 on the emulator: volumes, the same-tower rule, launch template, Auto Scaling group.
+# Session 10 on the emulator: volumes, the same-AZ rule, launch template, Auto Scaling group.
 # Run:  export PATH="$PWD/emulator:$PATH"; ./emulator/start.sh; ./ebs_asg_demo.sh
 set -u
 I=$(aws ec2 run-instances --image-id ami-ubuntu2404-arm64 --instance-type t4g.micro --query 'Instances[0].InstanceId' --output text)
@@ -9,7 +9,7 @@ echo "== instance $I is in $AZ; a volume in $OTHER must be refused"
 V0=$(aws ec2 create-volume --volume-type gp3 --size 8 --availability-zone $OTHER --query VolumeId --output text)
 aws ec2 attach-volume --volume-id $V0 --instance-id $I --device /dev/sdf 2>&1 | tail -1 | cut -c1-170
 aws ec2 delete-volume --volume-id $V0
-echo "== a volume in the same tower"
+echo "== a volume in the same AZ"
 V=$(aws ec2 create-volume --volume-type gp3 --size 8 --availability-zone $AZ --query VolumeId --output text)
 aws ec2 attach-volume --volume-id $V --instance-id $I --device /dev/sdf --query State --output text
 sleep 1

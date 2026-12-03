@@ -22,8 +22,8 @@ print("--- the Atithi plan")
 vpc = ipaddress.ip_network("10.0.0.0/16")
 plan = {"public A": "10.0.1.0/24", "public B": "10.0.2.0/24", "private A": "10.0.11.0/24", "private B": "10.0.12.0/24"}
 nets = {k: ipaddress.ip_network(v) for k, v in plan.items()}
-print("all inside the campus:", all(n.subnet_of(vpc) for n in nets.values()))
+print("all inside the VPC:", all(n.subnet_of(vpc) for n in nets.values()))
 names = list(nets)
 print("any two overlap:", any(nets[x].overlaps(nets[y]) for i, x in enumerate(names) for y in names[i + 1:]))
-print("campus 10.0.0.0/16 overlaps 10.0.5.0/24 of another team:", vpc.overlaps(ipaddress.ip_network("10.0.5.0/24")))
-print("campus overlaps default VPC 172.31.0.0/16:", vpc.overlaps(ipaddress.ip_network("172.31.0.0/16")))
+print("VPC 10.0.0.0/16 overlaps 10.0.5.0/24 of another team:", vpc.overlaps(ipaddress.ip_network("10.0.5.0/24")))
+print("VPC overlaps default VPC 172.31.0.0/16:", vpc.overlaps(ipaddress.ip_network("172.31.0.0/16")))

@@ -6,7 +6,7 @@ This file applies the Atithi Hotels story in [ANALOGY_STORY.md](ANALOGY_STORY.md
 - **Story beat** is what happens in the company during that session. It is told in a story-only scene, followed by a separate "Ab asli naam" scene that maps each story word to its real name. Teaching and lab scenes use real names only.
 - **New story words** are the terms the session introduces. Later sessions reuse them without re-explaining.
 - **Hotel services:** in sessions 21-26 and 31-33, microservices are stalls that each serve a real hotel service (reservations, housekeeping, restaurant, billing, laundry). Use the tables in the "Hotel services" section of [ANALOGY_STORY.md](ANALOGY_STORY.md).
-- **Roll-out status (version 2):** done in Sessions 00 to 07, including 05B (scripts, guides, diagrams, teleprompter text). Sessions 08 onward still use version 1 words (building, truck, campus as your network, wing) until their module is rolled out. Teleprompter videos rebuilt locally for 00 to 03 only.
+- **Roll-out status (version 2):** done in Sessions 00 to 15, including 05B (scripts, guides, static diagrams, teleprompter text). Sessions 16 onward still use version 1 words (building, truck, campus as your network, wing) until their module is rolled out. Teleprompter videos rebuilt locally for 00 to 03 only. The animated clips for Sessions 11 and 14 (and the Session 00 journey clip) have v2 sources but have not been re-rendered.
 
 ## Foundation
 
@@ -84,7 +84,7 @@ The stops of the guest's visit in the story file (real order) are each taught in
 |---|---|
 | The directory, asked once and remembered (DNS, cache) | 05 (roads), 12 (brochure stands) |
 | Roads and junctions | 05, 14 |
-| Campus main gate | 14 |
+| Main gate of the passages | 14 |
 | Marshal | 11 |
 | Door guard and numbered doors | 05, 10, 14 |
 | A stall serves the guest | 21 to 25 |

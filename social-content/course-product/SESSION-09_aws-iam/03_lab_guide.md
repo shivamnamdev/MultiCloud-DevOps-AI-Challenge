@@ -4,8 +4,8 @@ Companion to `02_script.md`. The script teaches the ideas; this guide is the han
 
 > **Read this first: what was tested, and what was not.**
 > We have no AWS account. Everything below ran against `floci`, a free program that imitates AWS on your own machine. It is **not** AWS, and for IAM that matters a lot:
-> - **It does evaluate policies in the policy simulator** (`aws iam simulate-principal-policy`). We used that for the lessons about letters, ARNs, Deny and conditions, and the answers matched the script.
-> - **It does NOT enforce permissions on real calls.** A user whose only letter is read-only could still launch an instance with its own key. So we could not see "not authorized" errors.
+> - **It does evaluate policies in the policy simulator** (`aws iam simulate-principal-policy`). We used that for the lessons about policies, ARNs, Deny and conditions, and the answers matched the script.
+> - **It does NOT enforce permissions on real calls.** A user whose only policy is read-only could still launch an instance with its own key. So we could not see "not authorized" errors.
 > - **It does NOT reject an Inactive access key.** After we set a key to Inactive, it still worked. The script's lab ends with `InvalidClientTokenId`; **you will only see that on real AWS.**
 > - It does not check **trust policies** (we could assume a role meant for EC2 from a plain user), and it does not track "last used" for keys.
 > - Not tested at all: the console, MFA, sign-in with an account alias, IAM Identity Center, the real EC2 role lab, CloudTrail, Access Analyzer, `decode-authorization-message`.
@@ -14,7 +14,7 @@ Companion to `02_script.md`. The script teaches the ideas; this guide is the han
 > **Update, tested on real AWS (ap-south-1), roles part only.** Run for real, with roles named `atithi-*`:
 > - **Trust policy:** a role that trusts only `ec2.amazonaws.com` **refuses** you when you try `aws sts assume-role` (`AccessDenied ... not authorized to perform: sts:AssumeRole`). A role whose trust policy names your user works, and gives a key id starting **`ASIA`** that expires in **1 hour**. This is the lesson the emulator could not show.
 > - **Keyless EC2:** launched an instance with the instance profile. On it, no `~/.aws` folder exists, the metadata service lists the role name, and its credentials (`ASIA...`, expiry about **6 hours** after the last refresh) rotate by themselves. `aws sts get-caller-identity` answers `assumed-role/atithi-s3-read/<instance id>`, `aws s3 ls` works with no keys, and `aws ec2 run-instances --dry-run` is refused with `UnauthorizedOperation`. (Ubuntu 24.04 has no AWS CLI: `sudo snap install aws-cli --classic`.)
-> - **Users, groups and letters, real AWS (names `atithi-developers`, `atithi-asha`, `atithi-tmp-user`):** the simulator gave the same answers as the emulator: `allowed` / `implicitDeny` for Describe and Run (A2), `allowed` / `implicitDeny` for GetObject and DeleteObject (B1), **ListBucket `implicitDeny` with an objects-only letter**, `explicitDeny` with the Deny letter (B2), and the MFA letter: true `allowed`, false `implicitDeny`, no MFA info `implicitDeny`. **One difference:** on real AWS, leaving out `--resource-arns '*'` with MFA true still said `allowed` (the emulator said `implicitDeny`). On real AWS the lab user cannot create inline user policies, so the Deny test used a managed policy `atithi-deny-get`.
+> - **Users, groups and policies, real AWS (names `atithi-developers`, `atithi-asha`, `atithi-tmp-user`):** the simulator gave the same answers as the emulator: `allowed` / `implicitDeny` for Describe and Run (A2), `allowed` / `implicitDeny` for GetObject and DeleteObject (B1), **ListBucket `implicitDeny` with an objects-only policy**, `explicitDeny` with the Deny policy (B2), and the MFA policy: true `allowed`, false `implicitDeny`, no MFA info `implicitDeny`. **One difference:** on real AWS, leaving out `--resource-arns '*'` with MFA true still said `allowed` (the emulator said `implicitDeny`). On real AWS the lab user cannot create inline user policies, so the Deny test used a managed policy `atithi-deny-get`.
 > - **Key drill, real:** the new key (`AKIA...`) worked for `sts get-caller-identity`. After `update-access-key --status Inactive` it kept working for about **5 seconds** (IAM changes take a few seconds to spread) and then gave **`InvalidClientTokenId: The security token included in the request is invalid`**, exactly the script's result. `get-access-key-last-used` still said `N/A N/A` right after, so do not rely on it for a minute or more.
 > - **Credential report, real:** `generate-credential-report` says `STARTED`, then `COMPLETE` a few seconds later; the CSV (decode with `base64 -d`) lists the root user (`password_enabled` true, `mfa_active` true on this account), every IAM user, and a row for each user we made.
 > - Not run: console password sign-in, real MFA, CloudTrail leak drill, Access Analyzer.
@@ -31,15 +31,15 @@ Companion to `02_script.md`. The script teaches the ideas; this guide is the han
 
 **Constraints:** practise the policy logic on the free emulator, but do the enforcement parts on a real account with a throwaway user named `atithi-*`; never create keys for the root account; delete the users, roles and keys afterwards.
 
-**Deliver:** a group with a small permission letter, a least-privilege bucket letter, a role that a server can use without any stored key, and a key you can switch off.
+**Deliver:** a group with a small permission policy, a least-privilege bucket policy, a role that a server can use without any stored key, and a key you can switch off.
 
 **Done when** (what we saw on real AWS, ap-south-1):
 
 | Check | How | Expected |
 |---|---|---|
-| Letters are attached to a group, not a person | `simulate-principal-policy` | Describe `allowed`, Run `implicitDeny` |
-| A bucket letter is exact | simulate GetObject, DeleteObject, ListBucket | GetObject `allowed`, DeleteObject `implicitDeny`, and ListBucket `implicitDeny` if the letter only names the objects |
-| A Deny wins | add a Deny letter | `explicitDeny` |
+| Policies are attached to a group, not a person | `simulate-principal-policy` | Describe `allowed`, Run `implicitDeny` |
+| A bucket policy is exact | simulate GetObject, DeleteObject, ListBucket | GetObject `allowed`, DeleteObject `implicitDeny`, and ListBucket `implicitDeny` if the policy only names the objects |
+| A Deny wins | add a Deny policy | `explicitDeny` |
 | MFA can be required | an MFA condition | MFA true `allowed`; false or missing `implicitDeny` |
 | A role has a trust policy | `sts assume-role` on a role that trusts only EC2 | `AccessDenied ... not authorized to perform: sts:AssumeRole`; a role that names your user gives an `ASIA` key valid for 1 hour |
 | A server needs no stored key | launch with an instance profile | no `~/.aws` folder; `aws sts get-caller-identity` shows `assumed-role/atithi-s3-read/...`; `run-instances --dry-run` is refused |
@@ -51,9 +51,9 @@ The handover note is at the end, before the final cleanup.
 
 ## The picture
 
-![Diagram: users, groups and policy letters, a role with a trust policy and temporary keys, and a keyless EC2 instance](diagrams/iam-letters-and-badges.png)
+![Diagram: users, groups and policy policies, a role with a trust policy and temporary keys, and a keyless EC2 instance](diagrams/iam-policies-and-roles.png)
 
-Letters (policies) decide what is allowed; a role is a badge worn for a while; a building with a role needs no stored key. The editable source is `diagrams/iam-letters-and-badges.svg` (open it in a browser).
+Policies decide what is allowed; a role gives temporary credentials; an instance with a role needs no stored key. The bottom strip maps the story words to these real names. The source is the S09 block in `_lab_tools/diagrams/aws_s08_s15.py`, and `diagrams/iam-policies-and-roles.svg` opens in a browser.
 
 ---
 
@@ -65,11 +65,11 @@ lab_files/emulator/start.sh
 export PATH="$PWD/lab_files/emulator:$PATH"
 ```
 
-(See the Session 8 guide for what these do: they start the emulator and put an `aws` command, which runs in Docker, on your PATH. Run `docker rm -f floci-lab` when you finish.) The JSON files for the letters are in `lab_files/`.
+(See the Session 8 guide for what these do: they start the emulator and put an `aws` command, which runs in Docker, on your PATH. Run `docker rm -f floci-lab` when you finish.) The JSON files for the policies are in `lab_files/`.
 
 ---
 
-## Part A: staff, departments and letters (Episode 1)
+## Part A: users, groups and policies (Episode 1)
 
 ### A1. The four commands of the script
 
@@ -86,7 +86,7 @@ Expected (ours): the group ARN `arn:aws:iam::000000000000:group/Developers`, the
 
 Note the name `asha-aws`, not `asha`: the Linux user from Session 4 and the IAM user are different people in different registers.
 
-### A2. Does the letter really apply?
+### A2. Does the policy really apply?
 
 The simulator is how you ask "would this person be allowed to do this?" without trying it:
 
@@ -96,20 +96,20 @@ aws iam simulate-principal-policy --policy-source-arn $U --action-names ec2:Desc
 aws iam simulate-principal-policy --policy-source-arn $U --action-names ec2:RunInstances --query 'EvaluationResults[0].EvalDecision' --output text
 ```
 
-Expected (ours): `allowed` for `DescribeInstances` and `implicitDeny` for `RunInstances`: the read-only group letter lets Asha look and not launch. `implicitDeny` is the "everything is denied by default" of Episode 2.
+Expected (ours): `allowed` for `DescribeInstances` and `implicitDeny` for `RunInstances`: the read-only group policy lets Asha look and not launch. `implicitDeny` is the "everything is denied by default" of Episode 2.
 
 **Check yourself:**
 
-- [ ] You attached the letter to a group, not to the user.
+- [ ] You attached the policy to a group, not to the user.
 - [ ] You can say what `implicitDeny` means.
 
 ---
 
-## Part B: the letter's JSON (Episode 2)
+## Part B: the policy's JSON (Episode 2)
 
-### B1. The least-privilege bucket letter, and the two ARNs
+### B1. The least-privilege bucket policy, and the two ARNs
 
-`lab_files/bucket-letter.json` is the script's letter (allow `s3:ListBucket` and `s3:GetObject` on the bucket **and** on the objects):
+`lab_files/bucket-letter.json` is the script's policy (allow `s3:ListBucket` and `s3:GetObject` on the bucket **and** on the objects):
 
 ```bash
 P=$(aws iam create-policy --policy-name bucket-read-letter --policy-document file://lab_files/bucket-letter.json --query Policy.Arn --output text)
@@ -120,7 +120,7 @@ for a in s3:GetObject s3:DeleteObject; do
 done
 ```
 
-Expected (ours): `s3:GetObject: allowed` and `s3:DeleteObject: implicitDeny` (it is not in the letter). That is the script's Policy Simulator lab.
+Expected (ours): `s3:GetObject: allowed` and `s3:DeleteObject: implicitDeny` (it is not in the policy). That is the script's Policy Simulator lab.
 
 Now the mistake the script warns about. `lab_files/objects-only.json` lists the same two actions, but only `arn:aws:s3:::only-objects/*` as the resource:
 
@@ -145,7 +145,7 @@ aws iam simulate-principal-policy --policy-source-arn $U --action-names s3:GetOb
 aws iam delete-user-policy --user-name asha-aws --policy-name deny-get
 ```
 
-Expected (ours): **`explicitDeny`**, even though the bucket letter allows `GetObject`. (Without the Deny it said `allowed`.) The three answers `allowed`, `implicitDeny` and `explicitDeny` are the three outcomes of the script's flowchart.
+Expected (ours): **`explicitDeny`**, even though the bucket policy allows `GetObject`. (Without the Deny it said `allowed`.) The three answers `allowed`, `implicitDeny` and `explicitDeny` are the three outcomes of the script's flowchart.
 
 ### B3. A condition: MFA
 
@@ -163,7 +163,7 @@ done
 aws iam simulate-principal-policy --policy-source-arn $U --action-names ec2:StopInstances --resource-arns '*' --query 'EvaluationResults[0].EvalDecision' --output text
 ```
 
-Expected (ours): `MFA true: allowed`, `MFA false: implicitDeny`, and with no MFA information at all, `implicitDeny`. The letter is sharp or loose depending on the Condition. (A mistake we made while testing: leaving out `--resource-arns '*'` gave `implicitDeny` even with MFA true.)
+Expected (ours): `MFA true: allowed`, `MFA false: implicitDeny`, and with no MFA information at all, `implicitDeny`. The policy is sharp or loose depending on the Condition. (A mistake we made while testing: leaving out `--resource-arns '*'` gave `implicitDeny` even with MFA true.)
 
 ### B4. Not tested
 
@@ -181,7 +181,7 @@ The permissions boundary and service control policies (names only, in the script
 
 ### C1. A role for EC2
 
-`lab_files/trust-ec2.json` is the trust policy: "the EC2 service may wear this badge".
+`lab_files/trust-ec2.json` is the trust policy: "the EC2 service may assume this role".
 
 ```bash
 aws iam create-role --role-name ec2-s3-read --assume-role-policy-document file://lab_files/trust-ec2.json --query Role.Arn --output text
@@ -193,7 +193,7 @@ aws iam get-role --role-name ec2-s3-read --query 'Role.AssumeRolePolicyDocument.
 
 Expected (ours): the role ARN, `{"Service": "ec2.amazonaws.com"}`, and the instance profile `arn:aws:iam::000000000000:instance-profile/ec2-s3-read`. This is the CLI view of the "wrapper" the script describes: the console makes the instance profile for you, the CLI shows it as a separate step.
 
-### C2. Wear the badge by hand
+### C2. Assume the role by hand
 
 ```bash
 aws sts assume-role --role-arn arn:aws:iam::000000000000:role/ec2-s3-read --role-session-name demo
@@ -268,8 +268,8 @@ The emulator forgets everything when it is removed. On real AWS, delete the user
 ### Handover note for ATITHI-009
 
 ```
-Ticket:        ATITHI-009 Staff access with IAM
-Built:         a group and a user (atithi-developers, atithi-asha), a read-only letter, an exact bucket letter, an EC2 role (atithi-s3-read) with an instance profile, a key drill
+Ticket:        ATITHI-009 Team access with IAM
+Built:         a group and a user (atithi-developers, atithi-asha), a read-only policy, an exact bucket policy, an EC2 role (atithi-s3-read) with an instance profile, a key drill
 Reach it:      sign-in as the IAM user; servers get temporary credentials from the metadata service
 Behaviour:     permissions come from the group; a Deny always wins; role credentials rotate by themselves; a switched-off key stops working after a few seconds
 Cost running:  IAM itself is free; the one test EC2 instance bills by the hour, so delete it the same day

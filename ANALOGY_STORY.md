@@ -181,7 +181,13 @@ Removed from version 1: **truck, food truck, courtyard, parking bay, truck depot
 | Instance type | The hall's **size** (a meeting room for ten up to a ballroom) and **purpose** (general hall; many-working-teams hall for compute; long-tables hall for memory; storage hall) |
 | AMI | A hall with its event company already briefed and set up, ready to photocopy |
 | Key pair | The hall's door key, handed over when you book |
+| User data, instance metadata (IMDSv2) | A slip handed to the event team at the hall's first opening; an info board inside the hall that answers only people inside, after a fresh token, and also holds the hall's duty badge |
+| Stop / terminate, public IP | Closing the hall for now (its storeroom still paid, a new road address on reopening) / releasing the booking |
+| Pricing models | Booking by the hour; a long commitment at lower rent; spare halls at a discount that the landlord can take back with two minutes' notice (Spot); a whole floor only for you (Dedicated Host = one physical server) |
 | EBS, snapshot | An attachable storeroom that outlives the hall; a photograph of its contents |
+| Instance store | A cupboard built into the hall's wall, emptied when the hall closes |
+| Elastic IP | An engraved address plate Atithi owns and can move between halls; still charged when unused |
+| Launch template, instance refresh | The booking recipe; swapping halls to a new version a few at a time |
 | Auto Scaling | Booking extra identical halls in festival season and releasing them after |
 | Load balancer, health checks | The marshal at the main gate who sends guests only to halls that answer "we are open" |
 | IAM users, groups, policies | Atithi's staff at the *landlord's* office, and written permission letters |
@@ -189,15 +195,23 @@ Removed from version 1: **truck, food truck, courtyard, parking bay, truck depot
 | Root account, MFA | The owner who signed with the landlord; a second lock |
 | S3 bucket, object | An endless off-site warehouse, and labelled boxes in it (you store things there, you do not live there) |
 | S3 static website | A warehouse with a display window: brochures shown with no staff on duty |
+| Storage classes, lifecycle, versioning | Cheaper godowns at the back of the same warehouse (the label stays, only the shelf changes); a recipe on the wall the supervisor runs daily; older copies kept under each box, and a "removed" tag instead of throwing it away |
+| Block Public Access, bucket policy, presigned URL | A big safety switch above everything; a letter pinned on the warehouse door; a link that works for five minutes |
+| CloudFront, OAC, TTL | Brochure stands in many cities that fetch a copy on the first request; the stands' special pass that the warehouse door accepts; each copy's expiry date |
 | RDS | A records office run by the landlord's professionals: backups and standby copies handled for you |
+| SQL vs NoSQL, transaction, constraints | A ruled ledger with fixed columns vs a cabinet of loose forms; both steps or none; rules printed at the top of each page |
+| Endpoint, PITR, Multi-AZ, read replica | The office's name plate; nightly copies plus a logbook of every line, to rewind to any moment (restored as a new office); a standby ledger in another campus, written at the same moment; photocopies for reading, a few seconds behind |
 | VPC, CIDR | Your private network of passages linking your halls **wherever they sit** (not a physical place), and the range of addresses allotted to it |
 | Public / private subnet | A set of passages inside one campus that leads to the road-facing gate / one that leads only inside |
-| Internet gateway, route table | The campus main gate; direction boards in each set of passages |
+| Internet gateway, route table | The main gate of Atithi's passages, one for the whole network and every campus; direction boards in each set of passages |
 | NAT gateway | The dispatch desk that lets back halls send couriers out while no outsider can come in |
 | Security group / NACL | The guard at a hall's door (remembers who went out) / the guard at the entrance of a set of passages (checks both ways, numbered rules) |
 | Peering, VPN | A skywalk between two private networks; a private tunnel from your old building |
+| Gateway endpoint, bastion, Session Manager | A free private corridor from inside passages to the warehouse; a guarded gatehouse on road-facing passages; the landlord's escort service, with no door at all |
 | CloudWatch, alarms | The landlord's meters and CCTV; an alarm that phones the manager |
+| CloudWatch agent, Logs Insights, metric filter | Atithi's own meter-reader inside a hall; searching all recordings at once; a counter that clicks on one word |
 | Lambda | An on-call freelancer who appears when a bell rings, does one job and leaves; paid per job |
+| Execution role vs resource policy, DLQ, EventBridge | The freelancer's duty badge vs the bell's list of who may ring it; the failed-jobs tray; the central bell desk with a timetable (in UTC) and "when this happens" rules |
 | SNS / SQS | A public-address announcement / a token queue so no request is lost |
 
 Linux users versus IAM users now make sense: one is the **event team** inside a hall, the other is **Atithi's staff** at the landlord's office, who can book or release halls.
@@ -353,7 +367,7 @@ The guest **opens** the website or app.
 
 1. The phone asks the directory (DNS) for Atithi's address **once** and remembers the answer for a while (cache).
 2. The request travels over public roads and junctions (internet, routers).
-3. It reaches the campus main gate (internet gateway).
+3. It reaches the main gate of Atithi's passages (internet gateway: one per network, serving every campus).
 4. The marshal sends it to a hall that is open (load balancer with health checks).
 5. The door guard checks the list and lets it in by door 443 (security group, port).
 6. Inside the event, a stall serves the guest (the application in a container).

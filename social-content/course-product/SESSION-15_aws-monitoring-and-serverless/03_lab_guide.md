@@ -14,7 +14,7 @@ Companion to `02_script.md`. The script teaches the ideas; this guide is the han
 > - **SNS to SQS needs a queue policy.** Without a policy letting `sns.amazonaws.com` send (condition: this topic's ARN), the publish succeeded and **nothing arrived in the queue**, silently. With the policy the message arrived as the JSON the guide shows. (Email subscriptions were not tested.)
 > - **Alarms, real:** the custom-metric alarm went `INSUFFICIENT_DATA` to **`ALARM` about 93 seconds** after the breaching value and back to **`OK` about 63 seconds** after a low value, and its `ALARM: "..."` notification arrived in the queue. The EC2 `CPUUtilization > 60` alarm (detailed monitoring on, `stress-ng --cpu 2`) reached `ALARM` about **2 min 45 s** after the load started (`82.7`), and `OK` about 3 minutes after it stopped. `--datapoints-to-alarm 2` with `--evaluation-periods 3` reads back `3 2 notBreaching`.
 > - **Logs:** the metric filter, retention and `filter-log-events` worked as written, and **Logs Insights completed** (the count of `ERROR` lines in the 5-minute bin was `2`).
-> - **`stop-dev`:** with one stopped dev building, one running dev building and one running prod building, the function stopped **only** the running dev building (`stopped: ['i-...']`).
+> - **`stop-dev`:** with one stopped dev instance, one running dev instance and one running prod instance, the function stopped **only** the running dev instance (`stopped: ['i-...']`).
 > - **Schedules:** the real service **rejects the five-field** `cron(30 15 * * *)` (`Parameter ScheduleExpression is not valid`) and accepts the six-field `cron(0 20 * * ? *)`. A `rate(1 minute)` rule with the function as target fired twice in 150 seconds (give the rule's ARN to `lambda add-permission` for `events.amazonaws.com`; the CLI shorthand for `--targets` breaks on a JSON `Input`, so use `file://targets.json`).
 > - Not tested: billing alarms and Budgets, email delivery, dead-letter queues, retries and concurrency.
 
@@ -26,9 +26,9 @@ Companion to `02_script.md`. The script teaches the ideas; this guide is the han
 
 ## Ticket ATITHI-015: tell me before guests notice, and do the small jobs for me
 
-**Client asks (Mrs. Mehta):** "Koi problem ho to pehle mujhe pata chale, guest ko nahi. Aur jo chhote kaam roz hote hain, jaise dev servers raat ko band karna, wo apne aap ho jayein."
+**Client asks (Mrs. Mehta):** "Koi problem ho to pehle mujhe pata chale, guests ko nahi. Aur jo chhote kaam roz hote hain, jaise dev servers raat ko band karna, wo apne aap ho jayein."
 
-**Constraints:** region `ap-south-1`; Lambda roles with the basic execution policy, plus one narrow policy for stop-dev, which may stop only dev buildings; delete the alarms, functions, roles and topics the same day.
+**Constraints:** region `ap-south-1`; Lambda roles with the basic execution policy, plus one narrow policy for stop-dev, which may stop only dev instances; delete the alarms, functions, roles and topics the same day.
 
 **Deliver:** alarms that notify a topic, logs with a metric filter, and three small Lambda functions.
 
@@ -41,7 +41,7 @@ Companion to `02_script.md`. The script teaches the ideas; this guide is the han
 | The topic needs permission | SNS to an SQS queue with no queue policy | the publish succeeds and nothing arrives; with the policy the message arrives |
 | Lambda runs | `invoke --log-type Tail` | cold call: `Init Duration 65 ms`, `Billed Duration 67 ms`; warm call: `Billed Duration 2 ms`; 512 MB is no faster |
 | The S3 trigger is precise | add the permission first, then the notification | only `uploads/*.jpg` fires it; `room 202.jpg` arrives decoded |
-| The nightly job is careful | run stop-dev with dev and prod buildings | only the running dev building is stopped |
+| The nightly job is careful | run stop-dev with dev and prod instances | only the running dev instance is stopped |
 | Schedules are strict | a five-field cron | rejected; the six-field `cron(0 20 * * ? *)` is accepted |
 
 The handover note is at the end, before the final cleanup.
@@ -52,7 +52,7 @@ The handover note is at the end, before the final cleanup.
 
 ![Diagram: a metric, alarm, SNS topic and SQS queue, log groups and filters, and Lambda functions triggered by a schedule and an S3 upload](diagrams/alarms-logs-lambda.png)
 
-Meters and alarms, logs, and the three small functions. The notes under the picture show what surprised us. The editable source is `diagrams/alarms-logs-lambda.svg` (open it in a browser).
+Metrics and alarms, logs, and the three small functions. The notes under the picture show what surprised us. The bottom strip maps the story words to these real names. The source is the S15 block in `_lab_tools/diagrams/aws_s08_s15.py`, and `diagrams/alarms-logs-lambda.svg` opens in a browser.
 
 ---
 
@@ -68,7 +68,7 @@ export PATH="$PWD/lab_files/emulator:$PATH"
 
 ---
 
-## Part A: meters and alarms (Episode 1)
+## Part A: metrics and alarms (Episode 1)
 
 ### A1. A metric: namespace, name, dimension
 
@@ -79,9 +79,9 @@ aws cloudwatch list-metrics --namespace Atithi/Booking --query 'Metrics[].[Names
 
 Expected (ours): `Atithi/Booking FailedBookings Service booking`: the three words of the script, in one line. (Memory and disk are not metrics EC2 sends by itself; that needs an agent. We did not test the agent.)
 
-### A2. An alarm that watches a meter
+### A2. An alarm that watches a metric
 
-The script's CPU alarm needs a real building. We used a **custom** metric instead, so that we could make it breach by hand:
+The script's CPU alarm needs a real instance. We used a **custom** metric instead, so that we could make it breach by hand:
 
 ```bash
 aws cloudwatch put-metric-alarm --alarm-name failed-bookings --namespace Atithi/Booking --metric-name FailedBookings \
@@ -93,7 +93,7 @@ aws cloudwatch put-metric-data --namespace Atithi/Booking --metric-name FailedBo
 
 Expected (ours): the alarm starts in **`INSUFFICIENT_DATA`**, and after you put a value above the threshold it moves to **`ALARM`** (about 20 to 50 seconds for us). After a low value (`1`) and a minute or so, it went back to **`OK`**. The three states of the script, with real transitions. `aws cloudwatch describe-alarm-history --alarm-name failed-bookings` shows each change (`StateUpdate ... from INSUFFICIENT_DATA to ALARM`). Also: `aws cloudwatch set-alarm-state ... --state-value ALARM` lets you force a state to test whatever listens, as we did once.
 
-The script's own lab (`CPUUtilization > 60`, `stress --cpu 2` on an EC2 building, detailed monitoring) needs a real instance. We did not run it.
+The script's own lab (`CPUUtilization > 60`, `stress --cpu 2` on an EC2 instance, detailed monitoring) needs a real instance. We did not run it.
 
 ### A3. The "which readings" question
 
@@ -106,7 +106,7 @@ The script's `2 of 3` datapoints rule is the `--datapoints-to-alarm` option (wit
 
 ---
 
-## Part B: logs, and the alarm desk (Episode 2)
+## Part B: logs and SNS (Episode 2)
 
 ### B1. A topic, and a way to see what it sends
 
@@ -162,7 +162,7 @@ Expected (ours): retention `14`, the two `ERROR db timeout` lines, and the metri
 
 ---
 
-## Part C: the freelancer (Episodes 3 and 4)
+## Part C: Lambda (Episodes 3 and 4)
 
 ### C1. A function record, and the invoke that fails here
 
@@ -205,9 +205,9 @@ a key with a real plus sign arrives as %2B: uploads%2Fa%2Bb.jpg -> uploads/a+b.j
 
 S3 puts the key in the event URL-encoded: a space is `+` and a real plus is `%2B`. `urllib.parse.unquote_plus` undoes both. Without it, a function that looks for `uploads/room 101.jpg` would never find it. The script's `room 101.jpg` test is exactly this trap. (We simulated the event. We could not upload a file and see S3 call the function.)
 
-### C3. `stop-dev`: only dev buildings that are running
+### C3. `stop-dev`: only dev instances that are running
 
-With the emulator running, `run_handlers.py` also creates three buildings (two tagged `Env=dev`, one `Env=prod`), stops one dev building by hand, and calls `stop_dev.lambda_handler`:
+With the emulator running, `run_handlers.py` also creates three instances (two tagged `Env=dev`, one `Env=prod`), stops one dev instance by hand, and calls `stop_dev.lambda_handler`:
 
 ```bash
 docker run --rm --network awslab -v "$PWD:/f" -w /f -e AWS_ENDPOINT_URL=http://floci-lab:4566 \
@@ -215,7 +215,7 @@ docker run --rm --network awslab -v "$PWD:/f" -w /f -e AWS_ENDPOINT_URL=http://f
   python:3.12-slim bash -c 'pip install -q boto3; python run_handlers.py'
 ```
 
-What we saw: `stopped: ['i-5eb1e90b9df5b7a4a']`, then `stopped now: ['dev-1']` and the final states `prod-1 running`, `dev-2 stopped`, `dev-1 stopped`. The handler stopped **only** the running dev building: the prod one was left alone and the already-stopped dev one was not touched again. That is the script's tag filter (`tag:Env=dev` and `instance-state-name=running`) doing its job.
+What we saw: `stopped: ['i-5eb1e90b9df5b7a4a']`, then `stopped now: ['dev-1']` and the final states `prod-1 running`, `dev-2 stopped`, `dev-1 stopped`. The handler stopped **only** the running dev instance: the prod one was left alone and the already-stopped dev one was not touched again. That is the script's tag filter (`tag:Env=dev` and `instance-state-name=running`) doing its job.
 
 The narrow role, checked with the simulator:
 
@@ -224,7 +224,7 @@ aws iam put-role-policy --role-name lambda-basic --policy-name stop-dev-only --p
 aws iam simulate-principal-policy --policy-source-arn arn:aws:iam::000000000000:role/lambda-basic --action-names ec2:StopInstances --resource-arns '*' --query 'EvaluationResults[0].EvalDecision' --output text
 ```
 
-`ec2:DescribeInstances` and `ec2:StopInstances` came back `allowed`; `ec2:TerminateInstances` and `ec2:RunInstances` came back `implicitDeny`. The function could stop buildings, and nothing more.
+`ec2:DescribeInstances` and `ec2:StopInstances` came back `allowed`; `ec2:TerminateInstances` and `ec2:RunInstances` came back `implicitDeny`. The function could stop instances, and nothing more.
 
 ### C4. The nightly schedule: a mistake in the first script
 
@@ -245,7 +245,7 @@ aws events describe-rule --name stop-dev-nightly --query '[ScheduleExpression,St
 
 Expected: `cron(0 20 * * ? *) ENABLED`. (The emulator also accepted a five-field expression, `cron(30 15 * * *)`, with no error. AWS's documentation says EventBridge cron expressions have **six** fields, so this is another place the emulator is more lenient than AWS; we did not test the real service.) It never fires a function here.
 
-### C5. The warehouse bell
+### C5. S3 event notifications
 
 ```bash
 aws lambda add-permission --function-name hello-atithi --statement-id s3-invoke --action lambda:InvokeFunction --principal s3.amazonaws.com --source-arn arn:aws:s3:::atithi-photos-n --source-account 000000000000
@@ -253,7 +253,7 @@ aws s3api put-bucket-notification-configuration --bucket atithi-photos-n --notif
 aws s3api get-bucket-notification-configuration --bucket atithi-photos-n --query 'LambdaFunctionConfigurations[0].[Events[0],Filter.Key.FilterRules[0].Value,Filter.Key.FilterRules[1].Value]' --output text
 ```
 
-(`notif.json` is in `serverless_demo.sh`.) Expected: `s3:ObjectCreated:* uploads/ .jpg`: only `.jpg` files under `uploads/` ring the bell. Saving it first failed with `Unable to validate the following destination configurations` when the function did not exist yet. Once it existed, the emulator accepted the setting **even before** we added the permission for S3 to call it. Real AWS also checks that permission, which the script says ("function ko resource policy ne kaise ijaazat di"): do not rely on the emulator here. `get-policy` showed the statement: principal `s3.amazonaws.com`, action `lambda:InvokeFunction`.
+(`notif.json` is in `serverless_demo.sh`.) Expected: `s3:ObjectCreated:* uploads/ .jpg`: only `.jpg` files under `uploads/` trigger the function. Saving it first failed with `Unable to validate the following destination configurations` when the function did not exist yet. Once it existed, the emulator accepted the setting **even before** we added the permission for S3 to call it. Real AWS also checks that permission, which the script says ("function ko resource policy ne kaise ijaazat di"): do not rely on the emulator here. `get-policy` showed the statement: principal `s3.amazonaws.com`, action `lambda:InvokeFunction`.
 
 Not tested: retries, dead-letter queues, idempotency, concurrency, and a loop where the function writes to the bucket that triggers it (Scene 3's warning).
 
@@ -272,8 +272,8 @@ Ticket:        ATITHI-015 Early warning and small jobs
 Built:         CloudWatch alarms to an SNS topic, a log group with retention and a metric filter, three Lambda functions (greeting, S3 handler, stop-dev) with a basic role, a schedule
 Reach it:      CloudWatch alarms and log groups; the function logs
 Behaviour:     an alarm takes 1 to 3 minutes to move; a new S3 notification took several minutes to become active; a tiny function is not faster with more memory
-Cost running:  alarms and logs cost a little; Lambda is billed per call and per millisecond; the test buildings bill hourly
-Undo:          delete alarms, rules, functions, roles and policies, topics and queues, log groups, and the test buildings
+Cost running:  alarms and logs cost a little; Lambda is billed per call and per millisecond; the test instances bill hourly
+Undo:          delete alarms, rules, functions, roles and policies, topics and queues, log groups, and the test instances
 Known gaps:    email delivery, billing alarms and Budgets, dead-letter queues, retries and concurrency were not tested
 Next ticket:   ATITHI-016 the blueprints in Git (Session 16)
 ```

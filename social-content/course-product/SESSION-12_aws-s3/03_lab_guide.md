@@ -21,13 +21,13 @@ Companion to `02_script.md`. The script teaches the ideas; this guide is the han
 | **Cost** | Free here. Real S3 bills for storage, requests and data out. Delete test buckets, including every old version. |
 | **Skill check before you start** | Sessions 8 and 9 (the emulator setup, IAM policies and ARNs). Docker installed. |
 
-## Ticket ATITHI-012: a warehouse for photos, and a brochure stand that stays safe
+## Ticket ATITHI-012: S3 for photos, and a brochure page behind CloudFront that stays safe
 
-**Client asks (Mrs. Mehta):** "Hotel ki photos kahin safe rakho, galti se delete ho jaye to wapas mil jayein, aur bill na badhe. Website par brochure sab ko dikhna chahiye, par warehouse kholna nahi."
+**Client asks (Mrs. Mehta):** "Hotel ki photos kahin safe rakho, galti se delete ho jaye to wapas mil jayein, aur bill na badhe. Website par brochure sab ko dikhna chahiye, par photos wali storage kholna nahi."
 
 **Constraints:** a new bucket `atithi-s12-<random>` in `ap-south-1`; keep Block Public Access on; empty every version before deleting the bucket; CloudFront bills for requests and data, so delete the distribution too.
 
-**Deliver:** a private versioned bucket with a lifecycle rule, a link that expires, an HTTPS-only rule, and a CloudFront stand with an origin access control.
+**Deliver:** a private versioned bucket with a lifecycle rule, a link that expires, an HTTPS-only rule, and a CloudFront distribution with an origin access control.
 
 **Done when** (what we saw on real AWS):
 
@@ -37,7 +37,7 @@ Companion to `02_script.md`. The script teaches the ideas; this guide is the han
 | An undo exists | delete an object in a versioned bucket, then remove the delete marker | the file comes back |
 | A link can expire | a presigned link of 3 seconds, used after 6 | `AccessDenied ... Request has expired` |
 | HTTPS only is enforced | a signed link over https, then over http | https `200`, http `AccessDenied` |
-| The stand is the only way in | CloudFront with OAC and the bucket policy | the CloudFront URL serves the page (`200`); the direct S3 address gives `403`; `http://` redirects (`301`) |
+| CloudFront is the only way in | CloudFront with OAC and the bucket policy | the CloudFront URL serves the page (`200`); the direct S3 address gives `403`; `http://` redirects (`301`) |
 | Cheaper shelves | a lifecycle rule | objects under 128 KB are not moved by default |
 
 The handover note is at the end, before the final cleanup.
@@ -64,7 +64,7 @@ export PATH="$PWD/lab_files/emulator:$PATH"
 
 ---
 
-## Part A: the first warehouse (Episode 1)
+## Part A: the first bucket (Episode 1)
 
 ### A1. Boxes, labels and prefixes
 
@@ -233,7 +233,7 @@ The EC2 role reading `rooms/*` (needs a real instance, Session 9's role lab), KM
 
 ---
 
-## Part D: the brochure stand (Episode 4)
+## Part D: the brochure behind CloudFront (Episode 4)
 
 ### D1. Static website settings, and CloudFront, by API
 
@@ -281,7 +281,7 @@ On real AWS: disable then delete the distribution, empty the bucket **with all v
 ### Handover note for ATITHI-012
 
 ```
-Ticket:        ATITHI-012 Photos warehouse and brochure stand
+Ticket:        ATITHI-012 Photos in S3 and the brochure behind CloudFront
 Built:         a private versioned bucket, a lifecycle rule, an HTTPS-only bucket policy, a CloudFront distribution with an origin access control
 Reach it:      the CloudFront address (the bucket itself stays private)
 Behaviour:     a missing page gives 403, not 404, because OAC has no list permission; a deleted object leaves a delete marker you can remove

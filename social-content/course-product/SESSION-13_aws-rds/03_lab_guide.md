@@ -9,12 +9,12 @@ Companion to `02_script.md`. The script teaches the ideas; this guide is the han
 > - **Did not work in the emulator:** `create-db-snapshot` and restoring a snapshot, so the script's snapshot-and-restore lab was **not** run.
 > **Not tested at all:** the console, real RDS timing, Multi-AZ failover, point-in-time restore, a real `db-sg` doing its job, encryption, parameter groups, real costs.
 
-> **Update, tested on real AWS (ap-south-1, PostgreSQL on `db.t4g.micro`, deleted the same day).** The database sat in the private wings of the Session 14 campus, reached only from a private building through the gatehouse:
+> **Update, tested on real AWS (ap-south-1, PostgreSQL on `db.t4g.micro`, deleted the same day).** The database sat in the private subnets of the Session 14 VPC, reached only from a private instance through the bastion host:
 > - **Creating it took about 10 minutes** (`creating`, `configuring-enhanced-monitoring`, `backing-up`, `available`). The endpoint is a DNS name on port **5432**, `PubliclyAccessible False`, deletion protection on, 7 days of backups. **`StorageEncrypted` was `False`** when created from the CLI with default options (the console's default is different: tick encryption yourself). The default engine was PostgreSQL 18.3.
 > - **The managed secret holds only `username` and `password`**, not host, port or engine (the emulator showed more). Keep the endpoint in your app's settings. The instance's role (policy: `GetSecretValue` on that one secret) read it; `ListSecrets` was `AccessDenied`.
-> - **The security group reference works:** from the private building port 5432 was open; from the gatehouse (not in the database's group) it was blocked. The connection used **TLS 1.3** (`ssl on`).
+> - **The security group reference works:** from the private instance port 5432 was open; from the bastion host (not in the database's group) it was blocked. The connection used **TLS 1.3** (`ssl on`).
 > - **SQL on real PostgreSQL** behaved as in Part D (`Asha 2`, `Ravi 1`, the unique and foreign key errors, `4 3` for the rollback, and the psycopg2 hostile-text lab: `0` matches as a parameter, all guests when glued).
-> - **The three failures, against RDS:** wrong password gave `FATAL: password authentication failed`; a **wrong port (5433) gave `timeout expired`, not "refused"** (the door guard drops it); nothing listening on the machine itself (`127.0.0.1`) gave `Connection refused`.
+> - **The three failures, against RDS:** wrong password gave `FATAL: password authentication failed`; a **wrong port (5433) gave `timeout expired`, not "refused"** (the security group drops it); nothing listening on the machine itself (`127.0.0.1`) gave `Connection refused`.
 > - **Snapshots and restore, real:** a manual snapshot took about **3 minutes**. After I added a guest, a restore of the snapshot as a **new instance with a new endpoint** took about **8 minutes** and held the older data (**3 guests, the original 4**). It had no deletion protection and no managed secret (it uses the original password). **Point-in-time restore** to a moment before my insert took about **10 minutes** and also gave **3 guests**.
 > - **Deletion protection** refused `delete-db-instance` exactly as written; deleting needs it switched off first. Deleting an RDS instance took several minutes.
 > - **Multi-AZ:** the first conversion attempts failed with `InsufficientDBInstanceCapacity` (no room for `db.t4g.micro` in the second zone at that time); a later try was accepted but was **still `modifying` after 27 minutes**, so **we did not see a standby or a failover**. A **read replica** of an instance that uses a managed master password was **refused** (`... where ManageMasterUserPassword is enabled is not supported`) on this engine. Test those two on your own account, with plenty of time.
@@ -30,7 +30,7 @@ Companion to `02_script.md`. The script teaches the ideas; this guide is the han
 
 **Client asks (Mrs. Mehta):** "Koi booking kabhi gum nahi honi chahiye, galti se bhi nahi."
 
-**Constraints:** PostgreSQL on `db.t4g.micro`, region `ap-south-1`, in the private wings of the Session 14 campus (not public); the password lives in Secrets Manager; tag `Project=atithi-lab`; everything deleted at the end (an instance and its snapshots both bill).
+**Constraints:** PostgreSQL on `db.t4g.micro`, region `ap-south-1`, in the private subnets of the Session 14 VPC (not public); the password lives in Secrets Manager; tag `Project=atithi-lab`; everything deleted at the end (an instance and its snapshots both bill).
 
 **Deliver:** a managed PostgreSQL database that is private, backed up, protected from deletion, and a **proven restore** from a snapshot.
 
@@ -42,7 +42,7 @@ Companion to `02_script.md`. The script teaches the ideas; this guide is the han
 | Backups on | `... BackupRetentionPeriod` | `7` |
 | Delete is blocked | `aws rds delete-db-instance ...` | `Cannot delete protected DB Instance` |
 | Restore holds the older data | add a row after the snapshot, restore the snapshot as a new instance, count rows on both | the restored copy has the older count (we saw **3** against the original **4**) |
-| Wrong port behaves as expected | `psql` to port 5433 | `timeout expired` (the door guard drops it), not "refused" |
+| Wrong port behaves as expected | `psql` to port 5433 | `timeout expired` (the security group drops it), not "refused" |
 
 **Timing to plan for (real):** create about 10 minutes; manual snapshot about 3; restore as a new instance about 8; point-in-time restore about 10.
 
@@ -50,9 +50,9 @@ The handover note you write at the end is at the bottom of Part D.
 
 ## The picture
 
-![Diagram: an app building reaching RDS PostgreSQL in a private wing, the secret, restore options and three failures](diagrams/rds-private-ledger.png)
+![Diagram: an app instance reaching RDS PostgreSQL in a private subnet, the secret, restore options and three failures](diagrams/rds-private-database.png)
 
-Who may reach the database, how you get data back, and the three failures we saw. The editable source is `diagrams/rds-private-ledger.svg` (open it in a browser).
+Who may reach the database, how you get data back, and the three failures we saw. The bottom strip maps the story words to these real names. The source is the S13 block in `_lab_tools/diagrams/aws_s08_s15.py`, and `diagrams/rds-private-database.svg` opens in a browser.
 
 ---
 
@@ -68,7 +68,7 @@ chmod +x lab_files/emulator/* lab_files/*.sh
 
 ---
 
-## Part A: the ledger on your laptop, in SQLite (Episode 1)
+## Part A: the database on your laptop, in SQLite (Episode 1)
 
 `lab_files/ledger.sql` has the script's three tables and some rows. We ran it in the Ubuntu container (`apt-get update`, then `apt-get install sqlite3`; SQLite `3.45.1`):
 
@@ -81,7 +81,7 @@ sqlite3 atithi.db "SELECT g.name, COUNT(*) FROM bookings b JOIN guests g ON g.id
 
 Expected (ours): `Asha|2` and `Ravi|1`.
 
-### A1. Rules the ledger enforces, and one it does not
+### A1. Rules the database enforces, and one it does not
 
 ```bash
 sqlite3 atithi.db "INSERT INTO bookings(guest_id, room_id, night) VALUES (2,1,'2026-12-01');"
@@ -111,7 +111,7 @@ We saw `3`, then `5` inside the transaction, then `3` after `ROLLBACK`. Two stat
 
 ---
 
-## Part B: the managed ledger, settings only (Episode 2)
+## Part B: the managed database, settings only (Episode 2)
 
 This is the API view of the script's console lab. `lab_files/rds_demo.sh` runs all of it; the main commands:
 
@@ -168,7 +168,7 @@ PITR (restoring to a chosen second), the real order of recovery, and the cost of
 
 ---
 
-## Part D: the building meets the ledger (Episode 4)
+## Part D: EC2 meets RDS (Episode 4)
 
 ### D1. A real Postgres to talk to
 
@@ -177,7 +177,7 @@ docker run -d --name atithi-pg -e POSTGRES_USER=atithi_admin -e POSTGRES_PASSWOR
 until docker exec atithi-pg pg_isready -h 127.0.0.1 -U atithi_admin >/dev/null 2>&1; do sleep 1; done
 ```
 
-(`practice-only` is a throwaway password. `-h 127.0.0.1` for the readiness check is the Session 21 lesson.) Run the ledger in it, with one change: **in PostgreSQL, `id INTEGER PRIMARY KEY` does not number rows for you.** `lab_files/ledger_pg.sql` uses `id SERIAL PRIMARY KEY`.
+(`practice-only` is a throwaway password. `-h 127.0.0.1` for the readiness check is the Session 21 lesson.) Run the SQL file in it, with one change: **in PostgreSQL, `id INTEGER PRIMARY KEY` does not number rows for you.** `lab_files/ledger_pg.sql` uses `id SERIAL PRIMARY KEY`.
 
 ```bash
 docker exec -i -e PGPASSWORD=practice-only atithi-pg psql -h 127.0.0.1 -U atithi_admin -d postgres -c "CREATE TABLE t1(id INTEGER PRIMARY KEY, name TEXT NOT NULL); INSERT INTO t1(name) VALUES ('x');"
@@ -215,7 +215,7 @@ Against the real Postgres:
 | right address, a port nobody listens on | `ConnectionRefusedError: [Errno 111] Connection refused` |
 | an address that drops packets | `TimeoutError: timed out` |
 
-This is the script's "teen sawaal": **timeout** means the road or the door guard (a security group) is blocking you; **refused** means the machine answers but no database is listening on that port; **FATAL ... password authentication failed** means you got all the way in and the credentials are wrong. We did not use `nc -vz` (the practice image has no `nc`); a Python socket did the same job.
+This is the script's "teen sawaal": **timeout** means a route or a security group is blocking you; **refused** means the machine answers but no database is listening on that port; **FATAL ... password authentication failed** means you got all the way in and the credentials are wrong. We did not use `nc -vz` (the practice image has no `nc`); a Python socket did the same job.
 
 ### D4. Clean up
 
@@ -244,7 +244,7 @@ Restore proof: restored copy held the older data (3 rows against 4 in the origin
 Cost running:  hourly price of db.t4g.micro + storage + snapshots (snapshots bill even with no instance); read the current prices on the pricing page and check your Billing page after the lab
 Undo:          switch deletion protection off, delete the restored copy, delete the original (take a final snapshot only if you want one), delete the lab snapshots, check the Snapshots page
 Known gaps:    no Multi-AZ standby (we could not see a failover), no read replica (refused with a managed password), storage was NOT encrypted when created from the CLI with defaults
-Next ticket:   ATITHI-014 the network those wings live in (Session 14)
+Next ticket:   ATITHI-014 the network those subnets live in (Session 14)
 ```
 
 ## If something goes wrong
@@ -254,7 +254,7 @@ Next ticket:   ATITHI-014 the network those wings live in (Session 14)
 | `null value in column "id"` in Postgres | `INTEGER PRIMARY KEY` is not automatic there | `SERIAL` (or `GENERATED ... AS IDENTITY`) |
 | A bad foreign key got into SQLite | Foreign key checks are off | `PRAGMA foreign_keys=ON;` each session |
 | `Connection refused` | Wrong port or nothing listening | `docker ps`, the endpoint and port |
-| `timed out` | Security group, route, or a dropped address | Check the door guard first (Session 11) |
+| `timed out` | Security group, route, or a dropped address | Check the security group first (Session 11) |
 | `password authentication failed` | Wrong user or password | Read the secret again, check the user name |
 | `Cannot delete protected DB Instance` | Deletion protection is on | Turn it off on purpose, then delete |
 
@@ -262,6 +262,6 @@ Next ticket:   ATITHI-014 the network those wings live in (Session 14)
 
 - **A real database on RDS:** connecting to its endpoint, SSL, the real default of encryption, parameter groups, and performance.
 - **Snapshots, restore, point-in-time recovery,** Multi-AZ standby and failover, and a read replica holding data.
-- **A building reading the secret with an IAM role** (the Episode 4 permission check).
+- **An EC2 instance reading the secret with an IAM role** (the Episode 4 permission check).
 - **MySQL, Aurora, DynamoDB,** and the NoSQL part of the script.
 - **Real costs,** and the console.
