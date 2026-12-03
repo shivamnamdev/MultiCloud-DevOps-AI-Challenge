@@ -786,3 +786,9 @@
 - Re-timed: S34 36.2 minutes. Teleprompter text re-extracted; videos not rebuilt.
 - Course-wide sweep of all `02_script.md`: no truck, kiosk, depot, wing, parking bay or operations command left; "building" remains only in its v2 meaning (your own building = on-premises, S00, S01, S03).
 - Still open: animated clips for Sessions 00, 11, 14, 26 and 31B have v2 sources but are not re-rendered; teleprompter videos exist only for 00 to 03 and are held until the course is complete.
+
+## 2026-12-03: animated clips re-rendered from the version 2 sources (Sessions 00, 11, 14, 26, 31B)
+- Regenerated all ten clip projects (English and Roman Hinglish) with `--movie`, then rendered with `npx hyperframes@0.9.19 render` to the usual `<name>-flow.mp4` and `<name>-flow-hi.mp4` (git-ignored). Lengths: S00 42/47 s, S11 29/32 s, S14 33/36 s, S26 32/36 s, S31B 33/38 s. Final frames checked: v2 content, real names on the cards, nothing cut off.
+- `hyperframes check` first failed on the Session 11 clips (2 errors): a `keep=True` note was too long for the frame (`text_box_overflow`), and the new story key strip began just below the crop line, so its label was flagged as hidden (`text_occluded`). Fixes: the S11 note is split into three short lines (static diagram redrawn), and `kit.py`'s clip timeline now leaves elements that start below `crop_h` hidden, so story keys appear only in the static SVG and PNG. After the fix: 0 errors on all ten. Rule recorded in `_lab_tools/diagrams/README.md`.
+- Regenerating also rewrote three static SVGs (S00 guest journey, S13, S14) with only the marker definitions in a different order (set ordering); those were reverted.
+- The Session 34 clip was not regenerated (unchanged by the v2 roll-out; its story key sits below the crop line).

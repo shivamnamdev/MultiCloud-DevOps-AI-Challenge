@@ -138,12 +138,13 @@ html,body{{width:1920px;height:1080px;overflow:hidden;background:#fbfcfe}}
 </div>
 <script>
 const tl = gsap.timeline({{ paused: true }});
-const STEP = {step_dur}, T0 = 1.2, steps = {steps};
+const STEP = {step_dur}, T0 = 1.2, steps = {steps}, CROP = {crop_h};
 const svg = document.getElementById("dia");
 svg.querySelectorAll(".el").forEach(el => gsap.set(el, {{ opacity: 0 }}));
 steps.forEach((k, i) => {{
   const t = T0 + i * STEP - (i === 0 ? 1.0 : 0);
-  const els = [...svg.querySelectorAll('.el[data-step="' + k + '"]')];
+  // Elements that start below the crop line (e.g. the story key strip) stay hidden in the clip.
+  const els = [...svg.querySelectorAll('.el[data-step="' + k + '"]')].filter(el => el.getBBox().y < CROP);
   els.forEach((el, j) => {{
     const at = t + 0.1 + j * 0.22;
     tl.fromTo(el, {{ opacity: 0 }}, {{ opacity: 1, duration: 0.45, ease: "power2.out" }}, at);

@@ -24,6 +24,8 @@ npx hyperframes@0.9.19 check --json
 npx hyperframes@0.9.19 render -o ../<name>-flow.mp4
 ```
 
+`crop_h` sets how much of the drawing the clip shows. Anything that starts below that line (for example the version 2 story key strip) stays hidden in the clip and appears only in the static SVG and PNG. Keep every `keep=True` note short enough to stay inside the frame; `hyperframes check` reports a `text_box_overflow` error otherwise.
+
 Hinglish captions (Roman script, English technical terms, like the course scripts) live in `captions_hi.py`; the same `--movie` run also writes a `clip-<name>-hi` project, rendered to `<name>-flow-hi.mp4`.
 
 Clips so far: Session 0 (the guest's journey), 11 (load balancer failover), 14 (the VPC), 26 (monitoring stack), 31B (GitOps) and 34 (evidence to career pack). The `.mp4` files are git-ignored (see the repo's rule on large media); only the SVG, PNG, scripts and clip projects are committed.
