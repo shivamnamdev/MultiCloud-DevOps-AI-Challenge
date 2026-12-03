@@ -10,7 +10,7 @@ def is_ok(pct, limit):
 
 
 def main():
-    p = argparse.ArgumentParser(description="Disk check for one building")
+    p = argparse.ArgumentParser(description="Disk check for one server")
     p.add_argument("--path", default="/")
     p.add_argument("--threshold", type=int, default=90)
     p.add_argument("--json", action="store_true")

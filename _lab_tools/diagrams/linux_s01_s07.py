@@ -36,32 +36,16 @@ d.save(B + "SESSION-02_ai-co-programmer-for-devops/diagrams/safe-ai-loop.svg")
 # Moved to s03_filesystem_map.py (version 2 story pilot, 2026-12-03).
 
 # ---------- S04
-d = Diagram(1100, 620, "Staff, locks and the SSH gate (Session 4)",
-            "Who you are (user and groups), what the lock allows (permissions), and how you get in (SSH key).")
-d.zone(24, 80, 520, 470, "Staff and locks", "blue")
-d.card(50, 120, 220, 64, "user asha", "ID card, password policy", "blue")
-d.card(300, 120, 220, 64, "groups", "-aG adds, -G replaces", "purple")
-d.arrow([(270, 152), (300, 152)], "")
-d.card(50, 230, 470, 64, "A file has three rings", "owner  group  others, each r w x", "green", mono=False)
-d.arrow([(160, 184), (160, 230)], ""); d.arrow([(410, 184), (410, 230)], "")
-d.card(50, 330, 150, 80, "SUID", "runs as the owner", "orange")
-d.card(215, 330, 150, 80, "SGID", "new files join the group", "orange")
-d.card(380, 330, 140, 80, "sticky bit", "only owner removes", "orange")
-d.arrow([(285, 294), (285, 330)], "")
-d.card(50, 440, 470, 64, "sudo", "a borrowed master key, every use logged", "red")
-d.zone(576, 80, 500, 470, "The SSH gate", "purple")
-d.card(600, 130, 210, 80, "Your laptop", "id_ed25519 (600)", "gray")
-d.card(850, 130, 200, 80, "Server: sshd", "port 22", "purple")
-d.arrow([(810, 170), (850, 170)], "key", lx=830, ly=170)
-d.card(850, 270, 200, 80, "~/.ssh", "keys 600, folder 700", "green")
-d.arrow([(950, 210), (950, 270)], "checks")
-d.card(600, 270, 210, 80, "Wrong modes?", "SSH refuses the key (C3)", "red")
-d.card(600, 400, 450, 100, "A locked password does not lock the key", "usermod -L still allows key login. To stop a person: also remove their key.", "orange")
-d.note(24, 580, "Tested on Ubuntu 24.04 with localhost as the server. Switch passwords off only after a key login works, and check the real setting (C4).")
-d.save(B + "SESSION-04_linux-users-permissions-ssh/diagrams/staff-locks-ssh.svg")
+# Moved to s04_users_permissions_ssh.py (version 2 story, 2026-12-03).
+
+def story_key(d, y, lines):
+    """Separate key strip: story words -> real names, never mixed into the cards (version 2 story)."""
+    d.zone(24, y, 1052, 30 + 24 * len(lines), "In the story (Atithi Hotels, version 2): story word -> real name", "orange", dashed=True)
+    for k, t in enumerate(lines):
+        d.note(44, y + 42 + 24 * k, t)
 
 # ---------- S05
-d = Diagram(1100, 520, "When the building is slow or the site is down (Session 5)",
+d = Diagram(1100, 640, "When the server is slow or the site is down (Session 5)",
             "Use the same five steps every time, then reach for the right tool for the layer you are looking at.")
 flow(d, 90, [("1 Symptom", "write it down", "red"), ("2 What changed?", "ask first", "orange"), ("3 Read the logs", "they name the line", "blue"),
              ("4 Test ONE idea", "one change only", "purple"), ("5 Verify", "and write it down", "green")], w=170, gap=45)
@@ -72,18 +56,20 @@ d.card(730, 240, 320, 80, "The network", "ip a  ss -tlnp  ufw", "purple")
 d.card(50, 350, 320, 80, "Zombie or orphan?", "two kinds of kill: TERM then KILL", "orange")
 d.card(390, 350, 320, 80, "Example: restart fails", "one line in nginx.conf; nginx -t says which", "orange")
 d.card(730, 350, 320, 80, "Static IP file", "checked, not applied (C2)", "orange")
-d.note(24, 500, "Health-check script in D1. A real VM was not used for this session, so timings and exact output will differ.", "#8a94a3")
+story_key(d, 490, ["workforce, work desks, overflow room -> CPU, RAM, swap   ·   work order, token number -> process, PID   ·   shift supervisor -> systemd (PID 1)",
+                   "always-on department -> service   ·   logbook folder -> /var/log   ·   directory -> DNS   ·   door guard -> firewall   ·   numbered door -> port"])
+d.note(24, 622, "Health-check script in D1. A real VM was not used for this session, so timings and exact output will differ.", "#8a94a3")
 d.save(B + "SESSION-05_linux-sysadmin-and-troubleshooting/diagrams/troubleshooting-method.svg")
 
 # ---------- S05B
-d = Diagram(1100, 600, "From raw disk to a usable shelf: the storage stack (Session 5B)",
+d = Diagram(1100, 720, "From raw disk to a usable mount: the storage stack (Session 5B)",
             "Each layer hides the one below. LVM lets you resize without moving data.")
-xs = flow(d, 100, [("Disk", "raw floor space", "gray"), ("Partition", "walls (type 8e for LVM)", "blue"),
+xs = flow(d, 100, [("Disk", "raw, empty", "gray"), ("Partition", "type 8e for LVM", "blue"),
                    ("PV", "physical volume", "purple"), ("VG", "volume group: the pool", "purple")], w=225, gap=50)
-d.card(24, 260, 225, 64, "LV", "logical volume: the hall", "purple")
-d.card(299, 260, 225, 64, "Filesystem", "ext4 or xfs: the shelving", "green")
-d.card(574, 260, 225, 64, "Mount", "the door to the corridor", "green")
-d.card(849, 260, 227, 64, "/etc/fstab", "doors to open every morning", "orange")
+d.card(24, 260, 225, 64, "LV", "logical volume", "purple")
+d.card(299, 260, 225, 64, "Filesystem", "ext4 or xfs", "green")
+d.card(574, 260, 225, 64, "Mount", "attach to a directory", "green")
+d.card(849, 260, 227, 64, "/etc/fstab", "mounted at every boot", "orange")
 d.arrow([(1051, 164), (1051, 214), (136, 214), (136, 260)], "")
 d.arrow([(249, 292), (299, 292)], ""); d.arrow([(524, 292), (574, 292)], ""); d.arrow([(799, 292), (849, 292)], "")
 d.zone(24, 380, 700, 170, "Resize rules we tested", "orange")
@@ -91,28 +77,32 @@ d.note(44, 430, "Grow: lvextend -r grows the filesystem too. Without -r only the
 d.note(44, 456, "Shrink: ext4 only. XFS cannot shrink.")
 d.note(44, 482, "Remove in order: unmount, LV, VG, PV.")
 d.note(44, 508, "Test /etc/fstab before you reboot.")
-d.card(760, 400, 316, 64, "Swap", "the slower overflow room when RAM is full", "red")
-d.note(24, 580, "Practice disks were loop devices in a container; the real Rocky 9.9 VM results are in D1b and D1c of the guide.", "#8a94a3")
+d.card(760, 400, 316, 64, "Swap", "slower memory on disk, used when RAM is full", "red")
+story_key(d, 570, ["raw storeroom -> disk   ·   walls -> partitions   ·   shelving -> file system   ·   joining it to a folder of the almari -> mount   ·   morning list -> /etc/fstab",
+                   "pooled storeroom, its tiles, a section with movable partitions -> VG, extents, LV   ·   shelving that only grows -> XFS   ·   overflow room -> swap"])
+d.note(24, 702, "Practice disks were loop devices in a container; the real Rocky 9.9 VM results are in D1b and D1c of the guide.", "#8a94a3")
 d.save(B + "SESSION-05B_linux-storage-web-server-and-security/diagrams/storage-stack.svg")
 
 # ---------- S06
-d = Diagram(1100, 520, "A written slip that runs itself (Session 6)",
-            "A script is a slip of instructions. Make it safe, then give it a timetable so nobody has to remember.")
-flow(d, 100, [("cron", "the timetable", "purple"), ("flock", "no second copy at once", "orange"),
+d = Diagram(1100, 620, "A script that runs on its own (Session 6)",
+            "A script is a file of commands. Make it safe, then let cron run it so nobody has to remember.")
+flow(d, 100, [("cron", "runs it on schedule", "purple"), ("flock", "no second copy at once", "orange"),
               ("backup.sh", "set flags, trap, functions", "blue"), ("tar.gz", "in /tmp/backups", "green")], w=225, gap=50)
-d.card(24, 230, 330, 80, "Safe slip", "three flags and trap; quote your variables", "blue")
+d.card(24, 230, 330, 80, "Safe script", "three flags and trap; quote your variables", "blue")
 d.card(385, 230, 330, 80, "Decisions", "case, loops, && and ||, [[ ]]", "blue")
 d.card(746, 230, 330, 80, "The ssh trap", "ssh inside while read eats stdin", "red")
 d.zone(24, 350, 1052, 130, "Four cron traps we saw", "orange")
 d.note(44, 396, "1  The shell is /bin/sh, not bash, and the working folder is your home.   2  A relative path (./data.txt) is not found.")
 d.note(44, 424, "3  An unescaped % cuts the command short: write \\%F.   4  Output you do not redirect is lost when no mail is installed.")
-d.note(44, 452, "Test the timetable first, then remove it: crontab -r.")
-d.note(24, 500, "Backup and cron were run for real in the guide (D1 to D3); the improved health check is C4.", "#8a94a3")
-d.save(B + "SESSION-06_bash-scripting/diagrams/script-and-timetable.svg")
+d.note(44, 452, "Test the crontab first, then remove it: crontab -r.")
+story_key(d, 500, ["instruction desk -> shell (bash)   ·   written slip -> script   ·   \"agar ye ho to\", \"har ek ke liye dohrao\" -> if/case, for/while   ·   timetable on the wall -> cron",
+                   "dated box, opened once to check -> tar.gz, tar -tzf   ·   a separate storeroom -> another disk or cloud storage"])
+d.note(24, 602, "Backup and cron were run for real in the guide (D1 to D3); the improved health check is C4.", "#8a94a3")
+d.save(B + "SESSION-06_bash-scripting/diagrams/script-and-cron.svg")
 
 # ---------- S07
-d = Diagram(1100, 560, "The same routine work, in Python (Session 7)",
-            "Where the Bash slip becomes an officer with tests: a virtual environment, libraries, a report, retries, and a check.")
+d = Diagram(1100, 640, "The same routine work, in Python (Session 7)",
+            "Where a Bash script stops being enough: a virtual environment, libraries, a report, retries, and a test.")
 flow(d, 100, [("venv", "own library set", "gray"), ("requests", "HTTP health checks", "blue"),
               ("boto3", "talks to AWS", "purple"), ("report", "JSON or YAML", "green")], w=225, gap=50)
 d.card(24, 230, 250, 80, "Reliable automation", "retry, logging, options", "blue")
@@ -122,5 +112,7 @@ d.arrow([(725, 230), (725, 164)], "boto3 calls", color="#a35d00", dashed=True, l
 d.zone(24, 350, 1052, 100, "Two errors a beginner meets with boto3 (C2)", "red")
 d.note(44, 396, "No region: NoRegionError. Region but no keys: NoCredentialsError. Environment variables win over the credentials file (we saw it).")
 d.note(44, 424, "The third source, an instance role, was not tested.")
-d.note(24, 520, "Run against moto only. Real AWS calls were not made in this session's lab.", "#8a94a3")
-d.save(B + "SESSION-07_python-for-devops/diagrams/officer-and-tests.svg")
+story_key(d, 470, ["operations officer -> Python   ·   filled-in forms -> JSON, YAML   ·   landlord's portal, phone line -> AWS console, AWS API   ·   the officer's phone -> boto3",
+                   "\"kaun bol raha hai?\" -> credentials   ·   answer in pages -> pagination   ·   \"chalega?\" -> DryRun   ·   \"ho jaaye to batana\" -> waiter   ·   name slip on a hall -> tag"])
+d.note(24, 622, "Run against moto only. Real AWS calls were not made in this session's lab.", "#8a94a3")
+d.save(B + "SESSION-07_python-for-devops/diagrams/python-automation-and-tests.svg")

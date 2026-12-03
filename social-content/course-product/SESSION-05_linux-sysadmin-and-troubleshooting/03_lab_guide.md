@@ -8,13 +8,13 @@ Companion to `02_script.md`. The script teaches the ideas; this guide is the han
 | **Cost** | Free with the practice container. A cloud VM can bill: stop it afterwards. |
 | **Skill check before you start** | Sessions 3 and 4: the shell, `grep` and pipes, `sudo`, file permissions. |
 
-## Ticket ATITHI-005: when the building is slow or the site is down
+## Ticket ATITHI-005: when the server is slow or the site is down
 
-**Client asks (Mrs. Mehta):** "Kabhi site na khule ya building dheemi lage, to aap batao ki kyun, aur ek chhoti jaanch roz chale jo pehle hi bata de."
+**Client asks (Mrs. Mehta):** "Kabhi site na khule ya bahut dheemi chale, to aap batao ki kyun, aur ek chhoti jaanch roz chale jo pehle hi bata de."
 
 **Constraints:** the practice container (free); change one thing at a time; copy a config before breaking it; allow SSH before you turn a firewall on.
 
-**Deliver:** a manager's round of the building, a service you broke and fixed from its log, a network and firewall check, and a health-check script.
+**Deliver:** a health round of the server (CPU, memory, disk, processes), a service you broke and fixed from its log, a network and firewall check, and a health-check script.
 
 **Done when** (what we tested):
 
@@ -23,7 +23,7 @@ Companion to `02_script.md`. The script teaches the ideas; this guide is the han
 | A busy process is caught and stopped | `yes > /dev/null &`, `kill -STOP`, `kill -CONT`, `kill` | `R` at 100 percent CPU, then `T`, then `R`, then gone (count 0) |
 | A zombie is understood | fork a child that exits, then `kill -9` the zombie, then kill its parent | the zombie stays `Z` after `kill -9` and is gone after its parent is killed |
 | Reload and restart differ | MainPID before and after each | the PID stays the same after `reload` and changes after `restart` |
-| A broken config is found from the log | remove a `;` in `nginx.conf`, `nginx -t`, `journalctl -u nginx` | `[emerg] ... invalid number of arguments ... nginx.conf:3` while the slip is on line 2; after restoring, `syntax is ok` and `active` |
+| A broken config is found from the log | remove a `;` in `nginx.conf`, `nginx -t`, `journalctl -u nginx` | `[emerg] ... invalid number of arguments ... nginx.conf:3` while the missing `;` is on line 2; after restoring, `syntax is ok` and `active` |
 | The firewall is the cause | `curl` inside and from a second container, then `ufw allow 80/tcp` | inside `200`, outside `000`; after the rule, outside `200` |
 | The check script tells the truth | `./healthcheck.sh` with nginx up, stopped, and a 1 percent limit | exit 0, then exit 1 with `FAIL nginx`, then exit 1 with `FAIL disk` |
 
@@ -41,7 +41,7 @@ The five steps you repeat every time, and which tools belong to which layer. The
 
 ## Before you start
 
-We used the practice "building" from Sessions 3 and 4: Ubuntu 24.04 in a container with systemd, `sshd`, `rsyslog`, `ufw` and `nginx` installed on top. The Dockerfile is in `lab_files/`.
+We used the practice server from Sessions 3 and 4: Ubuntu 24.04 in a container with systemd, `sshd`, `rsyslog`, `ufw` and `nginx` installed on top. The Dockerfile is in `lab_files/`.
 
 ```bash
 docker build -t atithi-ubuntu:lab -f lab_files/Dockerfile.ubuntu lab_files
@@ -58,7 +58,7 @@ docker exec -it -u ubuntu -w /home/ubuntu atithi-web1 bash
 
 ---
 
-## Part A: the manager's round and the work orders (Episode 1)
+## Part A: server health and processes (Episode 1)
 
 ### A1. The four commands
 
@@ -81,7 +81,7 @@ ps -ef | grep -E "sshd|nginx" | grep -v grep
 ps -eo pid,ppid,stat,cmd | head -5
 ```
 
-In our container: `/sbin/init` was PID `1` with PPID `0`; `sshd` and the `nginx` master had PPID `1` (the shift supervisor started them), and the nginx worker's PPID was the master's PID. That is the tree from the script.
+In our container: `/sbin/init` was PID `1` with PPID `0`; `sshd` and the `nginx` master had PPID `1` (systemd, PID 1, started them), and the nginx worker's PPID was the master's PID. That is the tree from the script.
 
 ### A3. The CPU lab
 
@@ -171,7 +171,7 @@ echo "pid before=$a after reload=$b after restart=$c"
 systemctl status nginx --no-pager | head -4
 ```
 
-What we saw: after `disable`, `is-enabled` said `disabled` while `is-active` said `active` (**running now, not on the morning list**). `enable --now` created the symlink and `is-enabled` said `enabled`. The main PID was `385` before, `385` after `reload` (same process: guests not disturbed) and `662` after `restart` (a new process). The status header read `Loaded: ... enabled; preset: enabled` and `Active: active (running)`.
+What we saw: after `disable`, `is-enabled` said `disabled` while `is-active` said `active` (**running now, but not enabled at boot**). `enable --now` created the symlink and `is-enabled` said `enabled`. The main PID was `385` before, `385` after `reload` (same process: open connections not dropped) and `662` after `restart` (a new process). The status header read `Loaded: ... enabled; preset: enabled` and `Active: active (running)`.
 
 ### B2. Logs
 
@@ -261,14 +261,14 @@ Remove the test files afterwards (`sudo rm /etc/netplan/*.yaml`). **We did not r
 
 ### C3. `ufw`, from inside and from outside
 
-You need a second machine to be the guest. In Docker, a throwaway container does that job:
+You need a second machine to be the outside client. In Docker, a throwaway container does that job:
 
 ```bash
 IP=$(docker inspect atithi-web1 --format '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}')
 docker run --rm curlimages/curl -s -m 4 -o /dev/null -w '%{http_code}\n' http://$IP/
 ```
 
-Expected (ours): `200`. No firewall yet. Now, inside the building:
+Expected (ours): `200`. No firewall yet. Now, inside the server:
 
 ```bash
 sudo ufw status
@@ -287,7 +287,7 @@ sudo ufw allow 80/tcp
 docker run --rm curlimages/curl -s -m 5 -o /dev/null -w 'outside: %{http_code}\n' http://$IP/
 ```
 
-What we saw: `inside: 200` but the first outside call gave **`000`** (it timed out, the guard dropped it), and after `ufw allow 80/tcp` the outside call gave **`200`**. `ufw status` then listed `OpenSSH`, `80/tcp` and their `(v6)` twins. Turn the firewall off again when you are done: `sudo ufw --force disable`.
+What we saw: `inside: 200` but the first outside call gave **`000`** (it timed out; the firewall dropped it), and after `ufw allow 80/tcp` the outside call gave **`200`**. `ufw status` then listed `OpenSSH`, `80/tcp` and their `(v6)` twins. Turn the firewall off again when you are done: `sudo ufw --force disable`.
 
 The warning of the script, **allow SSH before you enable the firewall**, is the lesson here: in this container we had the console (`docker exec`), but on a remote VM `ufw enable` without an SSH rule locks you out.
 
@@ -350,13 +350,13 @@ The last run lowers the "full" threshold to 1% to prove the disk branch can fail
 
 ```
 Ticket:        ATITHI-005 Slow or down: find out why
-Built:         a manager's round (uptime, free, df, top, ps), a fixed nginx config, a ufw rule for port 80, healthcheck.sh
+Built:         a health round (uptime, free, df, top, ps), a fixed nginx config, a ufw rule for port 80, healthcheck.sh
 Reach it:      the practice container, or your VM; ./healthcheck.sh gives exit 0 when well and 1 when not
 Behaviour:     nginx -t names the line where the parser noticed, so look one line above; allow OpenSSH before ufw enable; a health check that cries wolf is as bad as none, so test both the pass and the fail path
 Cost running:  free, all local
 Undo:          sudo ufw --force disable; restore nginx.conf from the copy; remove test netplan files; docker rm -f atithi-web1
 Known gaps:    a real VM under real memory pressure, netplan try and apply, logrotate actually rotating, the D process state, a real out-of-memory kill, cloud security groups, and the Red Hat tools (nmcli, firewalld) were not tested; in a container uptime and free describe the shared Docker VM
-Next ticket:   ATITHI-005B more space, a second kind of building, and the extra locks (Session 5B)
+Next ticket:   ATITHI-005B more disk space, a Red Hat family server, and SELinux (Session 5B)
 ```
 
 ## Clean up
@@ -385,4 +385,4 @@ docker rmi curlimages/curl
 - **`nmtui`, `nmcli`** and the Red Hat family's `firewalld` (see the Session 5B guide).
 - **`logrotate` actually rotating a file** (we read the config only), and a journal that does **not** persist (our image keeps one on disk).
 - **The D (uninterruptible sleep) process state** and a real out-of-memory kill of a service.
-- **Cloud security groups,** the "other guard" the script mentions.
+- **Cloud security groups,** the second firewall the script mentions.

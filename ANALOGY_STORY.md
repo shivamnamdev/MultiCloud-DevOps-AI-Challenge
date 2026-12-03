@@ -151,20 +151,22 @@ Removed from version 1: **truck, food truck, courtyard, parking bay, truck depot
 | Directory layout | Personal folders (`/home`), rulebook folder (`/etc`), logbook folder (`/var/log`), tools folder (`/usr/bin`), lost-and-found tray (`/tmp`), the manager's own folder (`/root`), switch panel (`/dev`), live status board (`/proc`) |
 | Permissions `rwx` for user/group/others | Each lock has three rings (owner, department, everyone) and three rights (look, change, operate) |
 | umask | The default lock setting on every new folder |
-| SUID | A machine that lets any staff member act with the owner's authority for that one job (changing your own key) |
+| SUID | A tool stamped with the owner's seal: whoever uses it acts with the owner's authority for that one job (changing your own key code) |
 | SGID | Whatever is placed in a department folder belongs to the department |
 | Sticky bit (`/tmp`) | The shared lost-and-found tray: anyone can leave things, only the owner can remove their own |
 | Process, PID, parent/child | A work order in progress, its token number, a supervisor delegating |
+| Zombie, orphan | A finished work order nobody collected; a work order taken over by the shift supervisor when its own supervisor left |
+| SIGTERM, SIGKILL | A hand on the shoulder ("wrap up"); removed from the desk on the spot |
 | Services, `systemd` | Always-on departments, and the shift supervisor who starts them in order |
 | Boot process | The morning opening routine: power check, pick the playbook, the control office wakes, the supervisor opens departments |
-| Logs, `logrotate` | Logbooks, and archiving old registers weekly |
+| Logs, `logrotate` | Logbooks in the logbook folder, written by two clerks (rsyslog: plain notebooks; journald: a sealed binder read through `journalctl`), and archiving old registers weekly |
 | Packages (`apt`, `dnf`/`yum`) | Each event company's own supply catalogue and procedure |
 | CPU / RAM / swap | Workforce / work desks / a slower overflow room when desks are full |
 | Disk, partition | Raw storage space, and the walls that divide it |
 | File system (`ext4`, `xfs`) | The shelving system that makes an empty storeroom usable |
 | Mount, `/etc/fstab` | Attaching a storeroom to a folder of the master almari; the "attach these every morning" list |
 | LVM | A pooled storeroom divided with movable partitions you can resize |
-| firewalld zones | Security levels for different doors (`block` says "sorry", `drop` stays silent) |
+| firewalld zones | The door guard's security levels, chosen by the road a visitor came by (interface or source); `block` says "sorry", `drop` stays silent; two diaries: today only (runtime) and permanent (applied on `--reload`) |
 | SELinux | A second security layer: staff and folders both wear labelled badges, and the labels must match even if you hold the key |
 | Apache `httpd` | The front-of-house service that serves visitors on door 80 |
 | Bash script, cron | A written slip of instructions for the desk; a routine on a timetable |
@@ -272,6 +274,9 @@ Linux users versus IAM users now make sense: one is the **event team** inside a 
 | Agentless | The crew enters by the hall's back door (SSH), does the work and leaves; nobody stays behind |
 | Idempotent | Running the checklist twice changes nothing the second time |
 | Python, boto3 | A trained operations officer who can do what a slip cannot, and their phone line to the landlord's office |
+| JSON, YAML | Filled-in forms the officer reads directly |
+| Credentials, pagination | The office asks "who is calling?" before doing anything; long answers come back page by page |
+| `DryRun`, waiter, tag | "If I did this, would it be allowed?" without doing it; "tell me when it is done"; a name slip on a hall |
 
 How they sit together: Terraform books the halls and passages, Ansible sets up each hall, Jenkins delivers new stall designs, Kubernetes keeps the stalls running, Prometheus watches.
 

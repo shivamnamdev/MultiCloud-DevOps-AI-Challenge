@@ -14,13 +14,13 @@ Companion to `02_script.md`. The script teaches the ideas; this guide is the han
 
 **Constraints:** the practice container (free); never test a script with a real `rm -rf` in it (put `echo` in front); remove your test crontab at the end.
 
-**Deliver:** a report script, a roll call of buildings, a release script that stops on failure, an improved health check, and a backup run by `cron`.
+**Deliver:** a report script, a roll call of servers, a release script that stops on failure, an improved health check, and a backup run by `cron`.
 
 **Done when** (what we tested):
 
 | Check | How | Expected |
 |---|---|---|
-| Two classic slips are seen | `name = "Asha"` and an unquoted `$d` | `name: command not found`; `ls -d $d` splits `booking site` into two names |
+| Two classic mistakes are seen | `name = "Asha"` and an unquoted `$d` | `name: command not found`; `ls -d $d` splits `booking site` into two names |
 | A script stops on the first failure | `release_unsafe.sh` against `release_safe.sh` (with `set -euo pipefail`) | the unsafe one printed every step and exited `0` after a failed step; the safe one stopped with `exit=1` |
 | Number against text | `[[ 95 > 100 ]]` | true, because it compares letters; use `-gt` for numbers |
 | A loop is not eaten | `ssh` inside `while read`, with and without `-n` | without `-n` only `line: one`; with `-n` all three lines |
@@ -35,9 +35,9 @@ The handover note is at the end, before the final cleanup.
 
 ## The picture
 
-![Diagram: cron runs flock which runs backup.sh which writes a tar.gz, with the four cron traps](diagrams/script-and-timetable.png)
+![Diagram: cron runs flock which runs backup.sh which writes a tar.gz, with the four cron traps and a separate story key](diagrams/script-and-cron.png)
 
-How the backup slip runs by itself, and the four cron traps we saw. The editable source is `diagrams/script-and-timetable.svg` (open it in a browser).
+How the backup script runs by itself, and the four cron traps we saw. The bottom strip maps the story words to these real names. The source is the S06 block in `_lab_tools/diagrams/linux_s01_s07.py`, and `diagrams/script-and-cron.svg` opens in a browser.
 
 ---
 
@@ -57,7 +57,7 @@ docker exec -it -u ubuntu -w /home/ubuntu/s06 atithi-web1 bash
 
 ---
 
-## Part A: the first slip (Episode 1)
+## Part A: the first script (Episode 1)
 
 ```bash
 cd episode1
@@ -67,7 +67,7 @@ cp hello.sh h2.sh; chmod -x h2.sh; ./h2.sh
 
 Expected: `Hello Asha` and `Single: Hello $name` (double quotes expand, single quotes do not), then `./h2.sh: Permission denied` for the file without the execute bit.
 
-### A1. The two classic slips
+### A1. The two classic mistakes
 
 ```bash
 printf '#!/usr/bin/env bash\nname = "Asha"\necho "Hello $name"\n' > bad.sh
@@ -98,7 +98,7 @@ grep x /nonexistent 2> errors.txt; cat errors.txt
 
 Expected: `2` lines (`>>` appended), the grep error went into `errors.txt`, and `both.txt` held `out` plus the `ls` error.
 
-### A4. The report slip
+### A4. The report script
 
 `episode1/info.sh` is the lab, with `du -sh "$1"` added.
 
@@ -107,7 +107,7 @@ Expected: `2` lines (`>>` appended), the grep error went into `errors.txt`, and 
 ./info.sh
 ```
 
-Expected (ours): `Building: atithi-web1 | Staff: ubuntu | Date: 2026-11-18`, the `df` line (`overlay 453G 27G 403G 7% /`), `4.0K booking site`. Without an argument, `du: invalid zero-length file name`. That is the gap Episode 3's `usage` fixes.
+Expected (ours): `Host: atithi-web1 | User: ubuntu | Date: 2026-11-18`, (the labels were `Building:` and `Staff:` when we ran it; renamed on 2026-12-03 and re-checked), the `df` line (`overlay 453G 27G 403G 7% /`), `4.0K booking site`. Without an argument, `du: invalid zero-length file name`. That is the gap Episode 3's `usage` fixes.
 
 **Check yourself:**
 
@@ -150,7 +150,7 @@ cmd=bogus;   case "$cmd" in start) echo s;; *) echo "default: unknown $cmd";; es
 touch a.log b.log; for x in *.log; do echo "log: $x"; done
 for i in {1..3}; do printf "$i "; done; echo
 mkdir -p releases && cd releases && pwd; cd ..
-ping -c1 -W1 not-a-building.invalid >/dev/null 2>&1 || echo "no network"
+ping -c1 -W1 not-a-server.invalid >/dev/null 2>&1 || echo "no network"
 n=asha; [[ $n == a* ]] && echo "pattern match"
 [[ -f list.txt && -r list.txt ]] && echo "file and readable"
 ```
@@ -163,7 +163,7 @@ Expected: `restarting`, `default: unknown bogus`, both log files, `1 2 3`, the p
 ./rollcall.sh
 ```
 
-(`servers.txt` has `localhost`, `8.8.8.8` and `not-a-building.invalid`.) Expected (ours): `UP localhost`, `UP 8.8.8.8`, `DOWN not-a-building.invalid`, `Not answering: 1`. The third name never resolves, so it is DOWN, as the script says "ping ka jawab nahi".
+(`servers.txt` has `localhost`, `8.8.8.8` and `not-a-server.invalid`.) Expected (ours): `UP localhost`, `UP 8.8.8.8`, `DOWN not-a-server.invalid`, `Not answering: 1`. The third name never resolves, so it is DOWN, as the script says "ping ka jawab nahi".
 
 ### B3. The `ssh` inside `while read` trap
 
@@ -185,7 +185,7 @@ Without `-n`: **only** `line: one` and `ran-remote` (the loop ended after one li
 
 ---
 
-## Part C: a safe slip (Episode 3)
+## Part C: a safe script (Episode 3)
 
 ```bash
 cd ../episode3
@@ -194,7 +194,7 @@ mkdir -p /tmp/rel
 ./release_safe.sh;   echo "exit=$?"
 ```
 
-(`release_safe.sh` is the same file with `set -euo pipefail` added.) What we saw: the **unsafe** slip printed all three steps, including `(old release removed)`, and exited **0**, even though step 2 had failed. The **safe** one stopped after step 1 with `exit=1` (here step 1's `cp` is what fails first).
+(`release_safe.sh` is the same file with `set -euo pipefail` added.) What we saw: the **unsafe** script printed all three steps, including `(old release removed)`, and exited **0**, even though step 2 had failed. The **safe** one stopped after step 1 with `exit=1` (here step 1's `cp` is what fails first).
 
 ### C1. The three flags and `trap`
 
@@ -260,7 +260,7 @@ After `sudo systemctl stop nginx`, `./healthcheck.sh nginx` printed `FAIL nginx`
 
 **Check yourself:**
 
-- [ ] You saw the unsafe slip finish with exit 0 after a failed step.
+- [ ] You saw the unsafe script finish with exit 0 after a failed step.
 - [ ] You can say when `set -e` does **not** stop a script.
 - [ ] You know why `log` should write to stderr in a function you capture.
 
@@ -268,7 +268,7 @@ After `sudo systemctl stop nginx`, `./healthcheck.sh nginx` printed `FAIL nginx`
 
 ## Part D: cron and a backup (Episode 4)
 
-### D1. The backup slip
+### D1. The backup script
 
 ```bash
 cd ../episode4
@@ -295,7 +295,7 @@ tar -tzf /tmp/backups/*.tar.gz; echo "tar -tzf exit=$?"
 
 We saw `211 bytes` before and **`20 bytes` after**, with `tar -tzf` still exiting `0`. The failed run truncated the good backup, and an empty archive passes the verification step. `episode4/backup2.sh` fixes both: it builds `file.part`, checks that the archive has at least one entry, and only then `mv`s it into place (with a `trap` that removes a half-made `.part`). With it, a failed run left the good file at `211 bytes`.
 
-### D2. The timetable, and four traps
+### D2. cron, and four traps
 
 `episode4/crontab.example` has the script's line and one line per trap. Fix the paths, install it, and wait for an even minute:
 
@@ -313,7 +313,7 @@ crontab -l
 - **The `%` trap:** the unescaped line `echo "unescaped: $(date +%F)"` never wrote its file; the syslog showed it cut at the `%`: `CMD (echo "unescaped: $(date +)`. The escaped line (`\%F`) worked: `escaped: 2026-11-18`.
 - **Where the log is:** `grep CRON /var/log/syslog | tail` showed `CRON[723]: (ubuntu) CMD (/home/ubuntu/backup.sh ...)` for every run, and `journalctl -u cron` showed the service's own lines. We also saw `(CRON) info (No MTA installed, discarding output)`: any output not redirected to a log file is lost on a machine without mail.
 
-**Remove the test timetable now:** `crontab -r`, and check with `crontab -l` (`no crontab for ubuntu`). We also cleared `/tmp/backups` and the `/tmp/*.log` files.
+**Remove the test crontab now:** `crontab -r`, and check with `crontab -l` (`no crontab for ubuntu`). We also cleared `/tmp/backups` and the `/tmp/*.log` files.
 
 ### D3. `flock`
 

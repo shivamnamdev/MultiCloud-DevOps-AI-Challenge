@@ -16,7 +16,7 @@ Companion to `02_script.md`. The script teaches the ideas; this guide is the han
 
 **Constraints:** no real AWS account: the AWS part runs against `moto`, a free emulator on your own machine; keys are fake; internet only for `example.com`; always use a virtual environment.
 
-**Deliver:** a project with its own environment, a health checker, a building report through `boto3` (against the emulator), and a small tool with logging, options and tests.
+**Deliver:** a project with its own environment, a health checker, an instance report through `boto3` (against the emulator), and a small tool with logging, options and tests.
 
 **Done when** (what we tested):
 
@@ -26,9 +26,9 @@ Companion to `02_script.md`. The script teaches the ideas; this guide is the han
 | The health checker reports all three outcomes | `python health_checker.py` | `UP booking-home`, `DOWN booking-api HTTPError`, `DOWN not-a-site ConnectionError` |
 | YAML is loaded safely | a file with `!!python/object/apply:os.getcwd []` | `safe_load` refused it; `UnsafeLoader` ran it |
 | A call cannot hang | `requests.get` with `timeout=2` against a slow server | `ReadTimeout after 2.0s` |
-| The building report flags a gap | seed three buildings, run the report | three lines, with `<- no Owner tag` on the one that has none |
+| The instance report flags a gap | seed three instances, run the report | three lines, with `<- no Owner tag` on the one that has none |
 | Both beginner errors are met | run with no region, then no credentials | `NoRegionError`, then `NoCredentialsError` |
-| A dry run is safe | `stop_instances(..., DryRun=True)` | `DryRunOperation`, and the building is still `running` |
+| A dry run is safe | `stop_instances(..., DryRun=True)` | `DryRunOperation`, and the instance is still `running` |
 | Retries and logging work | `reliable.py` and `check.py --json` | waits of 1 s and 2 s, answered on the third call; JSON on standard output, the log on standard error, exit 1 when over the limit |
 | Tests pass and injection is seen | `pytest -q`; `shell=True` with `hello; echo INJECTED` | `2 passed`; the injected command ran with `shell=True` and did not with the list form |
 
@@ -38,9 +38,9 @@ The handover note is at the end, before the final cleanup.
 
 ## The picture
 
-![Diagram: a Python virtual environment, requests, boto3 against moto, a report, reliable automation and pytest](diagrams/officer-and-tests.png)
+![Diagram: a Python virtual environment, requests, boto3 against moto, a report, reliable automation and pytest, with a separate story key](diagrams/python-automation-and-tests.png)
 
-The Python version of the same routine work. The AWS calls ran against `moto`, a fake AWS, never real AWS. The editable source is `diagrams/officer-and-tests.svg` (open it in a browser).
+The Python version of the same routine work. The AWS calls ran against `moto`, a fake AWS, never real AWS. The bottom strip maps the story words to these real names. The source is the S07 block in `_lab_tools/diagrams/linux_s01_s07.py`, and `diagrams/python-automation-and-tests.svg` opens in a browser.
 
 ---
 
@@ -60,7 +60,7 @@ We tested with Python `3.12.3`, `requests 2.34.2`, `PyYAML 6.0.3`, `boto3 1.44.6
 
 ---
 
-## Part A: from the slip to the officer (Episode 1)
+## Part A: from Bash to Python (Episode 1)
 
 ### A1. Why a virtual environment
 
@@ -91,7 +91,7 @@ which python3
 
 Expected (ours): the prompt gains `(.venv)`, `which python` says `.../.venv/bin/python`, `pip freeze` gives about 17 lines, and after `deactivate` `which python3` says `/usr/bin/python3`. Add `.venv` to `.gitignore`.
 
-### A2. The first officer's report
+### A2. The first Python report
 
 ```bash
 python sysinfo.py; echo "exit=$?"
@@ -99,7 +99,7 @@ sed 's/pct > 90/pct > 1/' sysinfo.py > sysinfo1.py
 python sysinfo1.py; echo "exit=$?"
 ```
 
-Expected (ours): `Building: atithi-web1  OS: Linux`, `Disk used: 5.9%`, `exit=0`; and the second run adds `FAIL: disk almost full` with **`exit=1`**. `raise SystemExit("...")` prints to the error stream and exits non-zero, which is what `cron` and pipelines read.
+Expected (ours): `Host: atithi-web1  OS: Linux` (the label was `Building:` when we ran it; renamed on 2026-12-03 and re-checked), `Disk used: 5.9%`, `exit=0`; and the second run adds `FAIL: disk almost full` with **`exit=1`**. `raise SystemExit("...")` prints to the error stream and exits non-zero, which is what `cron` and pipelines read.
 
 **Check yourself:**
 
@@ -199,7 +199,7 @@ With the two environment variables set, it said `env` (key `test`). After we uns
 
 ### C3. The lab report
 
-Seed three practice buildings (two tagged `Env=dev`, one `prod`; one has no `Owner` tag), then run the lab script:
+Seed three practice instances (two tagged `Env=dev`, one `prod`; one has no `Owner` tag), then run the lab script:
 
 ```bash
 python aws-emulator/list_instances.py       # empty account: prints nothing
@@ -207,7 +207,7 @@ python aws-emulator/seed.py
 python aws-emulator/list_instances.py
 ```
 
-Expected (ours): `seeded 3`, then three lines like `i-1d25...7c8 t3.small running web2   <- no Owner tag`, with the flag only on the one building that has no `Owner`. An empty account prints nothing, as the script says.
+Expected (ours): `seeded 3`, then three lines like `i-1d25...7c8 t3.small running web2   <- no Owner tag`, with the flag only on the one instance that has no `Owner`. An empty account prints nothing, as the script says.
 
 ### C4. Filters, pages, `DryRun` and waiters
 
@@ -217,10 +217,10 @@ python aws-emulator/mutate.py
 
 What we saw:
 
-- A tag filter (`Env=dev`) returned `dev buildings: 2`.
-- A paginator with `PageSize 1` returned `3` pages for three buildings (pagination works, even for a tiny account).
-- `create_tags(..., DryRun=True)` raised `ClientError` with code **`DryRunOperation`**. So did `stop_instances(..., DryRun=True)`, and the building was still `running` afterwards.
-- The real `stop_instances` followed by `get_waiter("instance_stopped").wait(...)` returned, and both buildings showed `stopped`. (On real AWS the waiter would take a while. On `moto` it was instant.)
+- A tag filter (`Env=dev`) returned `dev instances: 2` (the label read `dev buildings` when we ran it; renamed on 2026-12-03, not re-run).
+- A paginator with `PageSize 1` returned `3` pages for three instances (pagination works, even for a tiny account).
+- `create_tags(..., DryRun=True)` raised `ClientError` with code **`DryRunOperation`**. So did `stop_instances(..., DryRun=True)`, and the instance was still `running` afterwards.
+- The real `stop_instances` followed by `get_waiter("instance_stopped").wait(...)` returned, and both instances showed `stopped`. (On real AWS the waiter would take a while. On `moto` it was instant.)
 - A real `create_tags` then changed the report.
 
 The script's other `DryRun` outcome, **`UnauthorizedOperation`** ("you are not allowed"), could **not** be tested: `moto` does not enforce IAM. Try it on a real account with a read-only user.
@@ -241,8 +241,8 @@ Stop the emulator when finished (`kill %1`) and `unset AWS_ENDPOINT_URL`, or you
 
 `lab_files/reliable.py` runs all of this. What we saw:
 
-- A function that fails twice and then answers, wrapped in a retry with waits of 1 s then 2 s: warnings `attempt 1 failed (phone line dropped), waiting 1s`, `attempt 2 ... waiting 2s`, then `answered after 3.0s and 3 calls`.
-- With only 3 attempts and a function that always fails: `gave up and let the error out: phone line dropped after 3.0s` (the last error is raised, not hidden).
+- A function that fails twice and then answers, wrapped in a retry with waits of 1 s then 2 s: warnings `attempt 1 failed (connection dropped), waiting 1s`, `attempt 2 ... waiting 2s`, then `answered after 3.0s and 3 calls`.
+- With only 3 attempts and a function that always fails: `gave up and let the error out: connection dropped after 3.0s` (the last error is raised, not hidden).
 - `try / except / else / finally`: for `"5"`, `else` and `finally` ran; for `"x"`, `except` printed `invalid literal for int() with base 10: 'x'` and `finally` still ran.
 - A **bare `except:`** swallowed a `NameError` caused by a typo (`rezult`) and printed nothing useful. Catch only the error you have a plan for.
 

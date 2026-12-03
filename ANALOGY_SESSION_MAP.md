@@ -6,7 +6,7 @@ This file applies the Atithi Hotels story in [ANALOGY_STORY.md](ANALOGY_STORY.md
 - **Story beat** is what happens in the company during that session. It is told in a story-only scene, followed by a separate "Ab asli naam" scene that maps each story word to its real name. Teaching and lab scenes use real names only.
 - **New story words** are the terms the session introduces. Later sessions reuse them without re-explaining.
 - **Hotel services:** in sessions 21-26 and 31-33, microservices are stalls that each serve a real hotel service (reservations, housekeeping, restaurant, billing, laundry). Use the tables in the "Hotel services" section of [ANALOGY_STORY.md](ANALOGY_STORY.md).
-- **Roll-out status (version 2):** done in Sessions 00, 01, 02 and 03 (scripts, guides, diagrams, teleprompter text). The other sessions still use version 1 words (building, truck, campus as your network, wing) until their module is rolled out.
+- **Roll-out status (version 2):** done in Sessions 00 to 07, including 05B (scripts, guides, diagrams, teleprompter text). Sessions 08 onward still use version 1 words (building, truck, campus as your network, wing) until their module is rolled out. Teleprompter videos rebuilt locally for 00 to 03 only.
 
 ## Foundation
 

@@ -3,10 +3,10 @@ from botocore.exceptions import ClientError
 
 ec2 = boto3.client("ec2")
 
-# dev buildings only
+# dev instances only
 resp = ec2.describe_instances(Filters=[{"Name": "tag:Env", "Values": ["dev"]}])
 ids = [i["InstanceId"] for r in resp["Reservations"] for i in r["Instances"]]
-print("dev buildings:", len(ids))
+print("dev instances:", len(ids))
 
 # paginator: force small pages so the pagination is visible
 pages = list(ec2.get_paginator("describe_instances").paginate(PaginationConfig={"PageSize": 1}))

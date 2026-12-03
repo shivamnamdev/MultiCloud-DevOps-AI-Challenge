@@ -1,4 +1,4 @@
-# A practice "building": Ubuntu 24.04 with systemd, an SSH door, cron, shellcheck, jq and Python.
+# A practice server: Ubuntu 24.04 with systemd, an SSH door, cron, shellcheck, jq and Python.
 # For learning only. It runs privileged so that systemd works inside Docker.
 FROM ubuntu:24.04
 ENV DEBIAN_FRONTEND=noninteractive

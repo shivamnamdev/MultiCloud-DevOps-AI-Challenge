@@ -10,9 +10,9 @@ Companion to `02_script.md`. The script teaches the ideas; this guide is the han
 | **Cost** | Free on a laptop VM or the practice container. A cloud VM with extra disks bills while it exists. |
 | **Skill check before you start** | Sessions 3 to 5: paths, `sudo`, `systemctl`, `ufw` basics, reading `lsblk`. |
 
-## Ticket ATITHI-005B: more room, a second kind of building, and the extra locks
+## Ticket ATITHI-005B: more disk space, a Red Hat family server, and SELinux
 
-**Client asks (Mrs. Mehta):** "Records badhte ja rahe hain, jagah kam padegi. Aur site ko ek doosre tarah ki building (Rocky Linux) par bhi chalana hai, bina site band kiye aur bina data khoye."
+**Client asks (Mrs. Mehta):** "Records badhte ja rahe hain, jagah kam padegi. Aur site ko ek doosre tarah ke Linux server (Rocky Linux) par bhi chalana hai, bina site band kiye aur bina data khoye."
 
 **Constraints:** a Rocky Linux 9 practice container (free), or a real Rocky VM with two extra disks (that one bills while it exists: create it and delete it the same day); read each device name twice before you format it.
 
@@ -26,8 +26,8 @@ Companion to `02_script.md`. The script teaches the ideas; this guide is the han
 | The volume grows with its file system | `lvextend -r -L +1G` | `Extended file system ext4`, and `df` says `2.0G` |
 | The `-r` flag matters | `lvextend -L 3G` without `-r` | the LV is 3G but `df` still says `2.0G` until `resize2fs` |
 | XFS cannot shrink | `lvreduce -r` on an XFS volume | `File system reduce is required and not supported (xfs)` |
-| The firewall has two diaries | `firewall-cmd --add-service=http --permanent`, then `--reload` | the live list changes only after `--reload`; the guest then gets the page |
-| `block` and `drop` differ | a guest in each zone | `block` refuses at once, `drop` waits for the 4 second timeout |
+| Runtime and permanent rules differ | `firewall-cmd --add-service=http --permanent`, then `--reload` | the live list changes only after `--reload`; the client outside then gets the page |
+| `block` and `drop` differ | a client in each zone | `block` refuses at once, `drop` waits for the 4 second timeout |
 | SELinux is the cause of a 403 (real VM) | a new `/web` folder with `Syntax OK`, then `ausearch -m AVC` | `403`, `avc: denied` with `default_t`; `setenforce 0` gives `200` |
 | The label fix lasts | `semanage fcontext -a`, `restorecon -R`, then reboot | `200` with SELinux still `Enforcing`, and the rule survives the reboot |
 
@@ -65,7 +65,7 @@ We tested on Rocky Linux `9.9`, Apache `2.4.62`, `firewalld 1.3.4`, on Docker De
 
 ---
 
-## Part A: floor, walls, shelves, door and the overflow room (Episode 1)
+## Part A: disk, partition, file system, mount and swap (Episode 1)
 
 ### A1. Look first
 
@@ -236,7 +236,7 @@ vgremove -f my_vg
 pvremove -f /dev/loop1p1 /dev/loop1p2 /dev/loop1p3
 ```
 
-We deliberately ran `mount -a` **before** removing the `fstab` line, and saw `mount: /events: special device /dev/my_vg/my_lv1 does not exist.` After deleting the line, `mount -a` was clean. That is the "supervisor goes to open a door that is gone" of the script. (Our container's system disk is not on LVM, so we could **not** check the script's remark that `lsblk` shows `rl-root` on a real Rocky install.)
+We deliberately ran `mount -a` **before** removing the `fstab` line, and saw `mount: /events: special device /dev/my_vg/my_lv1 does not exist.` After deleting the line, `mount -a` was clean. That is the script's warning: at the next boot the system would try to mount a device that no longer exists. (Our container's system disk is not on LVM, so we could **not** check the script's remark that `lsblk` shows `rl-root` on a real Rocky install.)
 
 ### B5. Clean up the practice disks
 
@@ -258,7 +258,7 @@ Expected: no output from `losetup -a`. After removing the container we also chec
 
 ## Part C: Apache and firewalld (Episode 3)
 
-### C1. The department and its map
+### C1. Apache and its map
 
 ```bash
 systemctl is-active httpd firewalld
@@ -289,7 +289,7 @@ firewall-cmd --list-all
 
 Expected (ours): `public`; `block dmz drop external home internal public trusted work`; and in `list-all`: `services: cockpit dhcpv6-client ssh`, `masquerade: no`. No `http` yet, as the script says.
 
-Now the guard, from outside. We used a throwaway container as the guest (replace the IP with your machine's):
+Now the firewall, from outside. We used a throwaway container as the outside client (replace the IP with your machine's):
 
 ```bash
 IP=$(docker inspect atithi-rocky --format '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}')
@@ -307,7 +307,7 @@ A port instead of a service: `firewall-cmd --permanent --add-port=8080/tcp; fire
 
 ### C3. `block` against `drop`
 
-The script says `block` answers "no", while `drop` stays silent. We put the guest's whole network (`172.17.0.0/16`, the Docker network) into each zone:
+The script says `block` answers "no", while `drop` stays silent. We put the client's whole network (`172.17.0.0/16`, the Docker network) into each zone:
 
 ```bash
 firewall-cmd --zone=block --add-source=172.17.0.0/16
@@ -347,7 +347,7 @@ We saw `Syntax OK` (the config is valid, just wrong), `HTTP/1.1 403 Forbidden`, 
 **Check yourself:**
 
 - [ ] You saw `http` missing, then added, then live after `--reload`.
-- [ ] You can say how `block` and `drop` differ from the guest's side.
+- [ ] You can say how `block` and `drop` differ from the client's side.
 - [ ] You can name two different causes of a 403.
 
 ---
@@ -416,7 +416,7 @@ firewall-cmd --list-rich-rules
 docker run --rm curlimages/curl -sS -m 5 http://$IP/
 ```
 
-Expected (ours): the rule listed back, and the guest got `curl: (7) Failed to connect ... Could not connect to server` instantly (`reject` answers "no"). Remove the test rules afterwards:
+Expected (ours): the rule listed back, and the client got `curl: (7) Failed to connect ... Could not connect to server` instantly (`reject` answers "no"). Remove the test rules afterwards:
 
 ```bash
 firewall-cmd --permanent --remove-rich-rule='rule family="ipv4" source address="172.17.0.0/16" service name="http" reject'

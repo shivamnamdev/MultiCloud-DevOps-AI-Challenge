@@ -24,7 +24,7 @@ calls = {"n": 0}
 def flaky():
     calls["n"] += 1
     if calls["n"] < 3:
-        raise ConnectionError("phone line dropped")
+        raise ConnectionError("connection dropped")
     return "answered"
 
 
