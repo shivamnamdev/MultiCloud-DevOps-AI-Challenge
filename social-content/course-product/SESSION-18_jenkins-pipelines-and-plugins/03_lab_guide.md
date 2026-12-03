@@ -25,7 +25,7 @@ lab_files/
 
 **Constraints:** the practice Jenkins and the local AWS emulator (free, no AWS account needed); the `booking-service` repository from Session 17; a deploy to staging must wait for a person.
 
-**Deliver:** a pipeline with a parameter and an approval, an automatic trigger, failure and recovery messages, and one shared library used by the conveyors.
+**Deliver:** a pipeline with a parameter and an approval, an automatic trigger, failure and recovery messages, and one shared library used by the pipelines.
 
 **Done when** (what we saw):
 
@@ -42,9 +42,9 @@ The handover note is at the end, before the final cleanup.
 
 ## The picture
 
-![Diagram: a pipeline with an approval stage, an automatic trigger, failure and recovery messages, and a pinned shared library](diagrams/pipeline-bell-library.png)
+![Diagram: a pipeline with an approval stage, an automatic trigger, failure and recovery messages, and a pinned shared library](diagrams/pipeline-webhook-library.png)
 
-The pipeline with its approval, the bell that starts it, the messages, and the shared library versions we tested. The editable source is `diagrams/pipeline-bell-library.svg` (open it in a browser).
+The pipeline with its approval, the trigger that starts it, the messages, and the shared library versions we tested. The editable source is `diagrams/pipeline-webhook-library.svg` (open it in a browser).
 
 ---
 
@@ -62,15 +62,15 @@ BOOKING_REPO=~/booking-service CI_LIB_REPO=~/ci-lib docker compose -f compose.ym
 
 Wait about 40 seconds, then open `http://localhost:8080` and log in as **admin** with password **practice** (lab only). If port 8080 is busy, add `JENKINS_PORT=18080` in front of the command. Jenkins has Maven, Git, the AWS CLI and the plugins for this session. A small AWS emulator runs next to it, so the AWS CLI inside Jenkins talks to the emulator and not to real AWS.
 
-Practice shortcuts in this setup (never copy them to a real server): the setup wizard is skipped, a folder path works as a repository URL, and the Git "bell" accepts calls without a token (Part B explains why that matters). Remove everything at the end with `docker compose -f compose.yml down -v` (same variables).
+Practice shortcuts in this setup (never copy them to a real server): the setup wizard is skipped, a folder path works as a repository URL, and the Git plugin's `notifyCommit` trigger accepts calls without a token (Part B explains why that matters). Remove everything at the end with `docker compose -f compose.yml down -v` (same variables).
 
 **Option 2: your own Jenkins and AWS** from Session 17. You need the plugins Pipeline, Pipeline: Stage View, JUnit, Timestamper, Workspace Cleanup, Pipeline: Input Step and Git; the AWS CLI on the Jenkins machine; and an SNS topic `ops-alerts` with permission to publish. We tested Option 1 only.
 
 ---
 
-## Part A: a smarter conveyor (Episode 1)
+## Part A: a smarter pipeline (Episode 1)
 
-**Goal:** add a choice parameter, environment and options, parallel stations, a human approval gate and a conditional deploy, then catch a typo before building.
+**Goal:** add a choice parameter, environment and options, parallel stages, a human approval gate and a conditional deploy, then catch a typo before building.
 
 ### A1. The Jenkinsfile
 
@@ -151,7 +151,7 @@ Delete the `smart` job when you no longer need it (Delete Pipeline).
 
 ---
 
-## Part B: the bell, not the finger (Episode 2)
+## Part B: a trigger, not a button (Episode 2)
 
 **Goal:** make a commit start a build by itself, and see why the door must be guarded.
 
@@ -161,17 +161,17 @@ The script uses a GitHub webhook. Jenkins here is on your laptop and GitHub cann
 
 Create a Pipeline job `bell` (SCM: your repo, `Jenkinsfile`), and under **Build Triggers** tick **Poll SCM** with an **empty schedule** (no timer: it only polls when the bell rings). Run it once by hand so it has a first build.
 
-### Deliberate break: ring the bell without a token
+### Deliberate break: call `notifyCommit` without a token
 
 ```bash
 curl -s -w ' [http %{http_code}]\n' "http://localhost:8080/git/notifyCommit?url=/repos/booking-service"
 ```
 
-On a normal Jenkins the answer is `401 An access token is required`. That is the safe default: anybody who can reach the bell could otherwise trigger polling. On a real server, create a token under **Manage Jenkins, Security** (Git plugin notifyCommit access tokens) and add `&token=YOUR_TOKEN` to the URL. The practice Jenkins relaxes this (and only this) so you can see the mechanism. Never do that on a server people can reach.
+On a normal Jenkins the answer is `401 An access token is required`. That is the safe default: anybody who can reach that URL could otherwise trigger polling. On a real server, create a token under **Manage Jenkins, Security** (Git plugin notifyCommit access tokens) and add `&token=YOUR_TOKEN` to the URL. The practice Jenkins relaxes this (and only this) so you can see the mechanism. Never do that on a server people can reach.
 
 ### B2. Ring it, with and without a change
 
-With the practice setting, ring the bell with nothing new:
+With the practice setting, call `notifyCommit` with nothing new:
 
 ```
 Scheduled polling of bell
@@ -249,7 +249,7 @@ FIXED alerts #7 http://localhost:8080/job/alerts/7/
 
 ### Deliberate break: no permission
 
-On real AWS, give the Jenkins server a duty badge (a role) that allows only `sns:Publish` on the one topic, and try publishing to a different topic. Expected: an `AuthorizationError` / `AccessDenied` in the build log. That is least privilege (Session 9). **Tested on real AWS (2026-11-24):** with a role that allowed `sns:Publish` on one topic, publishing there returned a MessageId; publishing to another topic gave `AuthorizationError ... is not authorized to perform: SNS:Publish on resource ... because no identity-based policy allows the SNS:Publish action`; `sns:CreateTopic` gave the same error. (S3 says `AccessDenied` instead; SNS says `AuthorizationError`.)
+On real AWS, give the Jenkins server an IAM role that allows only `sns:Publish` on the one topic, and try publishing to a different topic. Expected: an `AuthorizationError` / `AccessDenied` in the build log. That is least privilege (Session 9). **Tested on real AWS (2026-11-24):** with a role that allowed `sns:Publish` on one topic, publishing there returned a MessageId; publishing to another topic gave `AuthorizationError ... is not authorized to perform: SNS:Publish on resource ... because no identity-based policy allows the SNS:Publish action`; `sns:CreateTopic` gave the same error. (S3 says `AccessDenied` instead; SNS says `AuthorizationError`.)
 
 ### Optional: SonarQube and the plugin habit
 
@@ -259,15 +259,15 @@ SonarQube and its quality gate are optional here and we did not test them. A hab
 
 - [ ] A failed build sent a `FAILED` message with a working link.
 - [ ] A later green build sent `FIXED`, and the green baseline sent nothing.
-- [ ] You know why the Jenkins badge should publish to one topic only.
+- [ ] You know why the Jenkins role should publish to one topic only.
 
 ### Cleanup
 
-Delete the `alerts` job. On real AWS, delete the topic and the badge if nothing else uses them (an unused topic costs nothing, but an unused broad permission is a risk). Practice: they disappear with `docker compose down -v`.
+Delete the `alerts` job. On real AWS, delete the topic and the role if nothing else uses them (an unused topic costs nothing, but an unused broad permission is a risk). Practice: they disappear with `docker compose down -v`.
 
 ---
 
-## Part D: one shared binder for every conveyor (Episode 4)
+## Part D: one shared library for every pipeline (Episode 4)
 
 **Goal:** put the notification code in one repository, pin each Jenkinsfile to a version, and see that a library change does not touch pinned pipelines.
 
@@ -305,9 +305,9 @@ and the message reaches the "phone" queue from Part C. The `sh` line uses double
 
 Edit `~/ci-lib/vars/notifyBuild.groovy`: change `"[${status}] ..."` to `"BUILD RESULT: ${status} ..."`. Commit and tag it `v1.1`. Build `lib` again.
 
-Expected: the log still says `Loading library ci-lib@v1.0` and the message keeps the old `[SUCCESS]` format. Pinning protects you: a change in the library cannot suddenly break a conveyor that did not ask for it.
+Expected: the log still says `Loading library ci-lib@v1.0` and the message keeps the old `[SUCCESS]` format. Pinning protects you: a change in the library cannot suddenly break a pipeline that did not ask for it.
 
-Now change your Jenkinsfile to `@Library('ci-lib@v1.1') _`, commit, build. Expected: `Loading library ci-lib@v1.1` and the message `BUILD RESULT: SUCCESS lib #3 ...`. You updated one place (the library) and moved each conveyor deliberately by changing one line.
+Now change your Jenkinsfile to `@Library('ci-lib@v1.1') _`, commit, build. Expected: `Loading library ci-lib@v1.1` and the message `BUILD RESULT: SUCCESS lib #3 ...`. You updated one place (the library) and moved each pipeline deliberately by changing one line.
 
 ### Deliberate break: a version that does not exist
 
@@ -344,14 +344,14 @@ Reach it:      the Jenkins job page; messages go to the SNS topic (the emulator 
 Behaviour:     a push triggers a build; staging waits for a person without holding an executor; the library version is chosen by tag
 Cost running:  practice is free; real SNS publishes cost a tiny fraction of a cent; the Jenkins server bills hourly
 Undo:          stop the containers; remove the webhook from the repository; never leave a public tunnel open
-Known gaps:    a webhook secret and a private repository were not tested; one Jenkins with no backup (Session 19); no branch-per-conveyor yet
-Next ticket:   ATITHI-019 do not lose the foreman's office (Session 19)
+Known gaps:    a webhook secret and a private repository were not tested; one Jenkins with no backup (Session 19); no pipeline per branch yet
+Next ticket:   ATITHI-019 do not lose the Jenkins controller (Session 19)
 ```
 
 ## Final checklist for Session 18
 
 - [ ] Part A: parameters, parallel stations, approval gate (0 executors held), conditional deploy, linter
-- [ ] Part B: a commit started a build by itself; you know why the bell needs a token
+- [ ] Part B: a commit started a build by itself; you know why `notifyCommit` needs a token
 - [ ] Part C: `FAILED` then `FIXED` messages with working links
 - [ ] Part D: a pinned shared library, a new tag, and the unknown-version error
 - [ ] Practice Jenkins and emulator removed (or the server stopped)
@@ -378,7 +378,7 @@ Setup we used, and a safe way to do it. A temporary **public** repository, the p
 - **Do not put the whole Jenkins on the tunnel.** Anyone who can reach the login page can try passwords. We put a tiny nginx in front that forwards only `POST /github-webhook/` and answers `404` to everything else (`GET /` and `/login` gave `404`, `POST /script` gave `404`, a `GET` of the webhook path gave `403`), kept Jenkins itself on `127.0.0.1`, and used a random admin password. The tunnel and the repository were removed afterwards (the public address then answered `530`).
 - **The ping:** adding the webhook sent a `ping`; GitHub's Recent Deliveries showed `200`.
 - **A push starts a build by itself:** from the `git push` to build #1 starting took **about 11 seconds**. The build page said `Started by GitHub push by <your login>` (cause class `GitHubPushCause`), the log began with `Cloning the remote Git repository` and checked out the pushed commit. A second push, and the merge of a pull request later, rang the bell again: **six push deliveries, all `200`, three builds.**
-- **Trap:** without the **GitHub** plugin the path `/github-webhook/` does not exist (Session 17's plugin list only has Git). The `Git` plugin's own bell is `/git/notifyCommit` (Part B2).
+- **Trap:** without the **GitHub** plugin the path `/github-webhook/` does not exist (Session 17's plugin list only has Git). The `Git` plugin's own trigger URL is `/git/notifyCommit` (Part B2).
 - A Jenkins API call that creates a job needs the **crumb from the same session cookie** (`curl -c cookiejar` then `-b cookiejar`), or you get `403`.
 - **Not run:** a webhook **secret**, a private repository. (Jenkins sending the build status back to GitHub, both automatically through `github-branch-source` and with the `githubNotify` step from the `pipeline-githubnotify-step` plugin, **was** tested for real; see the Session 31 guide.)
 

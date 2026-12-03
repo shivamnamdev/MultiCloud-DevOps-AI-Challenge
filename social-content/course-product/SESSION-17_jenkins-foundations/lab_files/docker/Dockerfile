@@ -1,4 +1,4 @@
-# Practice foreman: Jenkins LTS (Java 21) with Maven and Git, plus the plugins this session uses.
+# Practice Jenkins: Jenkins LTS (Java 21) with Maven and Git, plus the plugins this session uses.
 FROM jenkins/jenkins:lts-jdk21
 USER root
 RUN apt-get update && apt-get install -y --no-install-recommends maven git \

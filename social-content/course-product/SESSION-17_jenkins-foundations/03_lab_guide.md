@@ -32,7 +32,7 @@ lab_files/
 | A failing job is readable | a job that ends with `exit 1` | red, log ends `Finished: FAILURE`; read from the bottom upward |
 | The real project builds | build `booking-service` from Git | `Tests run: 2, Failures: 0`, `BUILD SUCCESS`, the jar `booking-service-1.0.0.jar` archived |
 | A broken test turns it red | commit a failing test, build | red build; `git revert` makes it green again |
-| The conveyor is in the vault | a pipeline from the `Jenkinsfile` | Stage View shows `Checkout SCM`, `Build`, `Test`, `Package` green, with timings |
+| The pipeline is in the repository | a pipeline from the `Jenkinsfile` | Stage View shows `Checkout SCM`, `Build`, `Test`, `Package` green, with timings |
 
 The handover note is at the end, before the final cleanup.
 
@@ -40,9 +40,9 @@ The handover note is at the end, before the final cleanup.
 
 ## The picture
 
-![Diagram: Jenkins, a job, a build and its log, how to read a red build, and the step from a freestyle job to a Jenkinsfile](diagrams/jenkins-first-conveyor.png)
+![Diagram: Jenkins, a job, a build and its log, how to read a red build, and the step from a freestyle job to a Jenkinsfile](diagrams/jenkins-first-pipeline.png)
 
-The first jobs and how to read them, then the same conveyor written as a Jenkinsfile in the repository. The editable source is `diagrams/jenkins-first-conveyor.svg` (open it in a browser).
+The first jobs and how to read them, then the same steps written as a Jenkinsfile in the repository. The editable source is `diagrams/jenkins-first-pipeline.svg` (open it in a browser).
 
 ---
 
@@ -77,7 +77,7 @@ Then install Jenkins by following the official Linux instructions at jenkins.io 
 
 ---
 
-## Part A: check that the foreman's office is ready (Episode 1)
+## Part A: check that the Jenkins controller is ready (Episode 1)
 
 **Goal:** confirm the tools and understand what runs where.
 
@@ -224,9 +224,9 @@ Expected: the build is green again with 2 tests passing. (Reverting rather than 
 
 ---
 
-## Part D: the conveyor written down as a Jenkinsfile (Episode 4)
+## Part D: the pipeline written down as a Jenkinsfile (Episode 4)
 
-**Goal:** move the instructions out of the web page and into the repository, so changes to the conveyor go through Git like any other change.
+**Goal:** move the instructions out of the web page and into the repository, so changes to the pipeline go through Git like any other change.
 
 Open `~/booking-service/Jenkinsfile`:
 
@@ -275,7 +275,7 @@ Finished: FAILURE
 
 ### Why the Jenkinsfile lives in the repository
 
-Edit the `Jenkinsfile` (for example, add `timestamps()` or change the timeout), commit, and build. The next run uses the new version, with no click in the Jenkins UI. Nobody can change the conveyor silently: the change is a commit with an author, a message and a place in the history. In real life you open a pull request for it (Session 16B).
+Edit the `Jenkinsfile` (for example, add `timestamps()` or change the timeout), commit, and build. The next run uses the new version, with no click in the Jenkins UI. Nobody can change the pipeline silently: the change is a commit with an author, a message and a place in the history. In real life you open a pull request for it (Session 16B).
 
 ### Cleanup (do not skip)
 

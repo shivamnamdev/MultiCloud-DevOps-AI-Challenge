@@ -237,8 +237,16 @@ Linux users versus IAM users now make sense: one is the **event team** inside a 
 | Build (Maven), artifact | Workshop tools that gather materials and fabricate the unit; the finished unit |
 | Tests | Quality inspection |
 | Jenkins | The workshop foreman running an automated conveyor |
+| Controller, job, build number, Console Output | The foreman's office; a job card; the run's number; its logbook page |
+| `jenkins` user, `JENKINS_HOME`, `secrets/` | The foreman as one of the event team's uniformed staff (one job, no login); the foreman's room; the key cabinet's master combination |
+| Maven, `pom.xml`, fingerprint | The workshop tools; the materials list kept with the blueprint; the stamp on the shelf saying which run made the unit |
 | Webhook | The vault rings the workshop bell when a new revision arrives |
 | Pipeline, stages, Jenkinsfile | The conveyor, its stations, and the conveyor instructions kept with the blueprint |
+| `parameters`, `options`, `parallel`, `input`, `post fixed` | A choice on the job card; the conveyor's rules; stations side by side; a gate that waits for one person's "yes" without holding a workbench; the "fixed now" note |
+| Shared library, version tag | The workshop **standard manual** and its editions (not "binder": journald's sealed binder is Session 5) |
+| Credentials, scope, masking | The foreman's key cabinet; who may open a drawer; a curtain over the exact words (not a lock) |
+| Multibranch pipeline, status check | One conveyor per draft or review request; the conveyor's light on the chief architect's review page |
+| Labels, executors, `stash` | The board on a workbench; how many orders it takes at once (its hands); a small potli passed between workbenches |
 | Plugins | Attachments the foreman can add |
 | Master / agent | The foreman assigns the work; workbenches do the heavy lifting |
 | CI / CD | Every revision is fabricated and inspected at once / delivered and set up in the halls without anyone carrying it |
@@ -310,7 +318,11 @@ How they sit together: Terraform books the halls and passages, Ansible sets up e
 | AI API (Gemini) | An outside expert on the phone, paid per question |
 | MLOps | A "smart recommendation" stall whose trained brain is packaged, shipped and re-trained like any stall |
 | GitHub Actions | A conveyor built into the vault itself |
-| DevSecOps (SonarQube, Trivy) | Inspection built into the conveyor: a blueprint inspector and an X-ray for finished stall designs |
+| Hosted / self-hosted runner, action pinned to a SHA | A fresh workbench handed out by the vault / your own workbench; a borrowed tool called by its serial number |
+| Cache, matrix, reusable workflow | A shelf of yesterday's materials keyed by the materials list; the same check on every combination; a shared conveyor sheet called by edition |
+| Secrets, environment approval, script injection | The vault's key cabinet; the production door that waits for a named "yes"; a review-request title read as an order |
+| OIDC to AWS | A fresh signed note from the vault shown at the landlord's badge desk (STS), which hands out a duty badge for a few minutes |
+| DevSecOps (SonarQube, Trivy) | Inspection built into the conveyor: a key check, a blueprint inspector (SAST), a supplier recall list (SCA), an X-ray for finished stall designs (image scan) and a master-plan check (IaC scan); the designer's own desk check is the `pre-commit` hook |
 
 ## Hotel services: what each stall carries
 

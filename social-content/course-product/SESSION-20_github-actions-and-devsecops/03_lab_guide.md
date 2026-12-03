@@ -43,7 +43,7 @@ lab_files/atithi-lab-iam-oidc-policy.json   lets a restricted lab user create Gi
 | A failing check blocks the merge | a failing test, then `gh pr merge` | status `BLOCKED`, merge refused even for the owner (`enforce_admins`) |
 | The cache works | run the workflow twice | `Cache hit` and `Cache restored successfully`; `test (3.12)` took 7 s |
 | Production needs a person | an environment with a required reviewer | the `deploy` job shows `waiting` until it is approved |
-| A secret is stopped locally | commit a fake AWS key | refused with `RuleID: aws-access-token`, the file and line, the secret shown as `REDACTED`; `--no-verify` skips it, so the conveyor must check too |
+| A secret is stopped locally | commit a fake AWS key | refused with `RuleID: aws-access-token`, the file and line, the secret shown as `REDACTED`; `--no-verify` skips it, so the pipeline must check too |
 | No stored key | sign in with OIDC | the workflow assumes an AWS role by identity token (tested on a real account, role limited to one branch) |
 
 The handover note is at the end, before the final cleanup.
@@ -52,7 +52,7 @@ The handover note is at the end, before the final cleanup.
 
 ## The picture
 
-![Diagram: a workflow with a required check and an approval, key-free deploy with OIDC, script injection, and inspection in the conveyor](diagrams/actions-gates-oidc.png)
+![Diagram: a workflow with a required check and an approval, key-free deploy with OIDC, script injection, and security checks in the pipeline](diagrams/actions-gates-oidc.png)
 
 The workflow with its gates, the key-free deploy, and the inspection steps. The editable source is `diagrams/actions-gates-oidc.svg` (open it in a browser).
 
@@ -72,7 +72,7 @@ gh repo create YOUR-NAME/atithi-actions-lab --public --source=. --push
 
 ---
 
-## Part A: the conveyor in the vault (Episode 1)
+## Part A: CI inside GitHub (Episode 1)
 
 ### A1. The first run
 
@@ -280,7 +280,7 @@ gh secret delete DEMO_TOKEN   --repo YOU/atithi-actions-lab
 
 ---
 
-## Part D: inspection in the conveyor (Episode 4)
+## Part D: security checks in the pipeline (Episode 4)
 
 ### D1. The `security` job
 
@@ -317,7 +317,7 @@ printf 'aws_access_key_id = %s\naws_secret_access_key = %s\n' "$FAKE" "$(LC_ALL=
 git add settings.py && git commit -m "add settings"
 ```
 
-Expected: the commit is **refused**, with `Finding:`, `RuleID: aws-access-token` (and `generic-api-key`), the **file and line**, and the secret shown as `REDACTED`. Then `git commit --no-verify` goes through: the hook can be skipped, which is why the conveyor (`security` as a required check) is the second gate. (Note: the older `gitleaks protect --staged` is now `gitleaks git --staged`.)
+Expected: the commit is **refused**, with `Finding:`, `RuleID: aws-access-token` (and `generic-api-key`), the **file and line**, and the secret shown as `REDACTED`. Then `git commit --no-verify` goes through: the hook can be skipped, which is why the pipeline (`security` as a required check) is the second gate. (Note: the older `gitleaks protect --staged` is now `gitleaks git --staged`.)
 
 ### D3. Not tested
 
@@ -337,11 +337,11 @@ CodeQL and SonarQube, `.trivyignore` with an expiry, and a Docker image scan (Se
 Ticket:        ATITHI-020 Checked changes, no leaked secrets
 Built:         a GitHub Actions workflow (matrix test, cache, scan), a branch rule with a required check, an environment with a reviewer, a Gitleaks hook, an AWS OIDC role
 Reach it:      the Actions tab of the repository; the pull request page shows the required checks
-Behaviour:     a failing check blocks the merge for everyone; the hook can be skipped on a laptop, the conveyor cannot
+Behaviour:     a failing check blocks the merge for everyone; the hook can be skipped on a laptop, the pipeline cannot
 Cost running:  free for a public repository; a private repository uses your plan minutes; the AWS provider and role are free
 Undo:          delete the AWS role and provider, the environment, the branch rule and the practice repository
 Known gaps:    self-hosted runners, GitLab CI (paper only), reusable workflows in a second repo, scheduled runs, CodeQL and SonarQube were not tested
-Next ticket:   ATITHI-021 the same truck everywhere (Session 21)
+Next ticket:   ATITHI-021 the same container everywhere (Session 21)
 ```
 
 ## Clean up (do not skip)

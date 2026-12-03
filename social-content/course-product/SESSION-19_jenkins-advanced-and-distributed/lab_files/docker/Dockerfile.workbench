@@ -1,4 +1,4 @@
-# A "workbench": a second building that Jenkins reaches over SSH. Java, Git and Maven are installed; nothing else.
+# A Jenkins agent (service name "workbench"): a second machine that Jenkins reaches over SSH. Java, Git and Maven are installed; nothing else.
 FROM eclipse-temurin:21-jre
 RUN apt-get update && apt-get install -y --no-install-recommends openssh-server git maven ca-certificates \
     && rm -rf /var/lib/apt/lists/* && mkdir -p /run/sshd

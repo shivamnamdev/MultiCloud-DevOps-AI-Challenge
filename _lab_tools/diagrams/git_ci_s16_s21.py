@@ -75,7 +75,7 @@ d.note(24, 714, "Not tested: required approvals, CODEOWNERS, merge queue, squash
 d.save(B + "SESSION-16B_github-and-team-workflows/diagrams/team-workflow.svg")
 
 # ---------- S17
-d = Diagram(1100, 600, "The foreman's first conveyors: Jenkins (Session 17)",
+d = Diagram(1100, 690, "Jenkins: the first jobs and the first pipeline (Session 17)",
             "A job runs steps and shows a log. The same conveyor, written as a Jenkinsfile, lives in the repository.")
 flow(d, 100, [("Jenkins", "2.580.2 LTS in Docker", "purple"), ("Job", "parameter, shell step", "blue"),
               ("Build", "red or green", "orange"), ("Console log", "read from the bottom", "green")], w=230, gap=44)
@@ -91,19 +91,21 @@ d.arrow([(816, 282), (846, 282)], "")
 d.note(596, 356, "Why in the repo: versioned and reviewed with the code.")
 d.note(596, 380, "Clean up the jobs you made.")
 d.card(24, 440, 520, 64, "Permission wall", "a job that may not do something fails loudly", "orange")
-d.note(24, 560, "Parts B to D ran on Jenkins 2.580.2 LTS in Docker. Jobs were made through the Jenkins command line with the", "#8a94a3")
-d.note(24, 580, "settings the browser forms would save; the web pages were not clicked through.", "#8a94a3")
-d.save(B + "SESSION-17_jenkins-foundations/diagrams/jenkins-first-conveyor.svg")
+story_key(d, 530, ["workshop and foreman -> Jenkins   ·   foreman's office -> controller   ·   workbench -> agent   ·   job card -> job   ·   fabricate, inspect -> build, test   ·   finished unit -> artifact",
+                   "workshop tools, materials list -> Maven, pom.xml   ·   conveyor, stations -> pipeline, stages   ·   conveyor instructions kept with the blueprint -> Jenkinsfile in the repo"])
+d.note(24, 640, "Parts B to D ran on Jenkins 2.580.2 LTS in Docker. Jobs were made through the Jenkins command line with the", "#8a94a3")
+d.note(24, 660, "settings the browser forms would save; the web pages were not clicked through.", "#8a94a3")
+d.save(B + "SESSION-17_jenkins-foundations/diagrams/jenkins-first-pipeline.svg")
 
 # ---------- S18
-d = Diagram(1100, 640, "A smarter conveyor: approval, bell, messages, shared binder (Session 18)",
-            "The pipeline pauses for a human without holding a worker, starts by itself, and shares one library.")
+d = Diagram(1100, 730, "A smarter pipeline: approval, trigger, messages, shared library (Session 18)",
+            "The pipeline pauses for a human without holding an executor, starts by itself, and shares one library.")
 d.zone(24, 80, 640, 200, "The pipeline", "blue")
 flow(d, 130, [("Build, test", "stages", "green"), ("Approval", "input inside timeout, no agent", "orange"), ("Deploy", "when ENV is staging", "purple")], x0=44, w=180, gap=28, h=80)
 d.note(44, 250, "ENV = dev skips Approval and Deploy. staging pauses with 0 busy executors.")
-d.zone(24, 310, 640, 170, "The bell, not the finger", "purple")
-d.card(44, 350, 180, 64, "Git push", "a new revision", "gray")
-d.card(252, 350, 180, 64, "Jenkins", "polls on the bell", "purple")
+d.zone(24, 310, 640, 170, "A trigger, not a button", "purple")
+d.card(44, 350, 180, 64, "Git push", "a new commit", "gray")
+d.card(252, 350, 180, 64, "Jenkins", "polls when notified", "purple")
 d.card(460, 350, 180, 64, "Build", "runs the pipeline", "green")
 d.arrow([(224, 382), (252, 382)], ""); d.arrow([(432, 382), (460, 382)], "")
 d.note(44, 450, "A normal Jenkins answers 401 without a token. Our practice setup skipped it.")
@@ -116,20 +118,22 @@ d.card(716, 260, 340, 64, "Shared library ci-lib", "pinned: @v1.0, @v1.1", "oran
 d.note(716, 350, "@v1.0 keeps the old message format.")
 d.note(716, 376, "@v1.1 shows the new one.")
 d.note(716, 402, "@v9.9 fails: that version does not exist.")
-d.note(24, 520, "Practice shortcuts (never on a real server): no setup wizard, a folder path as the repository URL, a bell without a token.", "#a52a27")
-d.note(24, 560, "Ran on Jenkins 2.580.2 LTS in Docker with a local AWS emulator. Jobs were made through the command line; the browser pages and the", "#8a94a3")
-d.note(24, 580, "approval button were not clicked (we used the same URL the button calls).", "#8a94a3")
-d.save(B + "SESSION-18_jenkins-pipelines-and-plugins/diagrams/pipeline-bell-library.svg")
+story_key(d, 500, ["workshop bell -> webhook (here the Git plugin's notifyCommit)   ·   \"yes\" gate -> input   ·   stations side by side -> parallel   ·   \"fixed now\" note -> post fixed",
+                   "attachments -> plugins   ·   announcement board, duty badge -> SNS topic, IAM role   ·   workshop standard manual and its editions -> shared library, version tags"])
+d.note(24, 610, "Practice shortcuts (never on a real server): no setup wizard, a folder path as the repository URL, notifyCommit without a token.", "#a52a27")
+d.note(24, 650, "Ran on Jenkins 2.580.2 LTS in Docker with a local AWS emulator. Jobs were made through the command line; the browser pages and the", "#8a94a3")
+d.note(24, 670, "approval button were not clicked (we used the same URL the button calls).", "#8a94a3")
+d.save(B + "SESSION-18_jenkins-pipelines-and-plugins/diagrams/pipeline-webhook-library.svg")
 
 # ---------- S19
-d = Diagram(1100, 660, "Many branches, one key cabinet, and a backup you restore (Session 19)",
-            "Jenkins that survives: a conveyor per branch, secrets handled with care, a backup proven by restoring it.")
-d.zone(24, 80, 520, 220, "One conveyor per branch", "blue")
+d = Diagram(1100, 750, "Many branches, safe credentials, and a backup you restore (Session 19)",
+            "Jenkins that survives: a pipeline per branch, secrets handled with care, a backup proven by restoring it.")
+d.zone(24, 80, 520, 220, "One pipeline per branch", "blue")
 d.card(44, 120, 220, 64, "Multibranch Pipeline", "scans the repository", "blue")
 d.card(294, 120, 230, 64, "A job per branch", "delete a branch: job goes", "green")
 d.arrow([(264, 152), (294, 152)], "")
 d.note(44, 220, "Pull requests and fork warnings: GitHub only, not tested.")
-d.zone(576, 80, 500, 220, "The key cabinet", "red")
+d.zone(576, 80, 500, 220, "Credentials", "red")
 d.note(596, 126, "A secret is masked when printed exactly:")
 d.note(596, 152, "plain and base64 show ****.")
 d.note(596, 178, "Reversed or spaced text is readable.")
@@ -141,17 +145,19 @@ d.card(304, 370, 220, 64, "Restore test", "into a fresh Jenkins", "purple")
 d.arrow([(274, 402), (304, 402)], "")
 d.note(44, 470, "Inside: secrets/master.key, credentials.xml, jobs/.")
 d.note(44, 496, "A backup without secrets/ cannot read the credentials.")
-d.zone(576, 330, 500, 220, "A workbench over SSH", "purple")
-d.card(596, 370, 200, 64, "Credential", "the workbench's key", "orange")
+d.zone(576, 330, 500, 220, "An agent over SSH", "purple")
+d.card(596, 370, 200, 64, "Credential", "the agent's SSH key", "orange")
 d.card(826, 370, 230, 64, "Agent node", "a container over SSH", "purple")
 d.arrow([(796, 402), (826, 402)], "")
 d.note(596, 470, "The build runs on the node, not on the controller.")
-d.note(24, 590, "Ran on Jenkins 2.580.2 LTS in Docker with a local S3 emulator and a container as the workbench. Jobs, credentials and the", "#8a94a3")
-d.note(24, 610, "node were made through the command line; the browser pages were not clicked through.", "#8a94a3")
+story_key(d, 570, ["one conveyor per draft -> multibranch pipeline   ·   key cabinet, its curtain -> credentials, masking   ·   foreman's room -> JENKINS_HOME   ·   master combination -> secrets/",
+                   "packed box in the warehouse -> tar backup in S3   ·   second hall -> restore test   ·   workbench, its board -> agent, label   ·   back passages -> private subnet"])
+d.note(24, 680, "Ran on Jenkins 2.580.2 LTS in Docker with a local S3 emulator and a container as the agent. Jobs, credentials and the", "#8a94a3")
+d.note(24, 700, "node were made through the command line; the browser pages were not clicked through.", "#8a94a3")
 d.save(B + "SESSION-19_jenkins-advanced-and-distributed/diagrams/branches-secrets-backup.svg")
 
 # ---------- S20
-d = Diagram(1100, 680, "The conveyor in the vault: GitHub Actions (Session 20)",
+d = Diagram(1100, 770, "CI inside GitHub: GitHub Actions (Session 20)",
             "The workflow runs on GitHub's machines. Gate it, secure it, and deploy without a stored key.")
 flow(d, 90, [("Push or PR", "starts the workflow", "gray"), ("Test (matrix)", "cache hit on 2nd run", "blue"),
              ("Required check", "main will not merge red", "red"), ("Approval", "environment reviewers", "orange"),
@@ -167,12 +173,14 @@ d.zone(576, 200, 500, 210, "Script injection", "red")
 d.note(596, 250, "A pull request title becomes a command")
 d.note(596, 276, "if you paste it into run: directly.")
 d.note(596, 310, "Pass it through an environment variable.")
-d.zone(24, 440, 1052, 130, "Inspection in the conveyor", "green")
+d.zone(24, 440, 1052, 130, "Security checks in the pipeline", "green")
 d.card(44, 480, 330, 64, "Pre-commit hook", "refuses a secret, shows file and line", "green")
 d.card(404, 480, 330, 64, "security job", "the gate that cannot be skipped", "red")
 d.card(764, 480, 292, 64, "--no-verify", "skips the hook, not the job", "orange")
-d.note(24, 600, "Run for real on GitHub: a free account, a public practice repo, hosted runners, and a real AWS account for OIDC. Never print secrets in a public repo.", "#8a94a3")
-d.note(24, 622, "Not tested: self-hosted runners, GitLab CI, reusable workflow in another repo, schedule, pull_request_target, CodeQL, SonarQube, OIDC by environment.", "#8a94a3")
+story_key(d, 590, ["conveyor inside the vault -> GitHub Actions   ·   fresh workbench from the vault -> hosted runner   ·   vault's key cabinet -> secrets   ·   production door -> environment",
+                   "fresh signed note, badge desk -> OIDC token, AWS STS   ·   designer's desk check -> pre-commit hook   ·   blueprint inspector, stall-design X-ray -> SAST, image scan"])
+d.note(24, 700, "Run for real on GitHub: a free account, a public practice repo, hosted runners, and a real AWS account for OIDC. Never print secrets in a public repo.", "#8a94a3")
+d.note(24, 722, "Not tested: self-hosted runners, GitLab CI, reusable workflow in another repo, schedule, pull_request_target, CodeQL, SonarQube, OIDC by environment.", "#8a94a3")
 d.save(B + "SESSION-20_github-actions-and-devsecops/diagrams/actions-gates-oidc.svg")
 
 # ---------- S21

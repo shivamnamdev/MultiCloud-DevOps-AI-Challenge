@@ -715,3 +715,13 @@
 - `ANALOGY_STORY.md` Git table: revision book, commit hash and author, log/diff/blame/show, objects, remote and `origin`, push/fetch/pull/clone, correction entry. Session map rows and roll-out status updated.
 - Re-timed: S16 40.8 min, S16B 38.7 min. Teleprompter text re-extracted for both; videos not rebuilt.
 - Next: Jenkins part (Sessions 17 to 20): remove "building", "truck", "campus", "wing"; fix "parchi" used for things other than a script.
+
+## 2026-12-03: version 2 story rolled out to the Jenkins part (Sessions 17 to 20)
+- `02_script.md` rewritten for Sessions 17, 18, 19 and 20 (v1 backups kept outside the repo): a story-only scene and an "Ab asli naam" decoder at the start of every episode, real names only in teaching and lab scenes, "Kahaani mein agla kadam" bridges, and a "Kahaani se asli naam" table in each handout.
+- Version 1 words removed: building (now EC2 instance or server), truck (container image), campus and private wing (VPC, private subnet), door guard and dispatch desk in teaching text (security group, NAT gateway), "parchi" for anything that is not a script.
+- New story words: job card, foreman's office and room (controller, `JENKINS_HOME`), workshop tools and materials list (Maven, `pom.xml`), "yes" gate (`input`), workshop bell (webhook), **standard manual** for the shared library ("binder" is journald's sealed binder from Session 5), key cabinet and its curtain (credentials, masking), cabinet's master combination (`secrets/`), workbench board and hands (label, executors), small potli (`stash`), conveyor inside the vault (GitHub Actions), fresh signed note at the badge desk (OIDC, STS), supplier recall list (SCA), stall-design X-ray (Trivy). "Machine" is not used in story scenes (Session 18's Docker part uses "press").
+- Accuracy kept: the Jenkins backup in S3 is told as a box in the warehouse (an S3 object), the webhook is Session 18 (not 17), the `jenkins` user is the event team's uniformed staff (a system user).
+- Lab guides: prose and code comments only. Tested names kept: the practice Jenkins system message "Atithi practice foreman", the Session 18 job `bell`, the Session 19 agent container, hostname and job `workbench` (the guide now says these are kept tested names). Dockerfile comments updated; no command changed.
+- Diagrams: all four redrawn with real names and a story key; two renamed (`jenkins-first-pipeline`, `pipeline-webhook-library`), old files moved with git.
+- Re-timed: S17 43.6, S18 41.2, S19 47.8, S20 47.4 minutes. Teleprompter text re-extracted; videos not rebuilt.
+- Still open: Session 21 onward (Docker module) uses v1 words (truck, courtyard); the S21 diagram in `git_ci_s16_s21.py` still says "Docker truck".
