@@ -735,3 +735,12 @@
 - Diagrams: S21 to S26 redrawn with real names and a story key; `dockerfile-image-depot` renamed `dockerfile-image-registry`. The S26 clip source and Hinglish captions are updated, the clip is not re-rendered. Also fixed a leftover "conveyor" in the S17 diagram subtitle.
 - Re-timed: S21 47.4, S22 44.2, S23 49.9, S24 50.5, S25 49.2, S26 48.4 minutes. Teleprompter text re-extracted; videos not rebuilt.
 - Still open: Sessions 27 onward (Terraform, Ansible, Azure, capstone, AI) still use v1 words; S27 and S29 diagrams in `k8s_iac_s22_s33.py` still say campus and building; the S31B Argo CD "site supervisor" clashes with systemd's shift supervisor.
+
+## 2026-12-03: version 2 story rolled out to the Terraform and Ansible module (Sessions 27 to 29)
+- `02_script.md` rewritten for Sessions 27, 28 and 29 (v1 backups kept outside the repo): a story-only scene and an "Ab asli naam" decoder at the start of every episode, real names only in teaching and lab scenes, "Kahaani mein agla kadam" bridges, and a "Kahaani se asli naam" table in each handout.
+- Version 1 words removed: building, campus as the network, wing, tower, furnish, records office and marshal in teaching text.
+- Clashes fixed in `ANALOGY_STORY.md`: Terraform state is the **as-built map** ("register" is `/etc/passwd`, S4; "record" is etcd); a provider is the landlord's **authorised builder** ("contractor" is a fork, S16B); a module is a **standard chapter** of the plan ("design" is a container image); an Ansible role is a **checklist pack** ("binder" is journald, S5); Ansible Vault is a **locked pouch** ("vault" is GitHub); a Jinja2 template is a **blank form** (filled-in forms stay JSON/YAML, S7).
+- Lab guides: prose and comments only. Tested names kept: the S27 lab folder `campus/` and its tags, the S28 rename target `aws_vpc.campus`. Play names in the S29 playbooks changed from "Furnish the web buildings" to "Configure the web servers" (and the database play), with the guide updated to match; no task changed. Variable descriptions in S27 and S28 `.tf` files updated.
+- Diagrams: S27 to S29 redrawn with real names and a story key; `ansible-crew` renamed `ansible-fleet`.
+- Re-timed: S27 44.2, S28 44.8, S29 48.4 minutes. Teleprompter text re-extracted; videos not rebuilt.
+- Still open: Sessions 30 onward (Azure, GitOps, capstone, AI, career) still use v1 words; Session 31 says "campus main gate"; the S31B "site supervisor" clashes with systemd's shift supervisor.

@@ -3,7 +3,7 @@
 Companion to `02_script.md`. The script teaches the ideas; this guide is the hands-on sheet to keep next to your terminal. Commands and outputs below come from real runs (Terraform 1.17.2, AWS provider 6.73, local provider 2.9.1). Your IDs, IPs and timings will differ.
 
 > **Update, tested on real AWS (ap-south-1, Terraform 1.17.2 in Docker with `~/.aws` mounted read-only, provider 6.73).** Parts B to D ran for real, with `region = "ap-south-1"` and a key pair in `terraform.tfvars`:
-> - **Part B:** `Plan: 10 to add`, then `Apply complete! Resources: 10 added` in **about 26 seconds** (the building took 12 s). `subnet_cidr = "10.0.1.0/24"`, the second plan said `No changes`, the size rule `Use t3.micro, t3.small or t3.medium.` stopped `m5.24xlarge`, and **SSH to the real public IP worked** (`connected to ip-10-0-1-79`).
+> - **Part B:** `Plan: 10 to add`, then `Apply complete! Resources: 10 added` in **about 26 seconds** (the server took 12 s). `subnet_cidr = "10.0.1.0/24"`, the second plan said `No changes`, the size rule `Use t3.micro, t3.small or t3.medium.` stopped `m5.24xlarge`, and **SSH to the real public IP worked** (`connected to ip-10-0-1-79`).
 > - **Part C:** `terraform state list` showed 11 entries. A tag changed outside Terraform (`aws ec2 create-tags`) showed as `~ "Owner" = "someone-else" -> "atithi"` and one apply put it back. The rename plan was `1 to add, 1 to destroy`; with the `moved` block it was `has moved to` and **0 changes, and the state kept the same instance id**.
 > - **Part D:** `terraform destroy` removed all 10 in **about 35 seconds**; the instance and the internet gateway were the slowest (30 s and 16 s, destroyed side by side). `terraform state list` printed nothing, and no tagged VPC or instance was left.
 > - Add `default_tags { tags = { Project = "..." } }` to the provider, as we did, so a cleanup script can always find what Terraform made.
@@ -11,7 +11,7 @@ Companion to `02_script.md`. The script teaches the ideas; this guide is the han
 | | |
 |---|---|
 | **Time** | Part A 15 min, Part B 30 min, Part C 30 min, Part D 20 min |
-| **Cost** | Part A is free. Parts B to D can run on a **free local AWS emulator** (no account, no cost) or on **real AWS**, where one `t3.micro` building costs a few cents per hour, if your account is outside the free tier. Always run the destroy at the end. |
+| **Cost** | Part A is free. Parts B to D can run on a **free local AWS emulator** (no account, no cost) or on **real AWS**, where one `t3.micro` server costs a few cents per hour, if your account is outside the free tier. Always run the destroy at the end. |
 | **Skill check** | You can read the plan symbols from the script (`+ - ~ -/+`) and you did Session 14 (VPC, subnet, gateway, route table). |
 
 Starter files are in `lab_files/` next to this guide:
@@ -22,9 +22,9 @@ lab_files/
   emulator/      provider.tf        <- swap this in for practice without an AWS account
 ```
 
-## Ticket ATITHI-027: build the campus from a document
+## Ticket ATITHI-027: build the infrastructure from code
 
-**Client asks (Mrs. Mehta):** "Pichhli baar kisi ne haath se kuch banaya aur ab koi nahi jaanta kaise. Agar kal poora campus dobara banana pade to ek hi din mein ho jaye, bilkul waisa hi."
+**Client asks (Mrs. Mehta):** "Pichhli baar kisi ne haath se kuch banaya aur ab koi nahi jaanta kaise. Agar kal poora setup dobara banana pade to ek hi din mein ho jaye, bilkul waisa hi."
 
 **Constraints:** region `ap-south-1`; instance type `t3.micro`, `t3.small` or `t3.medium` only; tag everything with `Project`; destroy at the end. You can practise on a free local emulator, or on real AWS (a few cents per hour).
 
@@ -109,7 +109,7 @@ cat hello.txt          # Hello, Atithi
 ls                     # hello.txt  main.tf  terraform.tfstate  .terraform ...
 ```
 
-Expected: `Apply complete! Resources: 1 added, 0 changed, 0 destroyed.` Notice the new file `terraform.tfstate`. That is the register of what Terraform built.
+Expected: `Apply complete! Resources: 1 added, 0 changed, 0 destroyed.` Notice the new file `terraform.tfstate`. That is the state of what Terraform built.
 
 ### Deliberate break 1: change the content
 
@@ -124,7 +124,7 @@ rm hello.txt
 terraform plan
 ```
 
-Expected: `# local_file.hello will be created` and `Plan: 1 to add, 0 to change, 0 to destroy.` Terraform compared the register with reality and found the file missing. Run `terraform apply` to bring it back.
+Expected: `# local_file.hello will be created` and `Plan: 1 to add, 0 to change, 0 to destroy.` Terraform compared the state with reality and found the file missing. Run `terraform apply` to bring it back.
 
 ### Cleanup
 
@@ -143,9 +143,9 @@ Expected: `Destroy complete! Resources: 1 destroyed.` and `hello.txt` is gone.
 
 ---
 
-## Part B: the campus in code (Episodes 2 and 4)
+## Part B: the network in code (the lab folder is `campus/`, a tested name) (Episodes 2 and 4)
 
-**Goal:** build the Session 14 public wing from a master plan: a VPC, a subnet cut with `cidrsubnet`, an internet gateway, a route table, a door guard (security group) and a building. Ten resources, one `apply`.
+**Goal:** build the Session 14 public subnet from code: a VPC, a subnet cut with `cidrsubnet`, an internet gateway, a route table, a security group and a server. Ten resources, one `apply`.
 
 Note on the count: the script says to expect "seven to ten resources". We got **10**, because the AWS provider (6.x) models each security-group rule as its own resource: seven main resources plus the SSH rule plus two web rules.
 
@@ -165,7 +165,7 @@ docker run -d --name floci -p 4566:4566 floci/floci:latest
 cp emulator/provider.tf campus/provider.tf     # run from lab_files/; replaces the real provider block
 ```
 
-The emulator is good enough for every command in this guide, but it is not real AWS. For example, the building has no real public IP (`public_ip = ""`), so you cannot SSH to it. Switch to real AWS for the final check if you want to see it.
+The emulator is good enough for every command in this guide, but it is not real AWS. For example, the server has no real public IP (`public_ip = ""`), so you cannot SSH to it. Switch to real AWS for the final check if you want to see it.
 
 ### Build
 
@@ -214,7 +214,7 @@ terraform plan
 
 Expected: `Apply complete! Resources: 10 added, 0 changed, 0 destroyed.`, `subnet_cidr = "10.0.1.0/24"` (that is `cidrsubnet("10.0.0.0/16", 8, 1)`), and the second `plan` says `Terraform has compared your real infrastructure against your configuration and found no differences`. On real AWS `public_ip` shows an address too; with a `key_name` set (an existing key pair, optional) you can `ssh ubuntu@<public_ip>`.
 
-### Deliberate break: bad building size
+### Deliberate break: bad server size
 
 Run `terraform plan -var instance_type=m5.24xlarge`.
 
@@ -228,7 +228,7 @@ Expected: the `validation` message `Use t3.micro, t3.small or t3.medium.` and no
 
 ---
 
-## Part C: the register, drift, rename (Episode 3)
+## Part C: state, drift, rename (Episode 3)
 
 **Goal:** read the state, see drift, and rename a resource without destroying it. Keep the Part B resources running.
 
@@ -237,11 +237,11 @@ terraform state list
 terraform state show aws_instance.web
 ```
 
-Expected: eleven entries (ten resources plus `data.aws_ami.ubuntu`), then the building's recorded attributes: ID, AMI, IP and more. Read the state, never edit it by hand. A password variable would also appear here in plain text, which is why state is never committed.
+Expected: eleven entries (ten resources plus `data.aws_ami.ubuntu`), then the server's recorded attributes: ID, AMI, IP and more. Read the state, never edit it by hand. A password variable would also appear here in plain text, which is why state is never committed.
 
 ### Deliberate break 1: drift
 
-Change the building's `Owner` tag outside Terraform. On real AWS use the console (EC2, select the instance, Tags, edit). On the emulator:
+Change the server's `Owner` tag outside Terraform. On real AWS use the console (EC2, select the instance, Tags, edit). On the emulator:
 
 ```bash
 ID=$(terraform state show aws_instance.web | awk '/^ +id +=/{gsub(/"/,"",$3);print $3}')
@@ -280,7 +280,7 @@ Expected:
 Plan: 1 to add, 0 to change, 1 to destroy.
 ```
 
-A new name looks like a new building: Terraform wants to destroy the old one and create another. Do not apply.
+A new name looks like a new server: Terraform wants to destroy the old one and create another. Do not apply.
 
 ### Fix: a `moved` block
 
@@ -297,9 +297,9 @@ moved {
 terraform plan
 ```
 
-Expected: `# aws_instance.web has moved to aws_instance.app` and `Plan: 0 to add, 0 to change, 0 to destroy.` Run `terraform apply` once so the register learns the new name.
+Expected: `# aws_instance.web has moved to aws_instance.app` and `Plan: 0 to add, 0 to change, 0 to destroy.` Run `terraform apply` once so the state learns the new name.
 
-### Protect the register
+### Protect the state file
 
 `campus/.gitignore` already contains:
 
@@ -336,7 +336,7 @@ Without Graphviz `terraform graph` still prints the picture as text (it starts w
 terraform destroy
 ```
 
-Type `yes`. Expected, in this order (shortened): the route table association and the three security-group rules go first, then the building, then the route table and gateway, then the door guard and subnet, and the VPC last:
+Type `yes`. Expected, in this order (shortened): the route table association and the three security-group rules go first, then the server, then the route table and gateway, then the security group and subnet, and the VPC last:
 
 ```
 aws_route_table_association.public: Destruction complete
@@ -371,14 +371,14 @@ terraform state list        # expect no output
 ### Handover note for ATITHI-027
 
 ```
-Ticket:        ATITHI-027 Campus from a document
+Ticket:        ATITHI-027 Infrastructure from code
 Built:         10 resources in ap-south-1: VPC, subnet, internet gateway, route table and association, security group, one t3 server
 Reach it:      SSH to the output public IP, from your own IP only
-Behaviour:     terraform plan shows the change before it happens; the state file (the register) records what exists
+Behaviour:     terraform plan shows the change before it happens; the state file records what exists
 Cost running:  one small server, a few cents per hour; the other resources are free
 Undo:          terraform destroy (about 35 seconds); then check that no tagged VPC or instance is left
-Known gaps:    the register is a local file (Session 28 moves it to S3 with a lock); one design, not yet a reusable module; no CI check
-Next ticket:   ATITHI-028 two campuses from one standard design (Session 28)
+Known gaps:    the state is a local file (Session 28 moves it to S3 with a lock); one root configuration, not yet a reusable module; no CI check
+Next ticket:   ATITHI-028 two environments from one module (Session 28)
 ```
 
 ## Final checklist for Session 27
@@ -395,7 +395,7 @@ Next ticket:   ATITHI-028 two campuses from one standard design (Session 28)
 | `No value for required variable my_ip_cidr` | No default on purpose | Create `terraform.tfvars` or use `-var my_ip_cidr=...` |
 | `Error acquiring ...` or `credentials` errors on real AWS | Wrong profile or none | `aws sts get-caller-identity`, then `export AWS_PROFILE=...` |
 | `InvalidAMIID` or no AMI found | Region has no matching image | Check `var.region`, or search the AMI name in that region |
-| Plan wants to replace the building after a rename | Missing `moved` block | Add it before applying |
+| Plan wants to replace the server after a rename | Missing `moved` block | Add it before applying |
 | `Instance cannot be destroyed` | A `prevent_destroy` setting | Remove it deliberately, then retry |
 | `dot: command not found` after `terraform graph` | Graphviz not installed | Skip the PNG, the text graph is enough |
 

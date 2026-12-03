@@ -1,4 +1,4 @@
-# A tiny "building": Ubuntu with systemd and an SSH door. For practice only.
+# A tiny practice server: Ubuntu with systemd and an SSH port. For practice only.
 FROM ubuntu:24.04
 ENV DEBIAN_FRONTEND=noninteractive
 RUN apt-get update && apt-get install -y --no-install-recommends \

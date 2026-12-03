@@ -1,4 +1,4 @@
-- name: Furnish the web buildings
+- name: Configure the web servers
   hosts: web
   become: true
   vars:

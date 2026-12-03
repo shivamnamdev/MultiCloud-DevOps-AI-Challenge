@@ -41,7 +41,7 @@ resource "aws_route_table_association" "public" {
   route_table_id = aws_route_table.public.id
 }
 
-# One NAT gateway for the whole campus. It bills by the hour, even when idle.
+# One NAT gateway for the whole VPC. It bills by the hour, even when idle.
 resource "aws_eip" "nat" {
   domain = "vpc"
   tags   = { Name = "${var.name}-nat" }

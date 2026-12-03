@@ -25,5 +25,5 @@ variable "multi_az" {
 variable "single_nat_gateway" {
   type        = bool
   default     = true
-  description = "One NAT gateway for the whole campus (cheaper, one point of failure)."
+  description = "One NAT gateway for the whole VPC (cheaper, one point of failure)."
 }

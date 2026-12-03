@@ -3,8 +3,8 @@
 Companion to `02_script.md`. The script teaches the ideas; this guide is the hands-on sheet to keep next to your terminal. Commands and outputs below come from real runs (Terraform 1.17.2, AWS provider 6.73, Trivy 0.76.2, actionlint, a local AWS emulator). Your IDs and timings will differ.
 
 > **Update, tested on real AWS (ap-south-1, Terraform 1.17.2 in Docker, AWS provider 6.73).** Everything below ran for real except the CI workflow on GitHub:
-> - **A. State in S3:** in `us-east-1` a `LocationConstraint` gives `InvalidLocationConstraint` (the gotcha, seen); elsewhere the bucket was created and `init -migrate-state` moved the register (714 bytes). **Two applies at once:** the second one failed with the exact error shown here (`StatusCode: 412 ... PreconditionFailed`, `Lock Info` with ID, `Who`, `Created`), a `terraform.tfstate.tflock` object (233 bytes) existed while the first ran and was gone after. `list-object-versions` showed four versions. Destroying and deleting every version, then the bucket, worked.
-> - **B. Modules:** 6 resources planned and applied, the `Invalid value for variable` message for `banana` and `10.20.0.0`, `Plan: 6 to add, 0 to change, 6 to destroy` after the rename, and `0 to change` with the `moved` block inside the module. **A staging range that overlaps dev (`10.10.0.0/16`) is accepted by the plan** (it shows 3 to add and 3 to destroy: the staging campus would be replaced), as the guide warns.
+> - **A. State in S3:** in `us-east-1` a `LocationConstraint` gives `InvalidLocationConstraint` (the gotcha, seen); elsewhere the bucket was created and `init -migrate-state` moved the stateister (714 bytes). **Two applies at once:** the second one failed with the exact error shown here (`StatusCode: 412 ... PreconditionFailed`, `Lock Info` with ID, `Who`, `Created`), a `terraform.tfstate.tflock` object (233 bytes) existed while the first ran and was gone after. `list-object-versions` showed four versions. Destroying and deleting every version, then the bucket, worked.
+> - **B. Modules:** 6 resources planned and applied, the `Invalid value for variable` message for `banana` and `10.20.0.0`, `Plan: 6 to add, 0 to change, 6 to destroy` after the rename, and `0 to change` with the `moved` block inside the module. **A staging range that overlaps dev (`10.10.0.0/16`) is accepted by the plan** (it shows 3 to add and 3 to destroy: the staging VPC would be replaced), as the guide warns.
 > - **C. A whole environment:** now built and destroyed for real, see Part C.
 > - Not tested: the CI workflow on GitHub, OIDC (see Session 20).
 
@@ -25,24 +25,24 @@ lab_files/
   emulator/       provider.tf        <- swap in for the emulator
 ```
 
-## Ticket ATITHI-028: two campuses from one standard design, checked by a robot
+## Ticket ATITHI-028: two environments from one module, checked by CI
 
-**Client asks (Mrs. Mehta):** "Dev aur staging ek jaise hone chahiye, aur koi ek galti se poora campus na bigaad de."
+**Client asks (Mrs. Mehta):** "Dev aur staging ek jaise hone chahiye, aur koi ek galti se poora setup na bigaad de."
 
-**Constraints:** region `ap-south-1`; the state register in an S3 bucket with a lock; do not add a NAT gateway, load balancer or database to Part C unless you accept hourly charges; clean up at the end.
+**Constraints:** region `ap-south-1`; the state in an S3 bucket with a lock; do not add a NAT gateway, load balancer or database to Part C unless you accept hourly charges; clean up at the end.
 
-**Deliver:** a shared register in S3, a reusable network module used for two environments, a whole dev environment composed from modules, and a pull-request check that rejects open SSH.
+**Deliver:** shared state in S3, a reusable network module used for two environments, a whole dev environment composed from modules, and a pull-request check that rejects open SSH.
 
 **Done when** (what we saw):
 
 | Check | How | Expected |
 |---|---|---|
-| The register is shared and locked | two applies at once | the second fails with `StatusCode: 412 ... PreconditionFailed` and `Lock Info` (ID, Who, Created) |
-| The register is backed up | list the object versions | older versions are kept |
+| The state is shared and locked | two applies at once | the second fails with `StatusCode: 412 ... PreconditionFailed` and `Lock Info` (ID, Who, Created) |
+| The state is backed up | list the object versions | older versions are kept |
 | A bad input is stopped | `banana` as the environment name, or `10.20.0.0` as the range | `Invalid value for variable` |
 | A module rename is safe | rename inside the module, with a `moved` block | 0 to change |
 | A whole environment | `terraform plan` of `envs/dev` | `Plan: 29 to add, 0 to change, 0 to destroy.` |
-| It really works | apply, then `curl` the load balancer | the page `Atithi Hotels: Book Now`, served from a private building; no password in the state |
+| It really works | apply, then `curl` the load balancer | the page `Atithi Hotels: Book Now`, served from a private server; no password in the state |
 | Risky settings are caught | `trivy config --exit-code 1` | the bad folder exits 1, the good folder exits 0 |
 
 The handover note is at the end, before the final cleanup.
@@ -51,9 +51,9 @@ The handover note is at the end, before the final cleanup.
 
 ## The picture
 
-![Diagram: Terraform state in a locked S3 bucket, one module for two campuses, and a security scan in a pull request](diagrams/state-modules-check.png)
+![Diagram: Terraform state in a locked S3 bucket, one module for two environments, and a security scan in a pull request](diagrams/state-modules-check.png)
 
-A shared, locked register, one standard design, and the scan that blocks risky settings. The editable source is `diagrams/state-modules-check.svg` (open it in a browser).
+Shared, locked state, one module, and the scan that blocks risky settings. The editable source is `diagrams/state-modules-check.svg` (open it in a browser).
 
 ---
 
@@ -65,7 +65,7 @@ A shared, locked register, one standard design, and the scan that blocks risky s
 
 ---
 
-## Part A: the register in a warehouse, with a lock (Episode 1)
+## Part A: state in S3, with a lock (Episode 1)
 
 **Goal:** move Terraform's state from your laptop into a versioned, private S3 bucket, and watch a second `apply` get refused while the first is running.
 
@@ -97,7 +97,7 @@ ls
 
 Expected: `Apply complete! Resources: 1 added`, and a local `terraform.tfstate`. The resource is a harmless `terraform_data` with a 25-second `sleep`, so you have time to test the lock later.
 
-### A3. Move the register into the bucket
+### A3. Move the state into the bucket
 
 The backend block cannot use variables, so keep the bucket name in a separate file. Copy `backend.hcl.example` to `backend.hcl` and fill it in (emulator users: copy `backend.hcl.emulator` instead), then enable the backend:
 
@@ -112,7 +112,7 @@ Terraform asks whether to copy the existing state: answer `yes`. Expected: `Succ
 aws s3 ls s3://$BUCKET/network/
 ```
 
-Expected: one line, `terraform.tfstate` (about 700 bytes). The register now lives in the warehouse.
+Expected: one line, `terraform.tfstate` (about 700 bytes). The state now lives in S3.
 
 ### A4. Deliberate break: two applies at once
 
@@ -151,14 +151,14 @@ Read the `Who` and `Created` lines: they tell you who is applying and since when
 
 If a lock is ever stuck after a crashed run, `terraform force-unlock LOCK_ID` removes it. Use it only when you are sure nobody is applying.
 
-### A5. The warehouse remembers: versions and a backup
+### A5. S3 remembers: versions and a backup
 
 ```bash
 aws s3api list-object-versions --bucket $BUCKET --prefix network/terraform.tfstate \
   --query 'Versions[].[VersionId,IsLatest,Size]' --output text
 ```
 
-Expected: several rows, one per save, newest marked `True`. That is your undo history for the register. A safe backup you can keep outside S3:
+Expected: several rows, one per save, newest marked `True`. That is your undo history for the state. A safe backup you can keep outside S3:
 
 ```bash
 terraform state pull > backup.json
@@ -192,7 +192,7 @@ Also delete `backup.json`, `backend.hcl`, and `backend.tf` if you will not conti
 
 ---
 
-## Part B: one standard design, two campuses (Episode 2)
+## Part B: one module, two environments (Episode 2)
 
 **Goal:** call one module twice (`dev` and `staging`), with different address ranges, and see that a rename inside the module needs a `moved` block.
 
@@ -224,7 +224,7 @@ Plan: 6 to add, 0 to change, 0 to destroy.
 terraform apply
 ```
 
-Expected: `dev_subnets` and `staging_subnets` outputs, two subnet IDs each. One module, two campuses. We deliberately left out the NAT gateway because it bills by the hour.
+Expected: `dev_subnets` and `staging_subnets` outputs, two subnet IDs each. One module, two environments. We deliberately left out the NAT gateway because it bills by the hour.
 
 ### Deliberate break 1: a bad CIDR
 
@@ -270,7 +270,7 @@ terraform destroy         # expect: Destroy complete! Resources: 6 destroyed.
 
 ### Check yourself
 
-- [ ] One module produced two campuses with different CIDRs.
+- [ ] One module produced two VPCs with different CIDRs.
 - [ ] You saw the validation message, and you know what it cannot catch.
 - [ ] You saw `6 to destroy` without `moved` and `0 to change` with it.
 
@@ -280,7 +280,7 @@ terraform destroy         # expect: Destroy complete! Resources: 6 destroyed.
 
 **Goal:** compose an environment from modules, feed it sizes from `terraform.tfvars`, and learn to read the plan before spending anything.
 
-**Tested for real (ap-south-1, one dev environment, built and destroyed the same day).** `lab_files/envs/dev/` calls four modules: `network` (a campus with two public and two private wings, an internet gateway and **one NAT gateway**), `alb` (load balancer, target group, listener, its own security group), `compute` (a launch template and an Auto Scaling group in the private wings, port 80 open **only from the load balancer's group**) and `database` (PostgreSQL `db.t4g.micro`, private, encrypted, `manage_master_user_password = true`, port 5432 open only from the app's group). The smallest sizes are in `terraform.tfvars.example`.
+**Tested for real (ap-south-1, one dev environment, built and destroyed the same day).** `lab_files/envs/dev/` calls four modules: `network` (a VPC with two public and two private subgs, an internet gateway and **one NAT gateway**), `alb` (load balancer, target group, listener, its own security group), `compute` (a launch template and an Auto Scaling group in the private subnets, port 80 open **only from the load balancer's group**) and `database` (PostgreSQL `db.t4g.micro`, private, encrypted, `manage_master_user_password = true`, port 5432 open only from the app's group). The smallest sizes are in `terraform.tfvars.example`.
 
 ```bash
 cd lab_files/envs/dev
@@ -300,9 +300,9 @@ terraform plan                  # No changes
 terraform destroy               # about 6 minutes: the Auto Scaling group is the slowest
 ```
 
-What we saw: `Apply complete! Resources: 29 added`, the page `Atithi Hotels: Book Now ... Served by ip-10-30-...` from a **private** building through the load balancer on the first try (the building installs nginx through the NAT), a second plan with no changes, the database `available`, encrypted, not public, and **no password in the Terraform state** (it lives in Secrets Manager). `terraform destroy` removed all 29 and the cleanup script then found nothing left.
+What we saw: `Apply complete! Resources: 29 added`, the page `Atithi Hotels: Book Now ... Served by ip-10-30-...` from a **private** server through the load balancer on the first try (the server installs nginx through the NAT), a second plan with no changes, the database `available`, encrypted, not public, and **no password in the Terraform state** (it lives in Secrets Manager). `terraform destroy` removed all 29 and the cleanup script then found nothing left.
 
-Things to know before you run it: `deletion_protection = false` and `skip_final_snapshot = true` are **for practice only** (otherwise `destroy` stops, as in Session 13); the Auto Scaling group is capped at 2 instances because a new account allows only 5 vCPUs; and the load balancer needs two zones, so the campus has two.
+Things to know before you run it: `deletion_protection = false` and `skip_final_snapshot = true` are **for practice only** (otherwise `destroy` stops, as in Session 13); the Auto Scaling group is capped at 2 instances because a new account allows only 5 vCPUs; and the load balancer needs two zones, so the VPC spans two.
 
 ### Check yourself
 
@@ -312,7 +312,7 @@ Things to know before you run it: `deletion_protection = false` and `skip_final_
 
 ---
 
-## Part D: the master plan gets a CI check (Episode 4)
+## Part D: the Terraform code gets a CI check (Episode 4)
 
 **Goal:** make a pull request fail when it opens SSH to the world.
 
@@ -378,20 +378,20 @@ Optional, for real AWS: add a `plan` step that signs in with an OIDC role instea
 ### Handover note for ATITHI-028
 
 ```
-Ticket:        ATITHI-028 Standard design for two campuses
-Built:         an S3 bucket for the register (with versions and a lock file), a network module used twice, a dev environment of 29 resources, a Trivy check
+Ticket:        ATITHI-028 One module for two environments
+Built:         an S3 bucket for the state (with versions and a lock file), a network module used twice, a dev environment of 29 resources, a Trivy check
 Reach it:      through the load balancer address in terraform output; the database is private
 Behaviour:     one apply at a time (the lock); plans are read before apply; the state holds no database password (it is in Secrets Manager)
 Cost running:  Parts A and B: almost nothing. The full dev environment has a NAT gateway, a load balancer and a database, which bill hourly, so we built it for about 8 minutes and destroyed it in about 6
 Undo:          terraform destroy in each folder; delete the bucket last, with all versions; check for leftovers
 Known gaps:    the CI workflow on GitHub and keyless login (OIDC) were not tested; a staging range that overlaps dev is accepted by the plan, so check ranges by eye
-Next ticket:   ATITHI-029 set up every building the same way (Session 29)
+Next ticket:   ATITHI-029 configure every server the same way (Session 29)
 ```
 
 ## Final checklist for Session 28
 
 - [ ] Part A: state in a versioned bucket, lock error seen, bucket and versions cleaned up
-- [ ] Part B: two campuses from one module, bad CIDR rejected, rename fixed with `moved`
+- [ ] Part B: two environments from one module, bad CIDR rejected, rename fixed with `moved`
 - [ ] Part C: an environment plan read and counted (apply only if you accept the cost)
 - [ ] Part D: CI scan fails on open SSH and passes after the fix
 - [ ] No state files, `terraform.tfvars`, `backend.hcl` or `backup.json` in Git

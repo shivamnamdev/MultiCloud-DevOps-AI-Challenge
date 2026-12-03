@@ -296,15 +296,20 @@ Linux users versus IAM users now make sense: one is the **event team** inside a 
 
 | Concept | In the story |
 |---|---|
-| Terraform | The master plan for the **halls and passages** (and the rest of the campus) written as a document; a contractor builds exactly what it says |
+| Terraform | The master plan for the **halls and passages** (and the rest of the campus) written as a document; the landlord's **authorised builder** builds exactly what it says |
 | `plan` / `apply` / `destroy` | "Show me what will change" / book and build it / release everything cleanly |
-| State file | The as-built register of what actually exists |
-| Provider | An authorised contractor for each landlord (same plan language, different contractor) |
-| Module | A reusable standard design |
+| State file | The **as-built map** of what actually exists (not "register": the staff register is `/etc/passwd`, Session 4; "record" is etcd) |
+| Remote state, locking | The as-built map kept in the warehouse, with a lock so only one person builds at a time |
+| Variables, locals, outputs, `count` / `for_each` | The plan's blanks to fill (with checks); its own short names; answers after building; copies by number / by name |
+| `import`, `moved`, data source, `lifecycle` | Bringing a hall booked by hand into the plan; a "naam badla" note; "dekho, banao mat"; locks on items of the plan |
+| Provider | The landlord's **authorised builder** (same plan language, a different builder per landlord; not "contractor": that is a fork, Session 16B) |
+| Module | A **standard chapter** of the plan, with its own blanks, answers and edition stamps (not "design": a design is a container image) |
 | Drift | Someone changed a hall by hand without updating the plan |
 | Ansible | The setup crew that briefs the event team and sets up every hall the same way |
-| Inventory, playbook, task | The list of halls; the checklist; one step |
-| Role | A reusable checklist binder |
+| Inventory, playbook, task, handler | The list of halls (in groups); the checklist; one step; a step that runs only if something changed |
+| Control node, modules, facts | The crew's desk at head office; small written instructions the event team can read (Python on the host); what the crew learns about a hall on arrival |
+| Role, Jinja2 template | A reusable **checklist pack** (not "binder": journald's sealed binder is Session 5); a blank form filled in differently for each hall |
+| Ansible Vault, `no_log` | A **locked pouch** in the notes whose key never goes in the vault (not "vault": the vault is GitHub); "zor se mat padho" on a step |
 | Agentless | The crew enters by the hall's back door (SSH), does the work and leaves; nobody stays behind |
 | Idempotent | Running the checklist twice changes nothing the second time |
 | Python, boto3 | A trained operations officer who can do what a slip cannot, and their phone line to the landlord's office |

@@ -1,11 +1,11 @@
 variable "name" {
   type        = string
-  description = "Campus name"
+  description = "Network name"
 }
 
 variable "cidr" {
   type        = string
-  description = "Campus CIDR"
+  description = "VPC CIDR"
 
   validation {
     condition     = can(cidrhost(var.cidr, 0))

@@ -12,30 +12,30 @@ Starter files are in `lab_files/` next to this guide:
 
 ```
 lab_files/
-  docker/      compose.yml  Dockerfile.control  Dockerfile.target     <- the practice buildings
+  docker/      compose.yml  Dockerfile.control  Dockerfile.target     <- the practice servers
   project/     ansible.cfg  inventory.ini  group_vars/web.yml  site.yml  .gitignore   <- your starting point
   solution/    the finished role, vault and lint-clean files, to compare with yours
 ```
 
-## Ticket ATITHI-029: every building set up the same way
+## Ticket ATITHI-029: every server set up the same way
 
 **Client asks (Mrs. Mehta):** "Do naye servers aaye hain. Dono par bilkul ek jaisa setup chahiye, aur agar koi haath se kuch bigaade to wo apne aap theek ho."
 
 **Constraints:** practise with the Docker option (free) or on small cloud VMs, which bill by the hour (stop or delete them afterwards); SSH keys, no passwords for the real setup; secrets only in Ansible Vault.
 
-**Deliver:** an inventory of the buildings, one playbook that sets up nginx and a welcome page on the web group, a reusable role, and a sealed database password.
+**Deliver:** an inventory of the servers, one playbook that sets up nginx and a welcome page on the web group, a reusable role, and a vaulted database password.
 
 **Done when** (what we saw):
 
 | Check | How | Expected |
 |---|---|---|
-| Ansible reaches every building | `ansible all -m ping` | three `SUCCESS` blocks with `"ping": "pong"` |
+| Ansible reaches every server | `ansible all -m ping` | three `SUCCESS` blocks with `"ping": "pong"` |
 | It changes only what is needed | run an ad-hoc command twice | first `CHANGED`, second `"changed": false` |
 | You can preview | `ansible-playbook site.yml --check --diff` | the diff shows the new page before anything changes |
 | Both pages are right | `curl` web1 and web2 | `Atithi Hotels, served by web1` and `... web2` |
 | A second run is quiet | run the playbook again | `changed=0` on both |
-| A hand edit is fixed | break nginx or the page on one building | that building shows `changed=3`, the other `changed=0` |
-| The password is sealed | `ansible-vault encrypt_string` | a `db_password: !vault` block starting `$ANSIBLE_VAULT;1.1;AES256`; without the vault password the run stops clearly |
+| A hand edit is fixed | break nginx or the page on one server | that server shows `changed=3`, the other `changed=0` |
+| The password is encrypted | `ansible-vault encrypt_string` | a `db_password: !vault` block starting `$ANSIBLE_VAULT;1.1;AES256`; without the Git repo password the run stops clearly |
 | The code is clean | `ansible-lint site.yml` | no failures after the fixes |
 
 The handover note is at the end, before the final cleanup.
@@ -44,9 +44,9 @@ The handover note is at the end, before the final cleanup.
 
 ## The picture
 
-![Diagram: a control node and inventory reaching three buildings over SSH, with checklist behaviour, roles, vault and deliberate mistakes](diagrams/ansible-crew.png)
+![Diagram: a control node and inventory reaching three servers over SSH, with playbook behaviour, roles, vault and deliberate mistakes](diagrams/ansible-fleet.png)
 
-How Ansible reaches the buildings and changes only what is wrong. Our buildings were Docker containers. The editable source is `diagrams/ansible-crew.svg` (open it in a browser).
+How Ansible reaches the servers and changes only what is wrong. Our servers were Docker containers. The editable source is `diagrams/ansible-fleet.svg` (open it in a browser).
 
 ---
 
@@ -59,7 +59,7 @@ docker compose -f compose.yml up -d --build
 docker compose -f compose.yml exec control bash      # you are now on the control node, in ~/atithi-ansible
 ```
 
-You get a control node plus three target buildings named `web1`, `web2` and `db1`, each with SSH, systemd and `ufw`. The targets' practice password is `ubuntu`, and the control node's `~/atithi-ansible` folder is your `lab_files/project` folder, so files you create there appear on your laptop.
+You get a control node plus three target servers named `web1`, `web2` and `db1`, each with SSH, systemd and `ufw`. The targets' practice password is `ubuntu`, and the control node's `~/atithi-ansible` folder is your `lab_files/project` folder, so files you create there appear on your laptop.
 
 Docker limits: the targets are containers, not real servers (they are `privileged` so systemd works), and there is no browser step. Use `curl` from the control node where the script says to open a browser. The firewall (`ufw`) is installed but left inactive, so the "open port 80" task proves the module works without actually filtering.
 
@@ -159,7 +159,7 @@ Expected: three `SUCCESS` blocks each ending in `"ping": "pong"`.
 
 ---
 
-## Part B: the list of buildings and one command for the fleet (Episode 2)
+## Part B: the inventory and one command for the fleet (Episode 2)
 
 **Goal:** use groups and group variables, and see that the same command run twice reports `changed: false` the second time.
 
@@ -209,7 +209,7 @@ ssh ubuntu@web2 'sudo systemctl stop nginx'
 ansible web -m ansible.builtin.service -a "name=nginx state=started enabled=yes" --become
 ```
 
-Expected: `web1 | SUCCESS ... "changed": false` and `web2 | CHANGED ... "changed": true`. One command for the whole fleet, and only the broken building was fixed.
+Expected: `web1 | SUCCESS ... "changed": false` and `web2 | CHANGED ... "changed": true`. One command for the whole fleet, and only the broken server was fixed.
 
 ### Check yourself
 
@@ -219,13 +219,13 @@ Expected: `web1 | SUCCESS ... "changed": false` and `web2 | CHANGED ... "changed
 
 ---
 
-## Part C: one checklist for the web fleet (Episode 3)
+## Part C: one playbook for the web fleet (Episode 3)
 
 **Goal:** turn the commands into a playbook, preview with `--check --diff`, run it, and watch it repair drift.
 
-Look at `site.yml` (already in `lab_files/project/`). It installs nginx, writes a page that names its own building, opens port `app_port` with `ufw`, makes sure nginx runs, and has one handler that reloads nginx when the page changes.
+Look at `site.yml` (already in `lab_files/project/`). It installs nginx, writes a page that names its own server, opens port `app_port` with `ufw`, makes sure nginx runs, and has one handler that reloads nginx when the page changes.
 
-First, start from clean web buildings so you can see a full run:
+First, start from clean web servers so you can see a full run:
 
 ```bash
 ansible web -m ansible.builtin.apt -a "name=nginx state=absent purge=yes autoremove=yes" --become
@@ -247,7 +247,7 @@ TASK [Keep nginx running]
 [ERROR]: Task failed: Module failed: Could not find the requested service nginx: host
 ```
 
-Read this carefully: it is **not a mistake in your playbook**. Check mode does not install anything, so on a building with no nginx at all, the service task cannot find the service. `--check` is most useful on buildings that are already furnished. Run the real thing:
+Read this carefully: it is **not a mistake in your playbook**. Check mode does not install anything, so on a server with no nginx at all, the service task cannot find the service. `--check` is most useful on servers that are already configured. Run the real thing:
 
 ```bash
 ansible-playbook site.yml
@@ -260,7 +260,7 @@ web1 : ok=6  changed=4  unreachable=0  failed=0
 web2 : ok=6  changed=4  unreachable=0  failed=0
 ```
 
-The four changes: install, page, firewall rule, and the handler's reload. Prove each building says its own name:
+The four changes: install, page, firewall rule, and the handler's reload. Prove each server says its own name:
 
 ```bash
 curl -s http://web1; curl -s http://web2
@@ -272,9 +272,9 @@ Expected: `Atithi Hotels, served by web1` and `... web2`.
 ansible-playbook site.yml
 ```
 
-Expected: `changed=0` for both. A checklist you can run all day without side effects.
+Expected: `changed=0` for both. A playbook you can run all day without side effects.
 
-### Deliberate break 1: drift on one building
+### Deliberate break 1: drift on one server
 
 ```bash
 ssh ubuntu@web2 'sudo systemctl stop nginx; echo hacked | sudo tee /var/www/html/index.html'
@@ -306,20 +306,20 @@ Expected: only web1 appears in the recap. To run just the page task, add `tags: 
 ### Save your work
 
 ```bash
-git init && git add ansible.cfg inventory.ini group_vars site.yml .gitignore && git commit -m "Atithi web fleet checklist"
+git init && git add ansible.cfg inventory.ini group_vars site.yml .gitignore && git commit -m "Atithi web fleet playbook"
 ```
 
 ### Check yourself
 
 - [ ] You saw `changed=4` then `changed=0`.
-- [ ] You understand why `--check` stopped at the service task on empty buildings.
+- [ ] You understand why `--check` stopped at the service task on empty servers.
 - [ ] You saw drift repaired on web2 only.
 
 ---
 
-## Part D: a binder (role), a fill-in form, a sealed envelope (Episode 4)
+## Part D: a role, a template, a vaulted secret (Episode 4)
 
-**Goal:** move the checklist into a role, change the port from the command line, protect a password with Vault, and clean up what `ansible-lint` finds.
+**Goal:** move the playbook into a role, change the port from the command line, protect a password with Vault, and clean up what `ansible-lint` finds.
 
 ### D1. Build the role
 
@@ -342,7 +342,7 @@ server_name: atithi.example
 
 `roles/nginx/handlers/main.yml`: the "Reload nginx" handler.
 
-`roles/nginx/templates/atithi.conf.j2`, the fill-in form:
+`roles/nginx/templates/atithi.conf.j2`, the template:
 
 ```
 server {
@@ -356,7 +356,7 @@ server {
 `site.yml` shrinks to:
 
 ```yaml
-- name: Furnish the web buildings
+- name: Configure the web servers
   hosts: web
   become: true
   roles:
@@ -382,19 +382,19 @@ curl -s http://web1:8080/health
 
 Expected: `ok` on port 8080, and a play recap with `changed=2` or `3` (config re-rendered, handler reload). Note the `sleep 3`: after a reload nginx can keep answering on the old port for a second or two, so check a moment later, not instantly. Then put it back with `ansible-playbook site.yml` and `curl -s http://web1/health`.
 
-### D3. A sealed envelope: Vault and `no_log`
+### D3. Vault and `no_log`
 
 ```bash
 echo 'practice-vault-password' > .vault_pass && chmod 600 .vault_pass
 ansible-vault encrypt_string --vault-password-file .vault_pass 'S3cret-db-pass' --name db_password
 ```
 
-Expected: a block starting `db_password: !vault |` followed by `$ANSIBLE_VAULT;1.1;AES256` and hex lines. Put it in `group_vars/db.yml`, starting the file with a line `---`. (`.vault_pass` is in `.gitignore`. In real life the vault password is a secret you do not commit.)
+Expected: a block starting `db_password: !vault |` followed by `$ANSIBLE_VAULT;1.1;AES256` and hex lines. Put it in `group_vars/db.yml`, starting the file with a line `---`. (`.vault_pass` is in `.gitignore`. In real life the Git repo password is a secret you do not commit.)
 
 Create `db.yml`:
 
 ```yaml
-- name: Set up the database building
+- name: Set up the database server
   hosts: db
   become: true
   tasks:
@@ -463,12 +463,12 @@ After the rename, an old override such as `-e app_port=8080` is silently ignored
 ### Handover note for ATITHI-029
 
 ```
-Ticket:        ATITHI-029 Same setup on every building
+Ticket:        ATITHI-029 Same setup on every server
 Built:         inventory (web and db groups), one playbook, an nginx role with variables, a vaulted database password
-Reach it:      from the control node, with ansible and the SSH key; the web page on each building
+Reach it:      from the control node, with ansible and the SSH key; the web page on each server
 Behaviour:     idempotent: a second run changes nothing; a hand edit is put back on the next run
 Cost running:  Docker option free; cloud VMs bill by the hour
-Undo:          docker compose down (or delete the VMs); keep the vault password out of Git
+Undo:          docker compose down (or delete the VMs); keep the Git repo password out of Git
 Known gaps:    a task that prints a secret needs no_log (Vault does not hide printed output); the db group is only used to show Vault, no real database is installed; no scheduled run, so drift is fixed only when someone runs the playbook; no CI for the playbook
 Next ticket:   ATITHI-030 the same business on another landlord (Session 30, Azure)
 ```
@@ -476,8 +476,8 @@ Next ticket:   ATITHI-030 the same business on another landlord (Session 30, Azu
 ## Final checklist for Session 29
 
 - [ ] Part A: passwordless SSH to all targets and `pong` from `ansible all -m ping`
-- [ ] Part B: same command twice gives `changed: false`; only the broken building changed
-- [ ] Part C: `changed=4`, then `changed=0`; drift repaired on one building
+- [ ] Part B: same command twice gives `changed: false`; only the broken server changed
+- [ ] Part C: `changed=4`, then `changed=0`; drift repaired on one server
 - [ ] Part D: role works, port changed from the command line, vault and `no_log` used, lint passes
 - [ ] `site.yml` and the inventory are in Git, but no vault password
 
@@ -491,7 +491,7 @@ Next ticket:   ATITHI-030 the same business on another landlord (Session 30, Azu
 | `ping` works, apt fails with a permission error | Missing `--become` (or `become: true`) | Add it |
 | `curl /health` returns 404 | Ubuntu's default nginx site wins | Add the task that removes `/etc/nginx/sites-enabled/default` |
 | Port still answers right after you change it | nginx reload takes a moment | Wait 2 to 3 seconds and check again |
-| `--check` fails at the service task | Package not installed on a fresh host | Run it for real once; use `--check` on furnished hosts |
+| `--check` fails at the service task | Package not installed on a fresh host | Run it for real once; use `--check` on configured hosts |
 | `Attempting to decrypt but no vault secrets found` | No vault password given | `--vault-password-file .vault_pass` |
 
 ## What we did not test

@@ -6,7 +6,7 @@ This file applies the Atithi Hotels story in [ANALOGY_STORY.md](ANALOGY_STORY.md
 - **Story beat** is what happens in the company during that session. It is told in a story-only scene, followed by a separate "Ab asli naam" scene that maps each story word to its real name. Teaching and lab scenes use real names only.
 - **New story words** are the terms the session introduces. Later sessions reuse them without re-explaining.
 - **Hotel services:** in sessions 21-26 and 31-33, microservices are stalls that each serve a real hotel service (reservations, housekeeping, restaurant, billing, laundry). Use the tables in the "Hotel services" section of [ANALOGY_STORY.md](ANALOGY_STORY.md).
-- **Roll-out status (version 2):** done in Sessions 00 to 26, including 05B and 16B (scripts, guides, static diagrams, teleprompter text). Sessions 27 onward still use version 1 words (building, truck, campus as your network, wing) until their module is rolled out. Teleprompter videos rebuilt locally for 00 to 03 only. The animated clips for Sessions 11 and 14 (and the Session 00 journey clip) have v2 sources but have not been re-rendered.
+- **Roll-out status (version 2):** done in Sessions 00 to 29, including 05B and 16B (scripts, guides, static diagrams, teleprompter text). Sessions 30 onward still use version 1 words (building, truck, campus as your network, wing) until their module is rolled out. Teleprompter videos rebuilt locally for 00 to 03 only. The animated clips for Sessions 11 and 14 (and the Session 00 journey clip) have v2 sources but have not been re-rendered.
 
 ## Foundation
 
@@ -61,9 +61,9 @@ This file applies the Atithi Hotels story in [ANALOGY_STORY.md](ANALOGY_STORY.md
 
 | # | Session | Zoom | Story beat | New story words |
 |---|---|---|---|---|
-| 27 | terraform-foundations | 2 | You stop booking by hand. You write the master plan for halls and passages, preview the changes, let the contractor build, and keep the as-built register. | master plan (Terraform code), contractor (provider), as-built register (state) |
-| 28 | terraform-on-aws | 2 | The whole network of passages from session 14 is built from one plan, using standard designs and a shared register with a lock so two contractors never build at once. | standard design (module), register lock (state locking) |
-| 29 | ansible | 2 | The setup crew arrives with a list of halls, checklists, reusable binders and fill-in forms. It enters by the hall's back door, briefs the event team, does the work and leaves. Terraform books, Ansible sets up. | setup crew (Ansible), checklist (playbook), binder (role), fill-in form (Jinja2 template) |
+| 27 | terraform-foundations | 2 | You stop booking by hand. You write the master plan for halls and passages, preview the changes, let the landlord's authorised builder build, and keep the as-built map. | master plan (Terraform code), authorised builder (provider), as-built map (state), hand change (drift) |
+| 28 | terraform-on-aws | 2 | The whole network of passages from session 14 is built from one plan, using standard chapters of the plan and an as-built map kept in the warehouse with a lock, so two people never build at once. | standard chapter (module), map in the warehouse and its lock (remote state, locking), plan's conveyor (Terraform pipeline) |
+| 29 | ansible | 2 | The setup crew arrives with a list of halls, checklists, reusable checklist packs and blank forms. It enters by the hall's back door, briefs the event team, does the work and leaves. Terraform books, Ansible sets up. | setup crew (Ansible), list of halls (inventory), checklist (playbook), checklist pack (role), blank form (Jinja2 template), locked pouch (Ansible Vault) |
 
 ## More landlords and grand openings
 

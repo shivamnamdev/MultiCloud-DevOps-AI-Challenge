@@ -100,10 +100,10 @@ d.note(24, 750, "Parts A to C ran on kind. Part D ran twice on live GKE Autopilo
 d.save(B + "SESSION-24_kubernetes-workloads-on-gke/diagrams/sick-pods-releases.svg")
 
 # ---------- S27
-d = Diagram(1100, 640, "The campus as a document: Terraform (Session 27)",
+d = Diagram(1100, 730, "Infrastructure as code: Terraform (Session 27)",
             "Write what you want. Terraform shows the plan, builds it, remembers what it built, and notices drift.")
-flow(d, 90, [("Code", "the master plan", "gray"), ("plan", "10 to add", "blue"), ("apply", "about 26 s", "green"),
-             ("State", "the as-built register", "purple"), ("plan again", "No changes", "green")], w=170, gap=45)
+flow(d, 90, [("Code", "HCL files", "gray"), ("plan", "10 to add", "blue"), ("apply", "about 26 s", "green"),
+             ("State", "what Terraform built", "purple"), ("plan again", "No changes", "green")], w=170, gap=45)
 d.zone(24, 200, 520, 200, "Guards and drift", "orange")
 d.note(44, 246, "Size rule: m5.24xlarge is refused (t3.micro, small, medium).")
 d.note(44, 272, "Drift: a tag changed by hand shows as a difference;")
@@ -113,25 +113,27 @@ d.zone(576, 200, 500, 200, "Renames and destroy", "purple")
 d.note(596, 246, "Rename a resource: a moved block, 0 changes, same instance.")
 d.note(596, 272, "Without it the plan says 1 to add, 1 to destroy.")
 d.note(596, 306, "destroy removes things in dependency order.")
-d.note(596, 332, "Protect the register: it is the truth Terraform trusts.")
+d.note(596, 332, "Protect the state: it is the truth Terraform trusts.")
 d.zone(24, 430, 1052, 110, "Where to practise", "blue")
 d.card(44, 466, 480, 56, "Part A: no cloud", "the whole workflow on your laptop", "green")
-d.card(550, 466, 506, 56, "Parts B to D: the AWS campus", "10 resources, SSH to the public IP works", "orange")
-d.note(24, 580, "Part A and the commands ran in Docker (Terraform 1.17.2). Parts B to D ran on real AWS in ap-south-1 (apply about 26 s).", "#8a94a3")
+d.card(550, 466, 506, 56, "Parts B to D: a VPC on AWS", "10 resources, SSH to the public IP works", "orange")
+story_key(d, 570, ["master plan -> Terraform code   ·   authorised builder -> provider   ·   \"pehle dikhao\", banwao, sab lautao -> plan, apply, destroy   ·   as-built map -> state",
+                   "hand change -> drift   ·   \"naam badla\" note -> moved block   ·   passages, set of passages, main gate, door guard, hall -> VPC, subnet, internet gateway, security group, instance"])
+d.note(24, 680, "Part A and the commands ran in Docker (Terraform 1.17.2). Parts B to D ran on real AWS in ap-south-1 (apply about 26 s).", "#8a94a3")
 d.save(B + "SESSION-27_terraform-foundations/diagrams/terraform-workflow.svg")
 
 # ---------- S28
-d = Diagram(1100, 660, "Terraform at team size: shared register, modules, a check (Session 28)",
-            "Keep the register in a locked warehouse, build from one standard design, and scan the plan before anyone applies.")
-d.zone(24, 80, 520, 240, "The register in a warehouse", "blue")
+d = Diagram(1100, 750, "Terraform at team size: remote state, modules, a check (Session 28)",
+            "Keep the state in a locked S3 bucket, build from one module, and scan the code before anyone applies.")
+d.zone(24, 80, 520, 240, "Remote state in S3", "blue")
 d.card(44, 120, 220, 64, "S3 bucket", "state, with versions", "orange")
 d.card(294, 120, 230, 64, "Lock", "second apply: 412", "red")
 d.arrow([(264, 152), (294, 152)], "")
 d.note(44, 220, "Two applies at once: PreconditionFailed with Lock Info.")
-d.note(44, 246, "Old versions of the register are kept as a backup.")
+d.note(44, 246, "Old versions of the state are kept as a backup.")
 d.note(44, 280, "The bucket is made once, by hand. In us-east-1 a location constraint is refused.")
-d.zone(576, 80, 500, 240, "One design, two campuses", "purple")
-d.card(596, 120, 210, 64, "Module", "the standard design", "purple")
+d.zone(576, 80, 500, 240, "One module, two environments", "purple")
+d.card(596, 120, 210, 64, "Module", "inputs, resources, outputs", "purple")
 d.card(846, 120, 210, 64, "dev and prod", "same code, new values", "green")
 d.arrow([(806, 152), (846, 152)], "")
 d.note(596, 220, "A bad range (10.20.0.0) or name (banana): Invalid value.")
@@ -141,35 +143,39 @@ d.zone(24, 350, 1052, 160, "The check in a pull request", "green")
 d.card(44, 390, 320, 64, "trivy config", "scans the Terraform text", "green")
 d.card(394, 390, 320, 64, "Bad folder", "exits 1: blocked", "red")
 d.card(744, 390, 312, 64, "Good folder", "exits 0: passes", "green")
-d.note(44, 482, "Real apply: the load balancer served a page from a private building; no password in the state.")
-d.note(24, 550, "Ran on real AWS (ap-south-1, Terraform 1.17.2 in Docker). Not run: the CI workflow on GitHub, OIDC, the Trivy action (the CLI ran).", "#8a94a3")
+d.note(44, 482, "Real apply: the load balancer served a page from a private instance; no password in the state.")
+story_key(d, 540, ["as-built map in the warehouse, its lock -> remote state in S3, state locking   ·   standard chapter of the plan -> module   ·   plan's X-ray -> IaC scan (trivy config)",
+                   "marshal, festival-season halls, records office -> ALB, Auto Scaling Group, RDS   ·   read badge, build badge -> tf-plan and tf-apply roles (OIDC)"])
+d.note(24, 650, "Ran on real AWS (ap-south-1, Terraform 1.17.2 in Docker). Not run: the CI workflow on GitHub, OIDC, the Trivy action (the CLI ran).", "#8a94a3")
 d.save(B + "SESSION-28_terraform-on-aws/diagrams/state-modules-check.svg")
 
 # ---------- S29
-d = Diagram(1100, 680, "The setup crew: Ansible (Session 29)",
-            "One control node, a list of buildings, and a checklist that changes only what is wrong.")
+d = Diagram(1100, 770, "Configuration management: Ansible (Session 29)",
+            "One control node, an inventory of servers, and a playbook that changes only what is wrong.")
 d.card(24, 110, 190, 64, "Control node", "ansible, your files", "purple")
-d.card(250, 110, 190, 64, "Inventory", "the list of buildings", "blue")
+d.card(250, 110, 190, 64, "Inventory", "groups of servers", "blue")
 d.arrow([(214, 142), (250, 142)], "")
-d.zone(480, 80, 596, 150, "Three buildings, over SSH, no agent", "green")
-d.card(500, 120, 170, 64, "building 1", "ping: pong", "green")
-d.card(690, 120, 170, 64, "building 2", "ping: pong", "green")
-d.card(880, 120, 176, 64, "building 3", "ping: pong", "green")
+d.zone(480, 80, 596, 150, "Three servers, over SSH, no agent", "green")
+d.card(500, 120, 170, 64, "web1", "ping: pong", "green")
+d.card(690, 120, 170, 64, "web2", "ping: pong", "green")
+d.card(880, 120, 176, 64, "db1", "ping: pong", "green")
 d.arrow([(440, 142), (500, 152)], "SSH")
-d.zone(24, 260, 520, 190, "A checklist, run safely", "blue")
+d.zone(24, 260, 520, 190, "A playbook, run safely", "blue")
 d.note(44, 306, "Ad-hoc twice: first CHANGED, then changed: false.")
 d.note(44, 332, "--check --diff previews the change first.")
 d.note(44, 358, "A second playbook run: changed=0 on both.")
-d.note(44, 392, "Break nginx on one building: that one shows changed=3.")
-d.zone(576, 260, 500, 190, "Role, form, sealed envelope", "purple")
-d.note(596, 306, "A role is a reusable checklist binder.")
-d.note(596, 332, "Variables are the fill-in form (change the port).")
-d.note(596, 358, "Vault seals a password: $ANSIBLE_VAULT;1.1;AES256.")
+d.note(44, 392, "Break nginx on one server: that one shows changed=3.")
+d.zone(576, 260, 500, 190, "Role, template, Vault", "purple")
+d.note(596, 306, "A role is a reusable package of tasks.")
+d.note(596, 332, "A Jinja2 template is filled from variables (change the port).")
+d.note(596, 358, "Vault encrypts a password: $ANSIBLE_VAULT;1.1;AES256.")
 d.note(596, 392, "Vault does not hide a secret you print yourself.")
 d.zone(24, 480, 1052, 110, "Mistakes we made on purpose", "red")
 d.note(44, 526, "Connect before trusting the host key. Stop nginx by hand. Use a wrong package name. Each shows a clear message.")
-d.note(24, 640, "All parts ran in Docker (Ubuntu 24.04 containers with systemd, ansible-core 2.21.6). Not run: real cloud VMs, a real firewall.", "#8a94a3")
-d.save(B + "SESSION-29_ansible/diagrams/ansible-crew.svg")
+story_key(d, 610, ["setup crew, crew desk -> Ansible, control node   ·   back door and key -> SSH   ·   list of halls -> inventory   ·   checklist, steps -> playbook, tasks   ·   \"badla ho to hi\" step -> handler",
+                   "checklist pack -> role   ·   blank form -> Jinja2 template   ·   locked pouch -> Ansible Vault   ·   \"zor se mat padho\" -> no_log"])
+d.note(24, 730, "All parts ran in Docker (Ubuntu 24.04 containers with systemd, ansible-core 2.21.6). Not run: real cloud VMs, a real firewall.", "#8a94a3")
+d.save(B + "SESSION-29_ansible/diagrams/ansible-fleet.svg")
 
 # ---------- S30
 d = Diagram(1100, 680, "The same ideas on a second landlord: Azure (Session 30)",

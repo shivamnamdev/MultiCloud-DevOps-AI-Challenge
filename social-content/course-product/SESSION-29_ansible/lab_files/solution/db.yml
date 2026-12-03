@@ -1,4 +1,4 @@
-- name: Set up the database building
+- name: Set up the database server
   hosts: db
   become: true
   tasks:
