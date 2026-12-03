@@ -19,7 +19,7 @@ Starter files in `lab_files/`:
 branch-protection.json             the rule used with the API (same as the Settings screen)
 ```
 
-## Ticket ATITHI-016B: the shared vault, and rules so one person cannot break it
+## Ticket ATITHI-016B: the shared GitHub repo, and rules so one person cannot break it
 
 **Client asks (Mrs. Mehta):** "Kam se kam do log ek saath kaam karenge. Ek ki galti poori site tak na pahunche, aur kuch bigde to uska asar wapas ho sake."
 
@@ -65,7 +65,7 @@ git config user.email "${ID}+${LOGIN}@users.noreply.github.com"   # repo-local, 
 
 ---
 
-## Part A: the vault and the four arrows (Episode 1)
+## Part A: GitHub and the four arrows (Episode 1)
 
 ```bash
 cd atithi-booking                 # the folder from Session 16
@@ -97,7 +97,7 @@ cd second && git log --oneline          # the full history, no git init needed
 
 ---
 
-## Part B: pull requests, rejections, the lock (Episode 2)
+## Part B: pull requests, rejections, branch protection (Episode 2)
 
 ### B1. Push rejected, and the divergent-pull hint (both reproduced)
 
@@ -147,7 +147,7 @@ git fetch --prune                                     # see the tip below
 
 **Tip (tested):** after a merge, `git branch -r` still lists `origin/feature/offers-page` until you run `git fetch --prune` (or `git remote prune origin`). `git pull` does not prune. Also, `gh pr merge --delete-branch` already deleted your local branch, so `git branch -d` afterwards says `not found`. Not an error.
 
-### B3. The lock on `main`
+### B3. Branch protection on `main`
 
 Settings, Branches (or the API, same rule): require a pull request, require the check to pass, require the branch to be up to date, and apply the rule to admins too.
 
@@ -161,7 +161,7 @@ gh pr checks 3        # html-check  pass   (about 6 seconds)
 gh pr merge 3 --merge --delete-branch
 ```
 
-Then lock:
+Then protect the branch:
 
 ```bash
 gh api -X PUT repos/YOU/atithi-booking/branches/main/protection --input /path/to/lab_files/branch-protection.json
@@ -172,7 +172,7 @@ Now try to cheat (tested; the rule applies to you, the owner):
 ```bash
 git switch main && echo "<p>sneaky</p>" >> index.html && git commit -am "Direct push"
 git push          # remote: error: GH006: Protected branch update failed ... Changes must be made through a pull request.
-git push --force  # the same error: the lock stops force-push too
+git push --force  # the same error: protection stops force-push too
 git reset --hard origin/main      # take your sneaky commit back
 ```
 
@@ -200,13 +200,13 @@ The terminal alternative: `git switch feature/garden && git merge main && git pu
 
 ---
 
-## Part C: unfinished work, old revisions, one page (Episode 3)
+## Part C: unfinished work, old commits, one commit (Episode 3)
 
 ### C1. Stash (tested)
 
 ```bash
 git switch -c feature/room-filter
-echo "<h1>Rooms</h1>" > rooms.html && git add rooms.html     # new file, in the tray
+echo "<h1>Rooms</h1>" > rooms.html && git add rooms.html     # new file, staged
 echo "<p>half done</p>" >> index.html                         # edit
 echo "notes" > scratch.txt                                    # untracked
 git stash push -m "WIP: room filter"
@@ -219,7 +219,7 @@ What we saw:
 
 | Command | Result |
 |---|---|
-| `git stash push` | tracked edits and tray go in; **untracked files stay** on the table |
+| `git stash push` | tracked edits and staged changes go in; **untracked files stay** in the working directory |
 | `git stash push -u` | untracked files go in the drawer too |
 | `git stash pop` | restores and removes the stash. A **modified** tracked file comes back **unstaged** (` M`); a **brand-new** staged file stays staged |
 | `git stash pop --index` | a modified file comes back **staged** (`M `) as it was |
@@ -233,7 +233,7 @@ git log --oneline
 git checkout 9c464e3          # or: git switch --detach 9c464e3
 #  You are in 'detached HEAD' state ...
 cat .git/HEAD                 # a raw 40-character hash, no "ref:"
-echo y > lost.txt && git add lost.txt && git commit -m "made in reading room"
+echo y > lost.txt && git add lost.txt && git commit -m "made in detached HEAD"
 git switch main
 #  Warning: you are leaving 1 commit behind, not connected to any of your branches: a270b54 ...
 git branch rescue-idea a270b54      # saved. Without this the commit is findable only through git reflog
@@ -271,8 +271,8 @@ gh pr checks 9        # fail -> fix -> pass
 
 | Where is the mistake? | Command | Test result |
 |---|---|---|
-| table only | `git restore FILE` | file back to last commit |
-| in the tray | `git restore --staged FILE` | file stays on the table |
+| working directory only | `git restore FILE` | file back to last commit |
+| staged | `git restore --staged FILE` | the edit stays in the working directory |
 | committed, not pushed, keep the work staged | `git reset --soft HEAD~1` | status: `A  u1.txt` |
 | committed, not pushed, keep the files | `git reset HEAD~1` (mixed) | status: `?? u2.txt` |
 | committed, not pushed, throw it all away | `git reset --hard HEAD~1` | file and commit gone |
@@ -322,9 +322,9 @@ git push --force-with-lease # + 1df3c6e...58935b7 (forced update)
 
 ### D4. The five-role day, in one repo
 
-Run it with a friend, or with two folders and a second GitHub account. We tested the parts a single account can do: lock, lead-designer PR, conflict-free update, revert, tag. Parts that need another human: reviewer approvals, the contractor's fork.
+Run it with a friend, or with two folders and a second GitHub account. We tested the parts a single account can do: branch protection, the lead developer's PR, conflict-free update, revert, tag. Parts that need another human: reviewer approvals, the outside contributor's fork.
 
-Owner seals the release (tested; tags are not covered by the branch lock):
+Owner tags the release (tested; tags are not covered by the branch protection rule):
 
 ```bash
 git switch main && git pull
@@ -342,7 +342,7 @@ git log --oneline --graph --all
 
 ---
 
-## Part E: the outside contractor (fork and upstream)
+## Part E: the outside contributor (fork and upstream)
 
 **What GitHub says if you try it on your own repo (tested):**
 
@@ -372,7 +372,7 @@ Then branch, push to **your fork**, and open the PR to the upstream owner.
 ### Handover note for ATITHI-016B
 
 ```
-Ticket:        ATITHI-016B Shared vault and team rules
+Ticket:        ATITHI-016B Shared GitHub repo and team rules
 Built:         a GitHub repository (atithi-booking), a branch protection rule with a required html-check, pull requests, a revert PR, a fork with an upstream remote
 Reach it:      the repository on GitHub; clone with SSH
 Behaviour:     nobody pushes to main directly; a failing check blocks the merge; reverting a merged PR needs -m 1; BEHIND appears only when the rule needs an up-to-date branch AND a required check
@@ -395,9 +395,9 @@ Delete the practice folders too. If you forked someone else's repo only for this
 | You see | Cause | Fix |
 |---|---|---|
 | `Permission denied (publickey)` | SSH key not on GitHub | Session 4 key, GitHub Settings, SSH keys; `ssh -T git@github.com` |
-| `rejected ... fetch first` | vault is ahead | `git pull`, then `git push` |
+| `rejected ... fetch first` | the remote branch is ahead | `git pull`, then `git push` |
 | `You have divergent branches` | no `pull.rebase` choice | `git config pull.rebase false` |
-| `GH006: Protected branch update failed` | the lock works | make a branch and a PR |
+| `GH006: Protected branch update failed` | branch protection works | make a branch and a PR |
 | PR stuck on `BLOCKED` | a required check failed or is missing | `gh pr checks N`, fix, push |
 | PR `BEHIND` | base moved on | **Update branch** (API above) or `git merge main` |
 | `update-branch` says `merge conflict` right away | GitHub still computing (`UNKNOWN`) | wait 10 seconds, ask again |

@@ -221,14 +221,18 @@ Linux users versus IAM users now make sense: one is the **event team** inside a 
 | Concept | In the story |
 |---|---|
 | Code | Blueprints of the event's stalls and services |
-| Git, commit | The blueprint register; a signed, dated revision |
-| Working directory, staging area, repository | Drawing table; approval tray; the register itself |
-| Branch, merge, conflict | A draft copy; approving it into the master; two designers moved the same wall |
-| HEAD, `.git` | The "you are here" pin; the register's back room |
+| Git, commit | The **revision book** (not "register": the staff register is `/etc/passwd`, Session 4); a dated, named revision with a short message |
+| Commit hash, `user.name`/`user.email` | The revision number; the designer's name on the book's first page |
+| Working directory, staging area, repository | Drawing table; approval tray; the revision book itself |
+| Branch, merge, conflict | A draft (a clip on one page of the book, not a photocopy); joining it into the master; two designers moved the same wall |
+| `git log`, `git diff`, `git blame`, `git show` | Turning the pages back; two revisions side by side; a finger on one line; holding up an old page |
+| HEAD, `.git`, Git objects | The "you are here" pin; the book's back room; numbered bundles whose number comes from what is inside |
 | Stash, detached HEAD, cherry-pick | The designer's own drawer; the archive reading room (look, do not draw); lifting one page from a draft into the master |
-| Reset, revert | Removing your own unshared pages; a correction slip added to the register, with no page torn out |
+| Reset, revert | Removing your own unshared pages; a **correction entry** added at the end of the book, with no page torn out ("slip" is kept for a script) |
 | Fork, tag, branch protection | An outside contractor's own copy of the vault; a release stamp; a lock on the master |
 | GitHub / GitLab | The central vault at head office where all designers sync |
+| Remote, `origin`, credentials | The book's link to the vault; the vault's short name; the designer's vault pass (SSH key or token) |
+| Push, fetch (`origin/main`), pull, clone | Sending revisions in; bringing them to a side shelf; bringing and adding them to the book; a full copy for a new designer |
 | Pull request | "Chief architect, please review before this goes into the master" |
 | Build (Maven), artifact | Workshop tools that gather materials and fabricate the unit; the finished unit |
 | Tests | Quality inspection |

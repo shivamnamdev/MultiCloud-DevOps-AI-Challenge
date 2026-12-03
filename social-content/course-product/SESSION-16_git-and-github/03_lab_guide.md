@@ -14,7 +14,7 @@ Companion to `02_script.md`. The script teaches the ideas; this guide is the han
 
 Starter files: `lab_files/session16_selfcheck.sh`. Run `bash session16_selfcheck.sh` any time to prove your Git behaves as this guide says. It uses its own temporary config and folder, so it cannot touch your real settings.
 
-## Ticket ATITHI-016: a register of every change
+## Ticket ATITHI-016: a record of every change
 
 **Client asks (Mrs. Mehta):** "Naya feature jaldi aaye, par agar kuch bigde to mujhe pata ho kisne, kab aur kya badla, aur hum purane din par wapas ja sakein."
 
@@ -26,7 +26,7 @@ Starter files: `lab_files/session16_selfcheck.sh`. Run `bash session16_selfcheck
 
 | Check | How | Expected |
 |---|---|---|
-| The register exists | two commits, then `git log --oneline` | two lines, newest first |
+| The repository exists | two commits, then `git log --oneline` | two lines, newest first |
 | A typo can be traced | `git log`, `git diff`, `git show`, `git blame` | you find the commit that wrote `stya` and the line it is on |
 | A mistake is fixed in the open | a new commit, never an edit of history | the log shows both the mistake and the fix |
 | A conflict is understood | two branches change the same line of `style.css`, then merge | `CONFLICT (content): Merge conflict in style.css`, and `git status -s` shows `UU style.css` |
@@ -49,13 +49,13 @@ The handover note is at the end, before the final cleanup.
 
 ## The picture
 
-![Diagram: working folder, staging tray and register, the undo moves, .gitignore and the branch, merge and conflict steps](diagrams/three-places.png)
+![Diagram: working directory, staging area and repository, the undo moves, .gitignore and the branch, merge and conflict steps](diagrams/three-places.png)
 
 The three places a file passes through, the undo moves, and the .gitignore trap, as you will meet them in Parts A to D. The editable source is `diagrams/three-places.svg` (open it in a browser).
 
 ---
 
-## Part A: the register and the three places (Episode 1)
+## Part A: the repository and the three places (Episode 1)
 
 ### A1. Tell Git who you are, once
 
@@ -70,15 +70,15 @@ git config --list
 
 You should see `user.name`, `user.email`, `init.defaultbranch=main` and `core.editor=nano` in the list (Git prints the key names in lower case). Settings live in `~/.gitconfig`.
 
-### A2. First register
+### A2. First repository
 
 ```bash
 mkdir atithi-booking && cd atithi-booking
 git init -b main
 echo "<h1>Atithi Hotels: Book Now</h1>" > index.html
-git status -s            # ?? index.html   (untracked: on the table, not in the register)
+git status -s            # ?? index.html   (untracked: in the working directory, not tracked yet)
 git add index.html
-git status -s            # A  index.html   (in the tray)
+git status -s            # A  index.html   (staged)
 git commit -m "Add booking homepage"
 echo "<h1>Contact</h1><p>stay@atithi.example</p>" > contact.html
 git add .
@@ -88,9 +88,9 @@ git log --oneline
 
 Expected: two lines in the log, newest first. `git add .` stages every changed file in the current folder at once.
 
-**What `git status -s` letters mean** (two columns: tray, table): `??` untracked, `A ` staged new file, ` M` modified but not staged, `M ` modified and staged, `R ` renamed, `UU` conflict.
+**What `git status -s` letters mean** (two columns: staging area, working directory): `??` untracked, `A ` staged new file, ` M` modified but not staged, `M ` modified and staged, `R ` renamed, `UU` conflict.
 
-### A3. The two undo moves for the table and the tray
+### A3. The two undo moves: working directory and staging area
 
 ```bash
 echo BROKEN > index.html
@@ -100,7 +100,7 @@ cat index.html                  # the real heading is back
 
 echo x > experiment.html
 git add experiment.html
-git restore --staged experiment.html   # out of the tray, still on the table
+git restore --staged experiment.html   # unstaged, the edit stays in the working directory
 git status -s                   # ?? experiment.html
 ```
 
@@ -139,7 +139,7 @@ git log --follow --oneline b.txt  # shows the history from before the rename too
 
 ---
 
-## Part B: reading the register (Episode 2)
+## Part B: reading the history (Episode 2)
 
 Build the scenario, with a deliberate typo in the last commit:
 
@@ -171,11 +171,11 @@ echo "<h1>Contact</h1><p>stay@atithi.example</p>" > contact.html
 git commit -am "Fix contact email typo"
 ```
 
-`git diff` alone compares table and tray; `git diff --staged` compares tray and last commit.
+`git diff` alone compares the working directory with the staging area; `git diff --staged` compares the staging area with the last commit.
 
 ---
 
-## Part C: drafts, merges and conflicts (Episode 3)
+## Part C: branches, merges and conflicts (Episode 3)
 
 ### C1. A branch is a pointer
 
@@ -230,7 +230,7 @@ git commit                          # or: git commit -m "Merge dark-mode"
 git switch -c quick && echo x > quick.txt && git add quick.txt && git commit -m quick
 git switch main
 git merge quick                    # "Fast-forward": main simply moved
-git branch -d quick dark-mode      # delete finished drafts
+git branch -d quick dark-mode      # delete finished branches
 ```
 
 `-d` refuses to delete an unmerged branch (good); `-D` forces it.
@@ -244,14 +244,14 @@ ls -la
 cat .git/HEAD                          # ref: refs/heads/main
 ls .git/refs/heads                     # one small file per branch
 cat .git/refs/heads/main               # a 40-character hash, nothing else
-ls -la .git/index                      # the approval tray
+ls -la .git/index                      # the staging area
 git cat-file -t HEAD                   # commit
 git cat-file -t 'HEAD^{tree}'          # tree
 git cat-file -t HEAD:index.html        # blob
 ls .git/hooks                          # *.sample files; remove .sample to enable one
 ```
 
-### Switching drafts with unfinished work (two experiments, both tested)
+### Switching branches with unfinished work (two experiments, both tested)
 
 ```bash
 echo "same" > notes.txt && git add notes.txt && git commit -m notes
@@ -293,14 +293,14 @@ git stash pop                 # your unfinished edit is back
 ### Handover note for ATITHI-016
 
 ```
-Ticket:        ATITHI-016 Register of changes
+Ticket:        ATITHI-016 Record of changes
 Built:         a local Git repository (atithi-booking) with commits, a branch and a resolved conflict
 Reach it:      git log, git show, git blame in the folder
 Behaviour:     history is never edited, mistakes are fixed by new commits; Git refuses to overwrite unfinished work on a branch switch
 Cost running:  free, everything is local
 Undo:          delete the folder (the repository is the .git directory inside it)
 Known gaps:    the repository exists only on this laptop (Session 16B puts it on GitHub); git rebase, Windows Git Bash and the interactive editor screens were not tested; on a Mac the first commit works without a name, so set your own
-Next ticket:   ATITHI-016B the shared vault and team rules (Session 16B)
+Next ticket:   ATITHI-016B the shared GitHub repo and team rules (Session 16B)
 ```
 
 ## Clean up

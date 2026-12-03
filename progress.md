@@ -705,3 +705,13 @@
 - `ANALOGY_STORY.md` AWS table: new rows for user data and metadata, stop/terminate, pricing models, instance store, Elastic IP, launch template, S3 classes and access, CloudFront, SQL vs NoSQL, PITR and replicas, gateway endpoint, bastion, Session Manager, CloudWatch agent and logs, Lambda permissions and EventBridge.
 - Sessions 13, 14 and 15 are 4 to 5.5 minutes longer, from the new story and decoder scenes.
 - Still open: Session 31 also says "campus main gate" (fix in its module); re-render the S11, S14 and S00 journey clips when the author agrees.
+
+## 2026-12-03: version 2 story rolled out to the Git part (Sessions 16 and 16B)
+- `SESSION-16_*/02_script.md` and `SESSION-16B_*/02_script.md` rewritten (v1 backups kept outside the repo). Each episode opens with a story-only scene and an "Ab asli naam" decoder; teaching and lab scenes use real names only; bridges end with "Kahaani mein agla kadam"; handouts gain a "Kahaani se asli naam" table.
+- Two words changed with the author's go-ahead: the Git repository is now the **revision book** ("register" is the staff register, `/etc/passwd`, from Session 4), and revert is a **correction entry** ("slip" stays a script). "Design" for code became "blueprint", because "stall design" is the container image from Session 21.
+- Session 16 no longer opens with "Atithi's campus is built" (v1). The 16B bridge now points to the workshop and foreman (Jenkins, Session 17), not to the bell (the webhook is Session 18).
+- Lab guides: prose and code comments only (table, tray, register, vault, drafts, lock, contractor became real names); one practice commit message changed from "made in reading room" to "made in detached HEAD". Commands unchanged.
+- Diagrams: `three-places` and `team-workflow` redrawn in `_lab_tools/diagrams/git_ci_s16_s21.py` with real names and a story key (new `story_key` helper).
+- `ANALOGY_STORY.md` Git table: revision book, commit hash and author, log/diff/blame/show, objects, remote and `origin`, push/fetch/pull/clone, correction entry. Session map rows and roll-out status updated.
+- Re-timed: S16 40.8 min, S16B 38.7 min. Teleprompter text re-extracted for both; videos not rebuilt.
+- Next: Jenkins part (Sessions 17 to 20): remove "building", "truck", "campus", "wing"; fix "parchi" used for things other than a script.

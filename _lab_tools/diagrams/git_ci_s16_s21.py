@@ -9,12 +9,18 @@ def flow(d, y, items, x0=24, w=160, h=64, gap=28):
         d.arrow([(xs[i] + w, y + h/2), (xs[i+1], y + h/2)], "")
     return xs
 
+def story_key(d, y, lines):
+    """Separate key strip: story words -> real names, never mixed into the cards (version 2 story, 2026-12-03)."""
+    d.zone(24, y, 1052, 30 + 24 * len(lines), "In the story (Atithi Hotels, version 2): story word -> real name", "orange", dashed=True)
+    for k, t in enumerate(lines):
+        d.note(44, y + 42 + 24 * k, t)
+
 # ---------- S16
-d = Diagram(1100, 620, "The register and its three places (Session 16)",
-            "Your files move through three places on the way into the register. Every command here is a step between two of them.")
+d = Diagram(1100, 720, "Git's three places (Session 16)",
+            "Your files move through three places on the way into the repository. Every command here is a step between two of them.")
 d.card(24, 100, 280, 64, "Working folder", "files you edit", "gray")
-d.card(410, 100, 280, 64, "Staging tray", "what the next commit takes", "orange")
-d.card(796, 100, 280, 64, "Register (.git)", "signed, dated revisions", "green")
+d.card(410, 100, 280, 64, "Staging area", "what the next commit takes", "orange")
+d.card(796, 100, 280, 64, "Repository (.git)", "every commit, with author and date", "green")
 d.arrow([(304, 132), (410, 132)], "git add")
 d.arrow([(690, 132), (796, 132)], "git commit")
 d.zone(24, 210, 520, 170, "Undo moves", "blue")
@@ -26,21 +32,23 @@ d.note(596, 256, ".gitignore: .env, node_modules/, *.log")
 d.note(596, 282, "Committed before you ignored it? Ignoring does nothing.")
 d.note(596, 308, "git rm --cached stops tracking, but the old secret")
 d.note(596, 334, "is still in history: treat a real secret as leaked.")
-d.zone(24, 410, 1052, 150, "Drafts, merges and conflicts", "purple")
+d.zone(24, 410, 1052, 150, "Branches, merges and conflicts", "purple")
 d.card(44, 450, 220, 64, "Branch", "a pointer, not a copy", "purple")
 d.card(310, 450, 220, 64, "Merge", "fast-forward or a merge commit", "green")
 d.card(576, 450, 250, 64, "Conflict", "CONFLICT in style.css, status UU", "red")
 d.card(856, 450, 200, 64, "Inside .git", "objects, refs (Part D)", "gray")
 d.arrow([(264, 482), (310, 482)], ""); d.arrow([(530, 482), (576, 482)], "")
-d.note(24, 595, "Run for real on macOS (Git 2.54) with an automated self-check of 39 checks. Not tested: Windows Git Bash, rebase, the editor screens.", "#8a94a3")
+story_key(d, 590, ["blueprint -> code   ·   revision book -> Git repository   ·   drawing table -> working directory   ·   approval tray -> staging area   ·   revision -> commit",
+                   "draft, master -> branch, main   ·   \"you are here\" pin -> HEAD   ·   two designers moved the same wall -> merge conflict   ·   the book's back room -> .git"])
+d.note(24, 695, "Run for real on macOS (Git 2.54) with an automated self-check of 39 checks. Not tested: Windows Git Bash, rebase, the editor screens.", "#8a94a3")
 d.save(B + "SESSION-16_git-and-github/diagrams/three-places.svg")
 
 # ---------- S16B
-d = Diagram(1100, 660, "Working in a team on GitHub (Session 16B)",
-            "Work on a branch, open a pull request, let main stay locked. When you must undo, pick the move for where you are.")
+d = Diagram(1100, 750, "Working in a team on GitHub (Session 16B)",
+            "Work on a branch, open a pull request, keep main protected. When you must undo, pick the move for where you are.")
 flow(d, 90, [("Branch", "off main", "blue"), ("Commit", "small steps", "green"), ("Push", "to your branch", "orange"),
              ("Pull request", "review, checks", "purple"), ("Merge", "into main", "green")], w=170, gap=45)
-d.zone(24, 200, 330, 200, "main is locked", "red")
+d.zone(24, 200, 330, 200, "main is protected", "red")
 d.note(44, 248, "Direct push to main is refused:")
 d.note(44, 272, "GH006 Protected branch update failed.")
 d.note(44, 296, "Changes must go through a pull request.")
@@ -59,9 +67,11 @@ d.zone(24, 430, 1052, 130, "Day-to-day tools", "purple")
 d.card(44, 470, 240, 64, "stash", "park unfinished work", "purple")
 d.card(310, 470, 240, 64, "detached HEAD", "visit an old revision", "gray")
 d.card(576, 470, 240, 64, "cherry-pick", "take one commit", "green")
-d.card(842, 470, 214, 64, "fork + upstream", "the outside contractor", "orange")
-d.note(24, 592, "Run for real on GitHub: free personal account, public repo, SSH, gh, Git 2.54. A real fork from a second account was tested in Part E.", "#8a94a3")
-d.note(24, 614, "Not tested: required approvals, CODEOWNERS, merge queue, squash and rebase buttons, GitLab, Bitbucket, signed commits, the browser screens.", "#8a94a3")
+d.card(842, 470, 214, 64, "fork + upstream", "the outside contributor", "orange")
+story_key(d, 580, ["vault -> GitHub   ·   chief architect's review -> pull request   ·   lock on the master -> branch protection   ·   designer's drawer -> stash   ·   archive reading room -> detached HEAD",
+                   "lifting one page -> cherry-pick   ·   removing own unshared pages -> reset   ·   correction entry -> revert   ·   outside contractor's own copy -> fork   ·   release stamp -> tag"])
+d.note(24, 692, "Run for real on GitHub: free personal account, public repo, SSH, gh, Git 2.54. A real fork from a second account was tested in Part E.", "#8a94a3")
+d.note(24, 714, "Not tested: required approvals, CODEOWNERS, merge queue, squash and rebase buttons, GitLab, Bitbucket, signed commits, the browser screens.", "#8a94a3")
 d.save(B + "SESSION-16B_github-and-team-workflows/diagrams/team-workflow.svg")
 
 # ---------- S17
