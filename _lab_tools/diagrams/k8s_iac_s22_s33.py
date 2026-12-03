@@ -178,7 +178,7 @@ d.note(24, 730, "All parts ran in Docker (Ubuntu 24.04 containers with systemd, 
 d.save(B + "SESSION-29_ansible/diagrams/ansible-fleet.svg")
 
 # ---------- S30
-d = Diagram(1100, 680, "The same ideas on a second landlord: Azure (Session 30)",
+d = Diagram(1100, 770, "The same ideas on a second cloud: Azure (Session 30)",
             "Different names, same shapes. Real Azure account, everything deleted the same day.")
 d.zone(24, 80, 520, 220, "Guardrails and a private storage account", "blue")
 d.card(44, 120, 220, 64, "Resource group", "the folder for a project", "blue")
@@ -200,7 +200,9 @@ d.arrow([(264, 402), (294, 402)], ""); d.arrow([(514, 402), (544, 402)], "")
 d.card(814, 370, 242, 64, "Delete the group", "about 6 min, MC_ group too", "red")
 d.zone(24, 490, 1052, 110, "Azure DevOps", "orange")
 d.note(44, 536, "Pipeline with a self-hosted agent, a first-run permission prompt, an approval on prod, and a branch policy on pull requests.")
-d.note(24, 640, "Run for real on a new Azure free account (Central India). Not tested: Key Vault, managed identities, Monitor, VMs, VNets, SQL, App Service, Bicep.", "#8a94a3")
+story_key(d, 620, ["second landlord -> Azure   ·   project box -> resource group   ·   company staff directory -> Entra ID   ·   keyless hall badge -> managed identity   ·   \"mat lautao\" padlock -> resource lock",
+                   "landlord-run coordinator, its catalogue -> AKS, ACR   ·   ready-made head office: planning wall, vault, conveyor, parts store -> Azure DevOps: Boards, Repos, Pipelines, Artifacts"])
+d.note(24, 730, "Run for real on a new Azure free account (Central India). Not tested: Key Vault, managed identities, Monitor, VMs, VNets, SQL, App Service, Bicep.", "#8a94a3")
 d.save(B + "SESSION-30_azure-and-azure-devops/diagrams/azure-translation.svg")
 
 # ---------- S31

@@ -209,7 +209,7 @@ Removed from version 1: **truck, food truck, courtyard, parking bay, truck depot
 | Peering, VPN | A skywalk between two private networks; a private tunnel from your old building |
 | Gateway endpoint, bastion, Session Manager | A free private corridor from inside passages to the warehouse; a guarded gatehouse on road-facing passages; the landlord's escort service, with no door at all |
 | CloudWatch, alarms | The landlord's meters and CCTV; an alarm that phones the manager |
-| CloudWatch agent, Logs Insights, metric filter | Atithi's own meter-reader inside a hall; searching all recordings at once; a counter that clicks on one word |
+| CloudWatch agent, Logs Insights, metric filter | Atithi's own meter box inside a hall that sends its readings to the landlord (not "meter reader": that is Prometheus, Session 26); searching all recordings at once; a counter that clicks on one word |
 | Lambda | An on-call freelancer who appears when a bell rings, does one job and leaves; paid per job |
 | Execution role vs resource policy, DLQ, EventBridge | The freelancer's duty badge vs the bell's list of who may ring it; the failed-jobs tray; the central bell desk with a timetable (in UTC) and "when this happens" rules |
 | SNS / SQS | A public-address announcement / a token queue so no request is lost |
@@ -325,6 +325,11 @@ How they sit together: Terraform books the halls and passages, Ansible sets up e
 |---|---|
 | Azure, GCP | Other landlords: the same kinds of halls, different names |
 | Azure DevOps (Boards, Repos, Pipelines, Test Plans, Artifacts) | A landlord's ready-made head office: planning wall, vault, conveyor, inspection, parts store |
+| Tenant (Entra ID), subscription, resource group | The company's staff directory; an account with the landlord; one box per project (remove the box, remove everything in it) |
+| Azure RBAC, managed identity, service principal | A permission card: what, where, who; a hall's own badge with no key; an app's staff ID with a password |
+| Azure Policy, resource lock | The landlord's rules for every box; a "mat lautao" padlock |
+| App Service, Application Gateway, private endpoint | A hall the landlord fully services (you bring only your content); the marshal who reads where a guest wants to go; a private doorway from the passages to a landlord service |
+| Service connection, environment approval, variable group | The conveyor's connection badge (from a signed note); the production door that waits for a named "haan"; a key cabinet linked to the landlord's safe |
 | AI agent | The assistant, now given tools and limited authority to act on its own |
 | MCP server | A standard service hatch through which the assistant can safely use the hotel's tools |
 | AIOps | The assistant watches the control room and logbooks and gives first response |

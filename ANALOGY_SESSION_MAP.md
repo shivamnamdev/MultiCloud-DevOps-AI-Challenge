@@ -6,7 +6,7 @@ This file applies the Atithi Hotels story in [ANALOGY_STORY.md](ANALOGY_STORY.md
 - **Story beat** is what happens in the company during that session. It is told in a story-only scene, followed by a separate "Ab asli naam" scene that maps each story word to its real name. Teaching and lab scenes use real names only.
 - **New story words** are the terms the session introduces. Later sessions reuse them without re-explaining.
 - **Hotel services:** in sessions 21-26 and 31-33, microservices are stalls that each serve a real hotel service (reservations, housekeeping, restaurant, billing, laundry). Use the tables in the "Hotel services" section of [ANALOGY_STORY.md](ANALOGY_STORY.md).
-- **Roll-out status (version 2):** done in Sessions 00 to 29, including 05B and 16B (scripts, guides, static diagrams, teleprompter text). Sessions 30 onward still use version 1 words (building, truck, campus as your network, wing) until their module is rolled out. Teleprompter videos rebuilt locally for 00 to 03 only. The animated clips for Sessions 11 and 14 (and the Session 00 journey clip) have v2 sources but have not been re-rendered.
+- **Roll-out status (version 2):** done in Sessions 00 to 30, including 05B and 16B (scripts, guides, static diagrams, teleprompter text). Sessions 31 onward still use version 1 words (building, truck, campus as your network, wing) until their module is rolled out. Teleprompter videos rebuilt locally for 00 to 03 only. The animated clips for Sessions 11 and 14 (and the Session 00 journey clip) have v2 sources but have not been re-rendered.
 
 ## Foundation
 
@@ -69,7 +69,7 @@ This file applies the Atithi Hotels story in [ANALOGY_STORY.md](ANALOGY_STORY.md
 
 | # | Session | Zoom | Story beat | New story words |
 |---|---|---|---|---|
-| 30 | azure-and-azure-devops | 2 and 3 | You sign with a second landlord. A translation table shows the same halls under new names, and this landlord offers a ready-made head office: planning wall, vault, conveyor and parts store. | second landlord (Azure), planning wall (Boards) |
+| 30 | azure-and-azure-devops | 2 and 3 | You sign with a second landlord. A translation table shows the same halls under new names, and this landlord offers a ready-made head office: planning wall, vault, conveyor and parts store. | second landlord (Azure), project box (resource group), keyless hall badge (managed identity), "mat lautao" padlock (resource lock), planning wall (Boards), parts store (Artifacts) |
 | 31 | capstone-cicd-pipeline | All | The first grand opening. A revision enters the vault, the bell rings, the foreman fabricates and inspects, a stall design is made, a stall is set up in a hall, and a guest is served, in the real order of the visit. | none: every word is reused |
 | 31B | gitops-with-argo-cd (optional) | 3 | Instead of a foreman pushing every new stall out, a site supervisor lives at the expo, compares the standing orders kept in the config vault with what is really there every few minutes, and fixes any difference. Rolling back means putting back an older page in the vault. | site supervisor (Argo CD), config vault (the config repo) |
 | 32 | ai-apps-and-mlops-on-cloud | 3 | One stall phones an outside expert for each guest question. Another runs a trained brain under the AWS-run expo coordinator, and that brain is shipped and re-trained like any stall. | outside expert (LLM API), trained brain (model) |

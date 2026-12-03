@@ -744,3 +744,13 @@
 - Diagrams: S27 to S29 redrawn with real names and a story key; `ansible-crew` renamed `ansible-fleet`.
 - Re-timed: S27 44.2, S28 44.8, S29 48.4 minutes. Teleprompter text re-extracted; videos not rebuilt.
 - Still open: Sessions 30 onward (Azure, GitOps, capstone, AI, career) still use v1 words; Session 31 says "campus main gate"; the S31B "site supervisor" clashes with systemd's shift supervisor.
+
+## 2026-12-03: version 2 story rolled out to the Azure module (Session 30)
+- `SESSION-30_*/02_script.md` rewritten (v1 backup kept outside the repo): a story-only scene and an "Ab asli naam" decoder at the start of every episode, real names only in teaching and lab scenes, "Kahaani mein agla kadam" bridges, and a "Kahaani se asli naam" table in the handout.
+- Version 1 words removed: building, campus, wing, truck, depot, operations command, contractor, register, foreman and workbench in teaching text.
+- New story words: the second landlord, the translation table's "farq" column, the company's staff directory (tenant, Entra ID), the account with the landlord (subscription), one box per project (resource group), the permission card (RBAC), a hall's own keyless badge (managed identity), an app's password staff ID (service principal), the landlord's rules and a "mat lautao" padlock (Azure Policy, resource lock), a fully serviced hall (App Service), the marshal who reads the path (Application Gateway), a private doorway (private endpoint), and the ready-made head office (Azure DevOps: planning wall, vault, conveyor, inspection, parts store; connection badge; production door; key cabinet linked to the landlord's safe).
+- Clash fixed: Session 15's CloudWatch agent was "hall ke andar ka meter-reader", which clashed with Prometheus as the meter reader (S26). It is now a **meter box** inside the hall that sends its readings to the landlord (true to how the agent pushes data). Five lines changed in the S15 script; S15 re-timed (42.6 min) and its teleprompter text re-extracted.
+- Lab guide: three wording fixes (ticket title, the translation table's first column, "new cloud"). The Terraform resource name `azurerm_storage_account.warehouse` is a tested name and stays.
+- Diagram: `azure-translation` redrawn with a story key.
+- Re-timed: S30 46.8 minutes. Teleprompter text re-extracted; videos not rebuilt.
+- Still open: Sessions 31 onward (capstone, GitOps, AI, career) use v1 words; S31 says "campus main gate"; S31B's "site supervisor" clashes with systemd's shift supervisor.

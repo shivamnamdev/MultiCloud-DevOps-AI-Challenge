@@ -8,7 +8,7 @@
 - **Focus:** CloudWatch metrics, namespaces, dimensions, alarms (evaluation periods, missing data, actions), CloudWatch Logs and Logs Insights, retention, metric filters, SNS topics and subscriptions, billing alerts (budgets), Lambda (handler, role, memory, timeout, cold start, retries), event sources (S3, EventBridge), loops and idempotency, scheduled automation
 - **Builds on:** Session 07 (boto3, `DryRun`), Session 08 (tags, budget), Session 09 (execution role, resource policy), Session 10 (CPU credits, Auto Scaling), Session 12 (S3), Session 13 (connection limits), Session 14 (Lambda in a VPC needs a path out)
 - **Story position:** Zoom level 2, the landlord's campus. Landlord ke meters aur CCTV, ek alarm jo manager ko phone kare, ek public-address system, aur ek freelancer jo ghanti bajne par aata hai, ek kaam karta hai aur chala jaata hai.
-- **Story words introduced:** landlord ke meters (CloudWatch metrics), hall ke andar ka meter-reader (CloudWatch agent), alarm jo phone kare (CloudWatch alarm), CCTV room aur uski recordings (CloudWatch Logs), recordings mein khoj (Logs Insights), ek shabd ka counter (metric filter), public-address notice board (SNS topic), freelancer (Lambda), ghanti (event), "kaun ghanti baja sakta hai" (resource policy), failed-jobs tray (dead-letter queue), ghanti desk aur uska timetable (EventBridge rules and schedules). Duty badge (role), warehouse aur box (S3), dispatch desk (NAT) pehle se.
+- **Story words introduced:** landlord ke meters (CloudWatch metrics), hall ke andar ka meter box (CloudWatch agent), alarm jo phone kare (CloudWatch alarm), CCTV room aur uski recordings (CloudWatch Logs), recordings mein khoj (Logs Insights), ek shabd ka counter (metric filter), public-address notice board (SNS topic), freelancer (Lambda), ghanti (event), "kaun ghanti baja sakta hai" (resource policy), failed-jobs tray (dead-letter queue), ghanti desk aur uska timetable (EventBridge rules and schedules). Duty badge (role), warehouse aur box (S3), dispatch desk (NAT) pehle se.
 - **Lab project:** Atithi's booking instance gets a CPU alarm that emails the manager, a billing alert, a Lambda that stops dev instances at night, and a Lambda that reacts when a new room photo lands in S3.
 - **Cost rule (AWS):** alarms, custom metrics, log storage and Lambda invocations each have their own small charge, and free-tier terms change. Check the live pricing pages first. Every lab ends by deleting the alarms, the topic, the functions and the schedule.
 - **Episodes:**
@@ -21,31 +21,31 @@
 
 # 📺 EPISODE 1: CloudWatch Metrics aur Alarms
 
-### [00:00 – 01:45] Scene 1: Guest ne Bataya (sirf kahaani)
-**[VISUAL: A festival night. Atithi's booking page slows, then stops. A guest posts "Atithi's booking page is down"; head office learns about it from the post. Then the landlord's meters on every hall, the marshal and the records office, each reading every few minutes. One gap: the landlord's meters cannot see inside a hall's cupboards (how full its memory and shelves are) unless Atithi puts its own meter-reader inside. Four dials on a board: how long guests wait, how many come, how many are turned away, what is filling up. An alarm clipped to one meter: "two of the last three readings above the line → ring". Its light has three colours: fine, ringing, not enough readings yet. A sign: every alarm has someone who answers it.]**
+### [00:00 – 01:50] Scene 1: Guest ne Bataya (sirf kahaani)
+**[VISUAL: A festival night. Atithi's booking page slows, then stops. A guest posts "Atithi's booking page is down"; head office learns about it from the post. Then the landlord's meters on every hall, the marshal and the records office, each reading every few minutes. One gap: the landlord's meters cannot see inside a hall's cupboards (how full its memory and shelves are) unless Atithi puts its own meter box inside, which sends its readings to the landlord. Four dials on a board: how long guests wait, how many come, how many are turned away, what is filling up. An alarm clipped to one meter: "two of the last three readings above the line → ring". Its light has three colours: fine, ringing, not enough readings yet. A sign: every alarm has someone who answers it.]**
 
 **(Voiceover):**
-Festival season ki ek raat. Booking site dheemi hui, phir band ho gayi. Atithi ko pata kaise chala? Ek guest ki post se. Ye sharm ki baat hai, kyunki landlord har hall, marshal aur records office par pehle se meters lagata hai, jo har kuch minute mein reading leta hai. Par ek kami hai: landlord ke meters hall ki almariyon ke andar nahi dekh sakte, ki memory aur shelves kitni bhari hain. Uske liye Atithi ko hall ke andar apna meter-reader lagana padta hai. Meters bahut hain, par sab par nazar rakhna shor hai. Chaar dial kaafi hain: guest kitni der intezaar karta hai, kitne guest aa rahe hain, kitne wapas lautaaye ja rahe hain, aur kya bhar raha hai. Phir ek alarm, jo ek meter par chipka hai: "pichhli teen readings mein se do line ke upar, to ghanti." Uski batti ke teen rang: sab theek, ghanti baj rahi hai, aur abhi readings kam hain. Aur ek niyam: har alarm ke peeche koi ho jo jawab de, warna wo sirf shor hai. Ab asli naam.
+Festival season ki ek raat. Booking site dheemi hui, phir band ho gayi. Atithi ko pata kaise chala? Ek guest ki post se. Ye sharm ki baat hai, kyunki landlord har hall, marshal aur records office par pehle se meters lagata hai, jo har kuch minute mein reading leta hai. Par ek kami hai: landlord ke meters hall ki almariyon ke andar nahi dekh sakte, ki memory aur shelves kitni bhari hain. Uske liye Atithi ko hall ke andar apna meter box lagana padta hai, jo readings landlord ko bhejta hai. Meters bahut hain, par sab par nazar rakhna shor hai. Chaar dial kaafi hain: guest kitni der intezaar karta hai, kitne guest aa rahe hain, kitne wapas lautaaye ja rahe hain, aur kya bhar raha hai. Phir ek alarm, jo ek meter par chipka hai: "pichhli teen readings mein se do line ke upar, to ghanti." Uski batti ke teen rang: sab theek, ghanti baj rahi hai, aur abhi readings kam hain. Aur ek niyam: har alarm ke peeche koi ho jo jawab de, warna wo sirf shor hai. Ab asli naam.
 
-### [01:45 – 03:00] Scene 2: Ab Asli Naam: CloudWatch Metrics, Namespace aur Dimension
-**[VISUAL: A decoder card: the landlord's meters → Amazon CloudWatch metrics; a reading every few minutes → a period (5 minutes basic, 1 minute detailed); which hall's meter → a dimension (`InstanceId`); which kind of meter → a namespace (`AWS/EC2`); Atithi's meter-reader inside → the CloudWatch agent (memory, disk); the four dials → latency, traffic, errors, saturation; the alarm → a CloudWatch alarm; its three colours → OK, ALARM, INSUFFICIENT_DATA. Then a graph of `CPUUtilization` for one instance with labels: namespace `AWS/EC2`, metric `CPUUtilization`, dimension `InstanceId=i-0abc`, period 5 minutes, statistic Average.]**
+### [01:50 – 03:05] Scene 2: Ab Asli Naam: CloudWatch Metrics, Namespace aur Dimension
+**[VISUAL: A decoder card: the landlord's meters → Amazon CloudWatch metrics; a reading every few minutes → a period (5 minutes basic, 1 minute detailed); which hall's meter → a dimension (`InstanceId`); which kind of meter → a namespace (`AWS/EC2`); Atithi's meter box inside → the CloudWatch agent (memory, disk); the four dials → latency, traffic, errors, saturation; the alarm → a CloudWatch alarm; its three colours → OK, ALARM, INSUFFICIENT_DATA. Then a graph of `CPUUtilization` for one instance with labels: namespace `AWS/EC2`, metric `CPUUtilization`, dimension `InstanceId=i-0abc`, period 5 minutes, statistic Average.]**
 
 **(Voiceover):**
 Landlord ke meters CloudWatch metrics hain. Monitoring ka pura maksad yahi hai ki pehle aapko pata chale, user ko nahi. Metric ek reading hai jo samay ke saath badalti hai, jaise instance ka CPU. Teen shabd yaad rakho. Namespace: ye metric kis service ka hai, jaise `AWS/EC2`. Metric ka naam: `CPUUtilization`. Dimension: ye reading kis resource ki hai, jaise `InstanceId`. Aur statistic: us period ka average, maximum ya total. EC2 ke basic metrics paanch minute par aate hain, detailed monitoring ek minute par, jo alag paisa leti hai. Ek zaroori jaal: instance ki memory aur disk ka bharna AWS ko bahar se dikhta hi nahi, kyunki wo OS ke andar ki baat hai. Unke liye CloudWatch agent instance par lagana padta hai. Chaar dial aur alarm ab detail mein.
 
-### [03:00 – 04:00] Scene 3: Kya Dekhna Chahiye
+### [03:05 – 04:05] Scene 3: Kya Dekhna Chahiye
 **[VISUAL: A list of four golden signals beside the booking site: latency, traffic, errors, saturation. Each linked to a real metric: ALB `TargetResponseTime`, `RequestCount`, `HTTPCode_Target_5XX_Count`, EC2 CPU and RDS connections.]**
 
 **(Voiceover):**
 Metrics bahut hain, par har metric par alarm nahi lagana. Chaar cheezein dekho. Latency: user ko jawab kitni der mein mila. Traffic: kitni requests aa rahi hain. Errors: kitne request fail hue. Saturation: koi cheez bhar to nahi rahi, jaise CPU, disk ya Session 13 ke database ke connections. Atithi ke liye ye ALB ka `TargetResponseTime`, `RequestCount` aur 5xx ginti, instances ka CPU, aur database ke connections hain. Session 10 ka ek aur point yaad rakho: T-series instance mein CPU credits bhi ek metric hain, aur wo khatam ho jaayein to CPU achanak dheema ho jaata hai.
 
-### [04:00 – 05:20] Scene 4: CloudWatch Alarm
+### [04:05 – 05:25] Scene 4: CloudWatch Alarm
 **[VISUAL: An alarm form: metric CPU > 70 for 2 of 3 data points, period 5 minutes. Three states: OK, ALARM, INSUFFICIENT_DATA. A small box "missing data: treat as ...". Actions: notify a topic, an Auto Scaling policy, an EC2 action.]**
 
 **(Voiceover):**
 Alarm ek metric par nazar rakhta hai aur ek shart likhta hai: "agar CPU 70 se upar ho, paanch minute ke teen mein se do readings mein, to ALARM." Alarm ki teen states hain: OK, ALARM, aur INSUFFICIENT_DATA, jab abhi kaafi readings nahi mili. Ek chhota setting zaroori hai: missing data ko kaise maanein. Agar instance band hai aur reading nahi aa rahi, to alarm ko ALARM dikhana chahiye ya OK, ye aap tay karte ho. Action mein aap topic par notification bhej sakte ho, Auto Scaling ki policy chala sakte ho, ya EC2 instance ko reboot, recover ya stop karwa sakte ho. Rule: har alarm ke peeche ek insaan ya ek kaam hona chahiye. Jis alarm par koi kuch nahi karta, wo shor hai, aur shor se log asli alarm bhi sunna band kar dete hain.
 
-### [05:20 – 09:10] Scene 5: Lab: Pehla CPU Alarm
+### [05:25 – 09:15] Scene 5: Lab: Pehla CPU Alarm
 **[VISUAL: Create alarm on `CPUUtilization` > 60 for 1 of 1 data points, period 1 minute. SSH into the instance: `sudo apt install -y stress`, `stress --cpu 2 --timeout 300`. The alarm turns ALARM in a few minutes.]**
 
 **(Voiceover):**
@@ -53,7 +53,7 @@ Lab. Ek lab instance par CloudWatch mein alarm banao: `CPUUtilization` 60 se upa
 
 Is session ka ticket, ATITHI-015. Mrs. Mehta kehti hain: "Koi problem ho to pehle mujhe pata chale, guests ko nahi, aur chhote roz ke kaam apne aap ho jayein." Done when: custom metric ka alarm ALARM aur phir OK ho, CPU alarm load par jale, SNS se queue tak message aaye, Lambda chale aur uska cold start dikhe, aur stop-dev sirf chalte hue dev instances band kare. Ant mein handover note likhna aur saaf likhna ki email delivery test nahi hui.
 
-### [09:10 – 09:30] Scene 6: Recap aur Bridge
+### [09:15 – 09:35] Scene 6: Recap aur Bridge
 **[VISUAL: A card: "metric = namespace + name + dimension · agent for memory and disk · four things to watch · alarm states · every alarm has an owner". Then a teaser frame from the story: the landlord's CCTV room, and a public-address notice board.]**
 
 **(Voiceover):**
@@ -263,7 +263,7 @@ Recap: AWS ka poora safar: EC2, storage, networking, database, monitoring aur La
 | Kahaani | Asli naam |
 |---|---|
 | Landlord ke meters | CloudWatch metrics |
-| Hall ke andar Atithi ka meter-reader | CloudWatch agent |
+| Hall ke andar Atithi ka meter box | CloudWatch agent |
 | Chaar dial | Latency, traffic, errors, saturation |
 | Meter par chipka alarm, uske teen rang | CloudWatch alarm: OK, ALARM, INSUFFICIENT_DATA |
 | CCTV room, service aur hall ke hisaab se | CloudWatch Logs: log group, log stream |

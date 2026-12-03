@@ -2,7 +2,7 @@
 
 *Extracted word-for-word from `02_script.md` by `tools/teleprompter/extract.py` (voiceover prose only; [VISUAL] directives, code fences and metadata removed; markdown stripped). If you edit spoken text, edit the script first, then re-run extraction. `teleprompter/` videos are built from this file.*
 
-**Spoken words:** ~3,188 · **Episodes:** 4
+**Spoken words:** ~3,195 · **Episodes:** 4
 
 ---
 
@@ -10,7 +10,7 @@
 
 ## Guest ne Bataya (sirf kahaani)
 
-Festival season ki ek raat. Booking site dheemi hui, phir band ho gayi. Atithi ko pata kaise chala? Ek guest ki post se. Ye sharm ki baat hai, kyunki landlord har hall, marshal aur records office par pehle se meters lagata hai, jo har kuch minute mein reading leta hai. Par ek kami hai: landlord ke meters hall ki almariyon ke andar nahi dekh sakte, ki memory aur shelves kitni bhari hain. Uske liye Atithi ko hall ke andar apna meter-reader lagana padta hai. Meters bahut hain, par sab par nazar rakhna shor hai. Chaar dial kaafi hain: guest kitni der intezaar karta hai, kitne guest aa rahe hain, kitne wapas lautaaye ja rahe hain, aur kya bhar raha hai. Phir ek alarm, jo ek meter par chipka hai: "pichhli teen readings mein se do line ke upar, to ghanti." Uski batti ke teen rang: sab theek, ghanti baj rahi hai, aur abhi readings kam hain. Aur ek niyam: har alarm ke peeche koi ho jo jawab de, warna wo sirf shor hai. Ab asli naam.
+Festival season ki ek raat. Booking site dheemi hui, phir band ho gayi. Atithi ko pata kaise chala? Ek guest ki post se. Ye sharm ki baat hai, kyunki landlord har hall, marshal aur records office par pehle se meters lagata hai, jo har kuch minute mein reading leta hai. Par ek kami hai: landlord ke meters hall ki almariyon ke andar nahi dekh sakte, ki memory aur shelves kitni bhari hain. Uske liye Atithi ko hall ke andar apna meter box lagana padta hai, jo readings landlord ko bhejta hai. Meters bahut hain, par sab par nazar rakhna shor hai. Chaar dial kaafi hain: guest kitni der intezaar karta hai, kitne guest aa rahe hain, kitne wapas lautaaye ja rahe hain, aur kya bhar raha hai. Phir ek alarm, jo ek meter par chipka hai: "pichhli teen readings mein se do line ke upar, to ghanti." Uski batti ke teen rang: sab theek, ghanti baj rahi hai, aur abhi readings kam hain. Aur ek niyam: har alarm ke peeche koi ho jo jawab de, warna wo sirf shor hai. Ab asli naam.
 
 ## Ab Asli Naam: CloudWatch Metrics, Namespace aur Dimension
 

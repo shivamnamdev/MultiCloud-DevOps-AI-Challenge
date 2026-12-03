@@ -18,7 +18,7 @@ Starter files: `lab_files/terraform/main.tf`, `lab_files/rooms-service/` (a tiny
 
 ---
 
-## Ticket ATITHI-030: the same business on another landlord
+## Ticket ATITHI-030: the same business on another cloud
 
 **Client asks (Mrs. Mehta):** "Kal ko hum doosre cloud par bhi ja sakte hain. Mujhe bharosa chahiye ki jo hamne seekha wo wahan bhi chalega, aur wahan bhi bill haath se bahar na jaye."
 
@@ -62,7 +62,7 @@ Fill your own table from the real Azure portal. This is our starting point; chec
 | People and logins | IAM | **Microsoft Entra ID** (identities) plus **Azure RBAC** (permissions) | Cloud IAM |
 | Virtual server | EC2 | Virtual Machine | Compute Engine |
 | Private network | VPC | Virtual Network (VNet) | VPC |
-| Door guard | security group | Network Security Group (NSG) | firewall rules |
+| Firewall | security group | Network Security Group (NSG) | firewall rules |
 | Object storage | S3 | Blob Storage, inside a **storage account** | Cloud Storage |
 | Secrets | Secrets Manager | Key Vault | Secret Manager |
 | Image registry | ECR | Azure Container Registry (ACR) | Artifact Registry |
@@ -258,7 +258,7 @@ curl http://EXTERNAL_IP/rooms             # two rooms          200
 curl http://EXTERNAL_IP/nope              # {"error": "not found"}  404
 ```
 
-All pods pulled the image from ACR **without any pull secret**: `--attach-acr` had given the cluster the right to read your registry. That is the "same YAML, new landlord" point from the script.
+All pods pulled the image from ACR **without any pull secret**: `--attach-acr` had given the cluster the right to read your registry. That is the "same YAML, new cloud" point from the script.
 
 ### C5. Delete everything, then check
 
