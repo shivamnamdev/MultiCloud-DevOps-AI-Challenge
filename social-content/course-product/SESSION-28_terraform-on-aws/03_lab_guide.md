@@ -405,6 +405,7 @@ Next ticket:   ATITHI-029 configure every server the same way (Session 29)
 | `Error acquiring the state lock` | Another apply is running, or a crash left a lock | Read `Who` and `Created`; `force-unlock` only if nobody is applying |
 | `Backend configuration changed` | Backend block or settings changed | `terraform init -reconfigure` or `-migrate-state` |
 | Plan wants to replace everything after a rename | Missing `moved` block | Add it before applying |
+| `plan` works but `apply` fails with `UnauthorizedOperation` or `AccessDenied` | `plan` only reads; `apply` needs write permissions the identity does not have (this is why the pipeline has a read-only `tf-plan` role and a separate `tf-apply` role) | `aws sts get-caller-identity`, read the denied action in the error, and grant only that permission to the apply identity |
 | Trivy first run is slow or fails offline | It downloads its rules | Run once with internet |
 
 ## What we did not test

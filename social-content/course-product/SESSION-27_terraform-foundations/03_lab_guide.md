@@ -394,7 +394,8 @@ Next ticket:   ATITHI-028 two environments from one module (Session 28)
 |---|---|---|
 | `No value for required variable my_ip_cidr` | No default on purpose | Create `terraform.tfvars` or use `-var my_ip_cidr=...` |
 | `Error acquiring ...` or `credentials` errors on real AWS | Wrong profile or none | `aws sts get-caller-identity`, then `export AWS_PROFILE=...` |
-| `InvalidAMIID` or no AMI found | Region has no matching image | Check `var.region`, or search the AMI name in that region |
+| `InvalidAMIID`, or `Your query returned no results` from `data.aws_ami` | Region has no matching image, or the name filter asks for an old release (for example Ubuntu 18.04) | Check `var.region`, search the AMI name in that region, and update the filter to a current release |
+| `terraform init` cannot download the provider | A proxy, firewall or antivirus blocks the Terraform Registry | Not a code problem: check internet access and the proxy settings, or ask the network team to allow the registry |
 | Plan wants to replace the server after a rename | Missing `moved` block | Add it before applying |
 | `Instance cannot be destroyed` | A `prevent_destroy` setting | Remove it deliberately, then retry |
 | `dot: command not found` after `terraform graph` | Graphviz not installed | Skip the PNG, the text graph is enough |
