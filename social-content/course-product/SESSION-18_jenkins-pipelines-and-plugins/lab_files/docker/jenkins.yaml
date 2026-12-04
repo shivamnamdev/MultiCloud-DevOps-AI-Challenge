@@ -10,7 +10,7 @@ jenkins:
   authorizationStrategy: loggedInUsersCanDoAnything
 unclassified:
   location:
-    url: "http://localhost:8080/"
+    url: "http://localhost:${JENKINS_PORT:-8080}/"   # follows JENKINS_PORT, so links and the CLI also work on 18080
   globalLibraries:
     libraries:
       - name: "ci-lib"
