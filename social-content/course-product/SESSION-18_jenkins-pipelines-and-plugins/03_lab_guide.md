@@ -136,7 +136,7 @@ WorkflowScript: 11: Undefined section "stage" @ line 11, column 3.
 WorkflowScript: 1: Missing required section "stages" @ line 1, column 1.
 ```
 
-With the typo fixed: `Jenkinsfile successfully validated.` Note what the linter does not catch: the `agent`-with-`parallel` mistake from Break 1 appears only when the build starts. Always do one real run.
+With the typo fixed: `Jenkinsfile successfully validated.` The linter also catches Break 1: given the file with `agent any` on `Checks`, it answers with the same `"agent" is not allowed in stage "Checks"` message and line 13 (checked on 2026-12-05). It checks the structure only, though, so a wrong shell command, a missing tool or a failing test still shows up only in a real run. Always do one.
 
 ### Check yourself
 
@@ -175,9 +175,10 @@ With the practice setting, call `notifyCommit` with nothing new:
 
 ```
 Scheduled polling of bell
+No Git consumers using SCM API plugin for: /repos/booking-service
 ```
 
-Expected response `[http 200]`, but **no new build** (nothing changed). Now install a hook in your repo, `.git/hooks/post-commit`, and make it executable:
+Expected response `[http 200]`, but **no new build** (nothing changed). The second line is harmless: it only says no multibranch job uses this repository. Now install a hook in your repo, `.git/hooks/post-commit`, and make it executable:
 
 ```sh
 #!/bin/sh
@@ -384,4 +385,6 @@ Setup we used, and a safe way to do it. A temporary **public** repository, the p
 
 ## What we did not test
 
-Everything ran on Jenkins 2.580.2 LTS in Docker with a local AWS emulator. The jobs were created through the Jenkins command line with the settings the browser forms would save; we did not click through the web pages, and the approval was done with the same URL the button uses. We did not run: the `notifyCommit` access-token configuration page, real AWS apart from SNS publishing with a role (tested), SonarQube and `waitForQualityGate`, Slack or email plugins, and the Stage View colours.
+Re-run end to end on 2026-12-05 with `JENKINS_PORT=18080` (Jenkins 2.580.3 LTS, AWS CLI 1.46.3): Parts A to D matched, with build links now showing the 18080 port. Two corrections came from that run: the linter does catch Break 1 (Part A5), and `notifyCommit` prints a second, harmless line (Part B2).
+
+Everything first ran on Jenkins 2.580.2 LTS in Docker with a local AWS emulator. The jobs were created through the Jenkins command line with the settings the browser forms would save; we did not click through the web pages, and the approval was done with the same URL the button uses. We did not run: the `notifyCommit` access-token configuration page, real AWS apart from SNS publishing with a role (tested), SonarQube and `waitForQualityGate`, Slack or email plugins, and the Stage View colours.
