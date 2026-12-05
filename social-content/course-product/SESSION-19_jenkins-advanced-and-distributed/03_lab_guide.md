@@ -232,7 +232,7 @@ Expected: `upload: ... to s3://jenkins-backups/jenkins/jenkins-<timestamp>.tgz` 
 docker compose -f compose.yml exec jenkins aws --endpoint-url http://floci:4566 s3 ls s3://jenkins-backups/jenkins/
 ```
 
-Expected: one file of about **190 MB** (ours: 199,830,733 bytes). Most of that is the plugins; your jobs are tiny. Look inside it: `tar -tzf` shows `jenkins_home/secrets/master.key`, `jenkins_home/credentials.xml`, `jenkins_home/jobs/...`, `jenkins_home/nodes/...` and `jenkins_home/users/...`, and **no** `workspace` entries. Schedule it with `cron` and `flock` like Session 6, and add an S3 **lifecycle rule** that deletes backups after 14 days.
+Expected: one file of about **190 MB** (ours: 199,830,733 bytes). Most of that is the plugins; your jobs are tiny. Look inside it: `tar -tzf` shows `jenkins_home/secrets/master.key`, `jenkins_home/credentials.xml`, `jenkins_home/jobs/...` and `jenkins_home/users/...` (and `jenkins_home/nodes/...` once Part D has added the agent), and **no** `workspace` entries. Schedule it with `cron` and `flock` like Session 6, and add an S3 **lifecycle rule** that deletes backups after 14 days.
 
 ### C3. The restore test
 
@@ -254,6 +254,8 @@ docker run -d --name jenkins-restore --network docker_default -p 18081:8080 \
 ```
 
 (`docker-jenkins` is the image name compose gave it; check with `docker images`. The network name is the folder name plus `_default`.) On a real server this is the script's recipe: install the same Jenkins version on a second building, `sudo systemctl stop jenkins`, extract into `/var/lib`, `sudo chown -R jenkins:jenkins /var/lib/jenkins`, `sudo systemctl start jenkins`.
+
+**Order matters.** If you take the backup now, before Part D, it has no `nodes/` folder and no `workbench` job yet: the restore shows three jobs and a credential that still decrypts, and no node. That already proves the restore. To see the node come back (and the node failure in the break below), run the backup again after Part D and restore that one. The list below is from a backup taken after Part D.
 
 Open `http://localhost:18081` and check. In our test the restored Jenkins had:
 
@@ -399,4 +401,6 @@ Tested with a real S3 bucket (`atithi-pass-<number>`, versioning on) and a role 
 
 ## What we did not test
 
-Everything ran on Jenkins 2.580.2 LTS in Docker with a local S3 emulator and a container as the agent. The jobs, credentials and node were created through the Jenkins command line with the settings the browser forms would save; we did not click through the web pages. We did not run: GitHub pull-request discovery and checks, branch protection with a required Jenkins check, fork-trust settings, a Jenkins server using an instance role (the duty badge test used `assume-role`), a real second VM in a private wing and its security groups, the Known-hosts and Manually-trusted host key strategies, `agent { docker { ... } }`, cron with `flock`, a real Jenkins upgrade, or the Stage View colours.
+Re-run end to end on 2026-12-05 with `JENKINS_PORT=18080` (Jenkins 2.580.3 LTS): Parts A to D matched (backup 201,844,880 bytes; agent online after 2 seconds; reconnect after 32 seconds). That run found that the restore checklist assumed a backup taken after Part D; Part C3 now says so.
+
+Everything first ran on Jenkins 2.580.2 LTS in Docker with a local S3 emulator and a container as the agent. The jobs, credentials and node were created through the Jenkins command line with the settings the browser forms would save; we did not click through the web pages. We did not run: GitHub pull-request discovery and checks, branch protection with a required Jenkins check, fork-trust settings, a Jenkins server using an instance role (the duty badge test used `assume-role`), a real second VM in a private wing and its security groups, the Known-hosts and Manually-trusted host key strategies, `agent { docker { ... } }`, cron with `flock`, a real Jenkins upgrade, or the Stage View colours.
