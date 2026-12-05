@@ -41,7 +41,7 @@ lab_files/atithi-lab-iam-oidc-policy.json   lets a restricted lab user create Gi
 |---|---|---|
 | The check runs | push to a branch | `test (3.11)` about 12 s, `test (3.12)` about 11 s, `security` about 49 s, all green |
 | A failing check blocks the merge | a failing test, then `gh pr merge` | status `BLOCKED`, merge refused even for the owner (`enforce_admins`) |
-| The cache works | run the workflow twice | `Cache hit` and `Cache restored successfully`; `test (3.12)` took 7 s |
+| The cache works | run the workflow twice | `Cache hit` and `Cache restored successfully`; `test (3.12)` took 7 to 11 s |
 | Production needs a person | an environment with a required reviewer | the `deploy` job shows `waiting` until it is approved |
 | A secret is stopped locally | commit a fake AWS key | refused with `RuleID: aws-access-token`, the file and line, the secret shown as `REDACTED`; `--no-verify` skips it, so the pipeline must check too |
 | No stored key | sign in with OIDC | the workflow assumes an AWS role by identity token (tested on a real account, role limited to one branch) |
@@ -83,7 +83,7 @@ gh repo create YOUR-NAME/atithi-actions-lab --public --source=. --push
 - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
 ```
 
-(The script's `@v7` tags exist: checkout v7.0.1, setup-python v7.1.0, upload-artifact v7.0.2, configure-aws-credentials v6.3.0 on the day we tested. Look up the current ones yourself, and let Dependabot, `.github/dependabot.yml`, keep them fresh.)
+(The script's `@v7` tags exist: checkout v7.0.1, setup-python v7.1.0, upload-artifact v7.0.2, configure-aws-credentials v6.3.0 on the day we tested; on 2026-12-05 Dependabot proposed v6.3.2 within a minute, and the OIDC step below ran on v6.3.2. Look up the current ones yourself, and let Dependabot, `.github/dependabot.yml`, keep them fresh.)
 
 ```bash
 gh run list
@@ -91,7 +91,7 @@ gh run watch                 # pick the run
 gh run view RUN_ID --log
 ```
 
-What we saw: the push started two runs, `ci` and a **Dependabot** run (that is the `dependabot.yml` file being read, not your code). `ci` finished green: `test (3.11)` in 12 s, `test (3.12)` in 11 s, `security` in 49 s (it downloads tools).
+What we saw: the push started two runs, `ci` and a **Dependabot** run (that is the `dependabot.yml` file being read, not your code). **That Dependabot run can open a pull request at once** (on 2026-12-05 it opened PR #1, bumping `configure-aws-credentials`), so your own pull requests may not start at #1: always use the number that `gh pr create` prints. `ci` finished green: `test (3.11)` in 12 s, `test (3.12)` in 11 s, `security` in 49 s (it downloads tools).
 
 ### A2. Break a test on a branch, and make the check required
 
@@ -103,7 +103,7 @@ gh pr create --title "Deliberately broken test" --body "check must go red" --bas
 gh pr checks
 ```
 
-We saw `test (3.11)=FAILURE`, **`test (3.12)=CANCELLED`** (the matrix's `fail-fast` stopped the other job as soon as one failed, the script's `fail-fast` line) and `security=SUCCESS`.
+We saw `test (3.11)=FAILURE`, **`test (3.12)=CANCELLED`** (the matrix's `fail-fast` stopped the other job as soon as one failed, the script's `fail-fast` line; which of the two fails first changes from run to run) and `security=SUCCESS`.
 
 Make the checks required (the same as Settings, Branches, Branch protection rule, "Require status checks"):
 
@@ -113,11 +113,11 @@ cat > protect.json <<'EOF'
  "enforce_admins":true,"required_pull_request_reviews":null,"restrictions":null}
 EOF
 gh api -X PUT repos/YOU/atithi-actions-lab/branches/main/protection --input protect.json
-gh pr view 1 --json mergeStateStatus --jq .mergeStateStatus
-gh pr merge 1 --squash
+gh pr view PR_NUMBER --json mergeStateStatus --jq .mergeStateStatus   # the number gh pr create printed
+gh pr merge PR_NUMBER --squash
 ```
 
-Expected: `BLOCKED`, and `gh pr merge` refuses (`To use administrator privileges ... add the --admin flag`). The merge button is grey. (We set `enforce_admins` so that even the repo owner is blocked; a check name is **exactly** the job name, including the matrix part.) Fix the test, push, wait for green, then `gh pr merge 1 --squash --delete-branch`: `mergeStateStatus` becomes `CLEAN`.
+Expected: `BLOCKED`, and `gh pr merge` refuses (`To use administrator privileges ... add the --admin flag`). The merge button is grey. (We set `enforce_admins` so that even the repo owner is blocked; a check name is **exactly** the job name, including the matrix part.) Fix the test, push, wait for green, then `gh pr merge PR_NUMBER --squash --delete-branch`: `mergeStateStatus` becomes `CLEAN`.
 
 (A `git revert` we tried silently did nothing: check `git log` before you trust it.)
 
@@ -137,22 +137,27 @@ Translate `ci.yml` into a `.gitlab-ci.yml` with `stages`, `image: python:3.12`, 
 
 ### B1. Cache, concurrency, artifacts
 
-`ci.yml` already has `cache: pip`, a `concurrency` group with `cancel-in-progress`, and `upload-artifact` named `report-${{ matrix.python }}`. Push a harmless change twice, then:
+`ci.yml` already has `cache: pip`, a `concurrency` group with `cancel-in-progress`, and `upload-artifact` named `report-${{ matrix.python }}`.
+
+**Work on a branch with a pull request from here on.** After A2, `main` is protected, and a direct push is refused: `GH006: Protected branch update failed ... 3 of 3 required status checks are expected`. So:
 
 ```bash
+git checkout main && git pull -q && git checkout -b speed && git push -q -u origin speed
+gh pr create --title "Speed practice" --body practice --base main     # each push now runs ci
 echo "" >> README.md && git commit -qam "touch" && git push -q       # the second run
 gh run view RUN_ID --log | grep -i "cache"
 ```
 
-Expected: first run, no cache; the second says **`Cache hit for: setup-python-...`** and **`Cache restored successfully`**, and the `test (3.12)` job took 7 s. Now push twice quickly:
+Expected: first run, no cache; the second says **`Cache hit for: setup-python-...`** and **`Cache restored successfully`**, and the `test (3.12)` job took 7 to 11 s. Now push twice, the second time **after the first run has started** (`gh run list` shows it `in_progress`; two pushes within a few seconds can give only one run, for the newer commit, and then nothing is cancelled):
 
 ```bash
 echo a >> README.md; git commit -qam "quick 1"; git push -q
+gh run list --workflow ci --branch speed --limit 1      # wait until it says in_progress
 echo b >> README.md; git commit -qam "quick 2"; git push -q
-gh run list --workflow ci --limit 3
+gh run list --workflow ci --branch speed --limit 3
 ```
 
-We saw the older run as **`completed cancelled`** and the newer one running: the script's `cancel-in-progress` lab.
+We saw the older run as **`completed cancelled`** and the newer one running: the script's `cancel-in-progress` lab. Close this pull request without merging when you finish (`gh pr close PR_NUMBER --delete-branch`).
 
 Artifacts:
 
@@ -183,7 +188,7 @@ A reusable workflow in a second repo (`workflow_call`), `schedule` (its cron is 
 ### C1. A secret, an environment and an approval
 
 ```bash
-LC_ALL=C tr -dc 'A-Za-z0-9' </dev/urandom | head -c 32 | gh secret set DEMO_TOKEN --repo YOU/atithi-actions-lab --body -
+LC_ALL=C tr -dc 'A-Za-z0-9' </dev/urandom | head -c 32 | gh secret set DEMO_TOKEN --repo YOU/atithi-actions-lab
 UID_=$(gh api user --jq .id)
 echo "{\"reviewers\":[{\"type\":\"User\",\"id\":$UID_}]}" > env.json
 gh api -X PUT repos/YOU/atithi-actions-lab/environments/production --input env.json
@@ -199,7 +204,7 @@ echo '{"environment_ids":[ENV_ID],"state":"approved","comment":"practice"}' > ap
 gh api -X POST repos/YOU/atithi-actions-lab/actions/runs/RUN_ID/pending_deployments --input approve.json
 ```
 
-After the approval the `deploy` job ran and finished `success`. The step printed only `token length=32`, never the value. (Private repos on a free plan do not get required reviewers; check your plan.)
+After the approval the `deploy` job ran and finished `success`. The step printed only `token length=32`, never the value. (Pipe the value in with no `--body`: with `gh` 2.101 `--body -` stores a literal `-`, and the log then says `token length=1`.) (Private repos on a free plan do not get required reviewers; check your plan.)
 
 ### C2. Script injection: a title becomes a command
 
@@ -361,9 +366,15 @@ Next ticket:   ATITHI-021 the same container everywhere (Session 21)
 | Second matrix job `cancelled` | `fail-fast` stopped it after the first failure | Expected; `fail-fast: false` to see all |
 | `Environment` approval never asked | Private repo on a free plan | Use a public practice repo, or check your plan |
 | The Trivy step did not run | The step before it failed | Separate jobs, or `if: always()` |
+| `token length=1` in the deploy log | The secret was set with `--body -`, which stores a dash | Pipe the value into `gh secret set NAME` with no `--body` |
+| `GH006: Protected branch update failed` on push | `main` is protected after A2 | Push to a branch and open a pull request |
+| `gh pr view 1` shows someone else's PR | Dependabot opened PR #1 first | Use the number `gh pr create` printed |
 | `git revert` made no commit | An error was hidden by `-q` | Run it without `-q` and read the message |
 
 ## What we did not test
+
+**Re-run end to end on 2026-12-05** (gh 2.101.0, a new public repo, real AWS with the `atithi-lab` profile): every result matched, with four corrections now in the text (Dependabot's PR #1, pushes to the protected `main`, quick pushes that give one run, `--body -`). Timings: `test (3.11)` 12 s, `test (3.12)` 18 s, `security` 36 s; pip-audit found 37 known vulnerabilities in 3 packages. The OIDC role, the provider, the secrets and the repository were deleted the same day; the leftover check was clean.
+
 
 - **Self-hosted runners, GitLab CI, reusable workflows in another repo, `schedule`, `pull_request_target`, CodeQL, SonarQube.**
 - **OIDC restricted to an environment** (`sub` ending `environment:production`), and permissions boundaries for the role.
