@@ -59,13 +59,13 @@ docker run --rm --entrypoint htpasswd httpd:2 -Bbn atithi practice-pass > auth/h
 ATITHI_REPO=~/atithi-rooms docker compose up -d --build
 ```
 
-The first build downloads several images and takes a few minutes. Open `http://localhost:8080` and log in as **admin** / **practice** (lab only). Port busy? Put `JENKINS_PORT=18080` in front. The app, when deployed, answers on `http://localhost:8081`.
+The first build downloads several images and takes a few minutes. Open `http://localhost:8080` and log in as **admin** / **practice** (lab only). Port busy? Put `JENKINS_PORT=18080` in front (Jenkins' own address follows it, so the Jenkins command-line client works on that port too). The app, when deployed, answers on `http://localhost:8081`.
 
 Practice shortcuts (never on a real server): no setup wizard, a folder path works as a repository URL, the registry has no HTTPS, `docker` runs as root, and the SSH door accepts a known key and `accept-new` host keys.
 
 Remove everything at the end: `docker compose down -v` from `lab_files/docker`, then delete the `keys/` and `auth/` folders (the first holds a private key).
 
-**Option 2: the real thing**, as in the script: your Jenkins and an app server from Sessions 17 to 19, GitHub, and `ghcr.io`. Use the same files with `REGISTRY = 'ghcr.io/YOUR_ORG'` and `docker login ghcr.io`. We tested Option 1 only.
+**Option 2: the real thing**, as in the script: your Jenkins and an app server from Sessions 17 to 19, GitHub, and `ghcr.io`. Use the same files with `REGISTRY = 'ghcr.io/YOUR_ORG'` and `docker login ghcr.io`. We tested Option 1 in full; the Jenkins push to GHCR was also tested for real (see "Real GitHub results").
 
 ---
 
@@ -182,7 +182,7 @@ Four stages: **Test**, **Build image**, **Scan**, and **Push** (with `when { bra
 
 In Jenkins, **Credentials, Add**:
 
-- kind **Username with password**, ID **`ghcr`**, username `atithi`, password `practice-pass` (a real GHCR token needs only the right to write packages),
+- kind **Username with password**, ID **`ghcr`**, username `atithi`, password `practice-pass` (for real GHCR: your GitHub username and a **classic** token with `write:packages`; GitHub ticks `repo` automatically with it, so keep the token for this one job and give it an expiry date),
 - kind **SSH Username with private key**, ID **`app-server-key`**, username `ubuntu`, key: the contents of `keys/app_key` (used in Part D).
 
 Then **New Item**, `rooms-multi`, **Multibranch Pipeline**, branch source **Git**, repository `/repos/atithi-rooms` (practice) or your GitHub URL (Option 2), script path `Jenkinsfile`. Make a second branch so you can compare:
@@ -395,7 +395,7 @@ How it runs:   PR is built and tested; merge to main builds, scans (Trivy), push
 Where to look: PR checks (continuous-integration/jenkins/pr-merge), Jenkins build log, app at http://APP_IP:8081
 Cost running:  two small servers and a registry; stop or delete them after the lab (our practice stack on a laptop: free)
 Undo:          stop or destroy both servers, revoke the registry token, remove the SSH key from the key store, delete test images, check volumes, public IPs, security groups
-Known gaps:    practice registry instead of GHCR (a manual push and a GitHub Actions publish to GHCR were tested separately, a Jenkins push to GHCR was not), one app server, no signed images, PR builds from forks must not get secrets (default trust setting protects the Jenkinsfile, not the tests)
+Known gaps:    practice registry instead of GHCR in the main run (a Jenkins push to GHCR was tested separately on 7 December 2026), one app server, no signed images, PR builds from forks must not get secrets (default trust setting protects the Jenkinsfile, not the tests)
 Next ticket:   ATITHI-032 AI apps and MLOps (Session 32)
 ```
 
@@ -415,6 +415,8 @@ Next ticket:   ATITHI-032 AI apps and MLOps (Session 32)
 | Scan crashes with `fatal error: fault` / `SIGBUS` on the first run | Two scans writing Trivy's database cache | Build again; or download the database once first |
 | Scan fails with many findings | Old or unpatched base image | Use a current base image and keep `apt-get upgrade -y`; read the Report Summary |
 | Push fails with `401 Unauthorized` | Wrong or expired registry credential | Fix the `ghcr` credential |
+| `docker login ghcr.io` fails with `denied: denied` | Wrong, expired or revoked GHCR token (GHCR says `denied`, not `401`) | Make a new classic token with `write:packages` and update the `ghcr` credential |
+| Build image fails with `lookup builder ... no such host` | The `builder` container stopped; after a restart its log shows `failed to start containerd: timeout` | `docker compose up -d --force-recreate builder`, wait about 30 seconds, build again |
 | Deploy fails with `no basic auth credentials` | The app server is not logged in to the registry | `docker login` once on the app server |
 | Deploy fails with `Host key verification failed` | First SSH connection, strict checking | Use `-o StrictHostKeyChecking=accept-new` or add the key to `known_hosts` |
 | Deploy fails at health check, cause unknown | The script removed the failed container | Add `docker logs --tail 20 "$NAME" \|\| true` before the removal |
@@ -443,8 +445,13 @@ Next ticket:   ATITHI-032 AI apps and MLOps (Session 32)
   - **Malicious `conftest.py` (tested, 26 November 2026, pytest in `python:3.12-slim`, dummy secret):** a `conftest.py` added by a pull request runs before any test, and the tests still pass (`2 passed`). With no secret in the environment it found nothing. With `GHCR_TOKEN` set in the environment it wrote the token, reversed, to a file (`4321-nekot-ymmud`), so Jenkins log masking would not have caught it. (pytest hides what `conftest.py` prints, so the demo wrote to a file; a real attacker would send it over the network.) Our `Jenkinsfile` already avoids this: the `Test` stage has no credentials, and only the `Push` stage uses `withCredentials`. Keep it that way, and never set a registry token in a pipeline-level `environment { }` block.
   - **`Nobody` and `Collaborators` policies (tested, 27 November 2026, same fork pull request from a second account that has no rights on the repo):** both behaved exactly like `Contributors`. The scan said `not from a trusted source`, the build loaded the Jenkinsfile from the base branch (`Loading trusted files from base branch main ... rather than <fork commit>`), the fork's `Evil` stage never ran, and the pull request's tests still ran (`2 passed`). **Surprise:** `Nobody` does **not** skip the pull request; it only means no fork is ever trusted, so it is still built from the base Jenkinsfile. Only `Everyone` ran the fork's Jenkinsfile again (`0000-terces-laer-a-ton`). The three safe policies differ only for people who **do** have rights on the repository; we did not test that case (it needs the second account to accept a collaborator invitation).
   - **Not tested:** how `Contributors` and `Collaborators` treat a real collaborator's fork.
-- **Not run:** a Jenkins push to GHCR (a manual `docker push` and a GitHub Actions publish to GHCR were tested on 25 November 2026, see Session 22; the Jenkins credential path was not).
+- **Jenkins push to GHCR, tested for real (7 December 2026, practice stack, all deleted afterwards).** A **classic** token with `write:packages` (GitHub ticked `repo` with it) stored as the `ghcr` credential (username = GitHub username). The Jenkinsfile used `REGISTRY = 'ghcr.io/YOUR_USER'` and `echo "$P" | docker login ghcr.io -u "$U" --password-stdin`. The `main` build ran Test, Build image, Scan and Push: `Login Succeeded`, then `<tag>: digest: sha256:... size: 2202`.
+  - The new package `atithi-rooms-service` was **private** and not linked to any repository (GitHub's API showed `visibility: private`, `repository: null`); the tag was the 7-character commit id.
+  - The log showed `docker login ghcr.io -u **** --password-stdin`: Jenkins masks the username too, because it is part of the credential. The token never appeared.
+  - Docker printed `WARNING! Your password will be stored unencrypted in /var/jenkins_home/.docker/config.json`. Anyone who can read Jenkins' home can read the token; add `docker logout ghcr.io` at the end of the Push stage on a real server.
+  - A wrong token gave `Error response from daemon: Get "https://ghcr.io/v2/": denied: denied`.
+  - Deleting the package needs the `delete:packages` scope (`gh auth refresh -s delete:packages`, then `gh api -X DELETE /user/packages/container/NAME`).
 
 ## What we did not test
 
-Part B and the whole pipeline ran in the Docker practice stack (Jenkins 2.580.2 LTS, a private registry with a password instead of GHCR, a Docker-in-Docker build machine and app server). The jobs and credentials were created through the Jenkins command line with the settings the browser forms would save; we did not click through the web pages. We did not run: GitHub's fork trust and Jenkins posting the real status (branch protection, `CODEOWNERS`, reviews, the bell and a required check were tested on a temporary repo), GHCR and its tokens, real cloud VM and security groups, the staging, smoke test and approval stages, Prometheus and Grafana on the deployed app, rolling or blue-green deploys, or HTTPS. The practice app server runs its Docker engine inside a container, which is not how a real server works.
+Part B and the whole pipeline ran in the Docker practice stack (Jenkins 2.580.2 LTS, a private registry with a password instead of GHCR, a Docker-in-Docker build machine and app server). The jobs and credentials were created through the Jenkins command line with the settings the browser forms would save; we did not click through the web pages. We did not run in this stack: GitHub's fork trust and Jenkins posting the real status (branch protection, `CODEOWNERS`, reviews, the bell and a required check were tested on a temporary repo), GHCR and its tokens (a Jenkins push to GHCR was tested separately, see above), real cloud VM and security groups, the staging, smoke test and approval stages, Prometheus and Grafana on the deployed app, rolling or blue-green deploys, or HTTPS. The practice app server runs its Docker engine inside a container, which is not how a real server works.
