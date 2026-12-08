@@ -142,7 +142,7 @@ Then bring this file to the **build chat** and say "apply the feedback". The bui
 
 ### Feedback handled
 
-(none yet)
+- **2026-12-07, Session 00 Episode 2 (script):** "Doesn't sound realistic; reads like pick-and-put; not like teaching a friend." **Changed:** Episode 2 rewritten around two real situations instead of a list of labels: a 2 AM "site down" call solved inside one hall (back door, desk, running work, master key with register, "jagah nahi bachi", full storeroom, logbook folder, three-ring lock, archiving), and the Diwali-sale morning that needs the whole campus (each AWS piece arrives as an answer to one question). A desi opener (nobody builds a banquet hall for one wedding; the hall's team and its panel of companies) introduces cloud and the operating system. Story first, real names in a separate scene, Content-Creation checklist applied (open loop before 1:00, "Imagine karo", micro-loops, binge bridge). Length grew from about 9 to about 15 minutes (909 to about 1,500 spoken words). Teleprompter text re-extracted; videos not rebuilt.
 
 ---
 
