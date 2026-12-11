@@ -90,3 +90,66 @@ scene(S5 + "scene-ep4.jpg", "hall-base.png", "S05 · Ep 4: Troubleshooting ke pa
       [(290, 500, "1. Symptom saaf likho"), (290, 570, "2. Kya badla?"), (290, 640, "3. Logs aur metrics"),
        (310, 710, "4. Ek badlaav, test"), (310, 780, "5. Verify, likho"),
        (1000, 860, "./healthcheck.sh ; echo $?"), (1000, 930, "0 = OK · 1 = FAIL")], HALL)
+
+# ---- Sessions 04, 05B, 06, 07 ----
+SHELF2 = (1450, 105, 430, 400); MEET = (1525, 495, 350, 265)
+SAFE = (635, 750, 335, 290); GUARD = (945, 740, 190, 310)
+S4 = "SESSION-04_linux-users-permissions-ssh/diagrams/"
+SB = "SESSION-05B_linux-storage-web-server-and-security/diagrams/"
+S6 = "SESSION-06_bash-scripting/diagrams/"
+S7 = "SESSION-07_python-for-devops/diagrams/"
+
+def col(x, y, *texts):
+    return [(x, y + 70 * i, t) for i, t in enumerate(texts)]
+
+scene(S4 + "scene-ep1.jpg", "hall-base.png", "S04 · Ep 1: Users, groups aur sudo", [GUARD],
+      [(1040, 740, "ID aur access", B)],
+      col(1400, 790, "useradd · passwd", "id · usermod -aG", "chage · usermod -L", "sudo · visudo"), HALL)
+scene(S4 + "scene-ep2.jpg", "hall-base.png", "S04 · Ep 2: File permissions", [SAFE],
+      [(802, 750, "Permissions", B)],
+      col(1260, 790, "ls -l : rwx", "chmod · chown", "umask", "SUID · SGID · sticky"), HALL)
+scene(S4 + "scene-ep3.jpg", "hall-base.png", "S04 · Ep 3: SSH keys", [DOOR],
+      [(1457, 765, "Bahar se login: port 22", R)],
+      col(1450, 470, "ssh-keygen -t ed25519", "ssh-copy-id · ssh", "PasswordAuthentication no", "sshd -T"), HALL)
+scene(S4 + "scene-ep4.jpg", "hall-base.png", "S04 · Ep 4: Packages aur boot", [BENCH, SWITCH],
+      [(295, 755, "Packages", G), (1238, 425, "Boot aur services", P)],
+      [(720, 850, "apt update · install"), (720, 920, "dnf install"), (1238, 765, "firmware → GRUB → kernel"), (1238, 835, "systemd · get-default")], HALL)
+
+scene(SB + "scene-ep1.jpg", "hall-base.png", "S05B · Ep 1: Nayi disk se mount tak", [SHELF],
+      [(250, 62, "Disk aur filesystem", B)],
+      col(720, 100, "lsblk · blkid", "fdisk · partprobe", "mkfs.ext4 · mount", "/etc/fstab · mount -a", "mkswap · swapon"), HALL)
+scene(SB + "scene-ep2.jpg", "hall-base.png", "S05B · Ep 2: LVM, bina downtime jagah", [SHELF, SHELF2],
+      [(250, 62, "Disk jodo", G), (1665, 105, "Volume badhao", P)],
+      col(870, 100, "pvcreate · vgcreate", "lvcreate", "lvextend -r", "vgextend", "XFS shrink nahi hota"), HALL)
+scene(SB + "scene-ep3.jpg", "hall-base.png", "S05B · Ep 3: Apache aur firewalld", [MEET, DOOR],
+      [(1700, 495, "Web server: httpd", G), (1457, 765, "Darwaza: firewalld", R)],
+      [(1230, 540, "dnf install httpd"), (1230, 610, "error_log · configtest"), (870, 850, "firewall-cmd --list-all"), (870, 920, "--permanent + --reload")], HALL)
+scene(SB + "scene-ep4.jpg", "hall-base.png", "S05B · Ep 4: SELinux aur NAT", [LOCKERS, DOOR],
+      [(892, 750, "Labels: SELinux", B), (1457, 765, "Andar-bahar: NAT", R)],
+      [(660, 480, "getenforce · ls -Z"), (660, 550, "ausearch -m AVC"), (660, 620, "semanage · restorecon"), (1450, 540, "--add-masquerade"), (1450, 610, "--add-forward-port")], HALL)
+
+scene(S6 + "scene-ep1.jpg", "hall-base.png", "S06 · Ep 1: Pehli script", [RECEPTION],
+      [(240, 425, "Shell: ab script", B)],
+      col(720, 460, "#!/usr/bin/env bash", "chmod u+x · ./info.sh", "$1 · $@ · $(date)", "> · >> · 2>&1 · |"), HALL)
+scene(S6 + "scene-ep2.jpg", "hall-base.png", "S06 · Ep 2: Faisle aur loops", [GEARS],
+      [(757, 440, "Dohrao aur faisla", P)],
+      col(1230, 470, "if [ -f file ] · case", "-gt vs ==", "for · while read -r", "&& · ||"), HALL)
+scene(S6 + "scene-ep3.jpg", "hall-base.png", "S06 · Ep 3: Safe script", [GAUGES],
+      [(870, 55, "Health check", G)],
+      col(870, 470, "set -euo pipefail", "trap · exit code", "local · main \"$@\"", "bash -x · shellcheck"), HALL)
+scene(S6 + "scene-ep4.jpg", "hall-base.png", "S06 · Ep 4: cron aur backup", [GAUGES, SHELF2],
+      [(870, 55, "Tay time: cron", G), (1665, 105, "Backup", P)],
+      [(870, 470, "crontab -e · 0 2 * * *"), (870, 540, "flock -n"), (1620, 560, "tar -czf · tar -tzf"), (1620, 630, "find -mtime +7")], HALL)
+
+scene(S7 + "scene-ep1.jpg", "hall-base.png", "S07 · Ep 1: Bash se Python tak", [RECEPTION],
+      [(240, 425, "Python ki desk", B)],
+      col(720, 460, "python3 -m venv .venv", "pip install", "requirements.txt", "raise SystemExit"), HALL)
+scene(S7 + "scene-ep2.jpg", "hall-base.png", "S07 · Ep 2: JSON, YAML aur API", [SHELF, MEET],
+      [(250, 62, "Files: pathlib", G), (1700, 495, "API se baat", P)],
+      [(720, 140, "json.load · yaml.safe_load"), (720, 210, "Path.glob · with open"), (1200, 790, "requests.get(timeout=5)"), (1200, 860, "raise_for_status()")], HALL)
+scene(S7 + "scene-ep3.jpg", "city-base.png", "S07 · Ep 3: boto3, Python se AWS", [(190, 270, 200, 170), (1055, 640, 440, 320)],
+      [(330, 120, "Aapki script", P), (1055, 400, "AWS: EC2 instances", B)],
+      [(520, 430, "boto3.client(\"ec2\")"), (1230, 840, "paginate · tags"), (1230, 910, "DryRun · waiter")], HALL, ellipses=True)
+scene(S7 + "scene-ep4.jpg", "hall-base.png", "S07 · Ep 4: Bharosemand automation", [GAUGES, SHELF2],
+      [(870, 55, "Report tool", G), (1665, 105, "Logs", P)],
+      [(870, 470, "argparse · sys.exit"), (870, 540, "subprocess.run([...])"), (870, 610, "pytest"), (1620, 560, "logging"), (1620, 630, "try/except · retry")], HALL)
