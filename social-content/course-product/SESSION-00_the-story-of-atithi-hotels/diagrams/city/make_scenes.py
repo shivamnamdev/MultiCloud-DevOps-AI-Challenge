@@ -226,3 +226,19 @@ scene(S10 + "scene-ep3.jpg", "storage-base.png", "S10 · Ep 3: Custom AMI", [DIS
 scene(S10 + "scene-ep4.jpg", "storage-base.png", "S10 · Ep 4: Launch Template aur ASG", [THREE],
       [(1300, 560, "Auto Scaling Group", G)],
       [(660, 560, "min 1 · max 2"), (660, 630, "CPU target 40%"), (660, 700, "mara to naya"), (660, 770, "do AZs mein"), (270, 950, "safai: group zero,"), (270, 1020, "phir delete")], HALL)
+
+# ---- Session 11: the marshal at the gate = load balancer ----
+S11 = "SESSION-11_aws-load-balancing/diagrams/"
+
+scene(S11 + "scene-ep1.jpg", "campus-base.png", "S11 · Ep 1: Load balancer kyun", [GATE, LEFT, RIGHT],
+      [(545, 970, "Load balancer", R), (370, 390, "instance A", B), (1040, 635, "instance B", B)],
+      [(900, 420, "ek DNS naam"), (900, 490, "requests baantna"), (900, 560, "health check")], HALL)
+scene(S11 + "scene-ep2.jpg", "campus-base.png", "S11 · Ep 2: ALB vs NLB", [GATE, LEFT, RIGHT],
+      [(545, 970, "ALB: path padhta hai", R), (370, 390, "/api/*", B), (1040, 635, "/photos/*", P)],
+      [(900, 420, "ALB: layer 7, HTTP"), (900, 490, "NLB: layer 4, TCP/UDP"), (900, 560, "NLB: static IP"), (1500, 760, "pehla match jeetta hai")], HALL)
+scene(S11 + "scene-ep3.jpg", "campus-base.png", "S11 · Ep 3: Target group aur health check", [GATE, LEFT, RIGHT],
+      [(545, 970, "443: ACM certificate", P), (370, 390, "healthy", G), (1040, 635, "unhealthy", R)],
+      [(900, 420, "har 30 second jaanch"), (900, 490, "5 pass: healthy"), (900, 560, "2 fail: unhealthy"), (1500, 760, "Route 53: alias → ALB")], HALL)
+scene(S11 + "scene-ep4.jpg", "campus-base.png", "S11 · Ep 4: ALB + ASG aur debugging", [GATE, LEFT, RIGHT],
+      [(545, 970, "SG: andar sirf ALB se", R), (370, 390, "nginx band: 502", R), (1040, 635, "ASG ka naya instance", G)],
+      [(900, 420, "502: jawab nahi mila"), (900, 490, "503: koi target nahi"), (900, 560, "504: der ho gayi"), (1500, 760, "health check type: ELB")], HALL)
