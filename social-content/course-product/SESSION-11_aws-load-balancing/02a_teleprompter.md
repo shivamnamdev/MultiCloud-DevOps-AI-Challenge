@@ -2,132 +2,130 @@
 
 *Extracted word-for-word from `02_script.md` by `tools/teleprompter/extract.py` (voiceover prose only; [VISUAL] directives, code fences and metadata removed; markdown stripped). If you edit spoken text, edit the script first, then re-run extraction. `teleprompter/` videos are built from this file.*
 
-**Spoken words:** ~3,200 · **Episodes:** 4
+**Spoken words:** ~1,760 · **Episodes:** 4
 
 ---
 
 # EPISODE 1: Load Balancer kyun
 
-## Main Gate ka Marshal (sirf kahaani)
+## Do Server, Do Address
 
-Pichhle session mein Atithi ne festival season ke liye ek jaise kai halls book karna seekha. Ab maan lo bees halls khule hain. Guest kis hall mein jaaye? Ek hi darwaze par sau guests ki line hai. Isliye main gate par ek marshal khada hota hai. Uske teen kaam hain. Ek, guests ko halls mein baantna: baari baari se, ya us hall mein jahan sabse kam guests hain. Do, ek chhota messenger har hall se poochhta rehta hai, "kya aap khule ho?", aur jo jawab nahi deta, us tak guest nahi bheje jaate. Teen, guests ko sirf ek address pata hota hai, gate ka; peeche halls badalte, badhte aur ghat-te rehte hain. Kabhi ek guest ko ek hi hall par chipkana padta hai, kyunki uski kahaani usi hall mein rakhi hai. Par wo hall band hua, to kahaani gayi. Behtar hai ki koi hall guest ki kahaani apne paas na rakhe. Aur ek baat: hall ko lagta hai ki guest marshal ke saath aaya, isliye marshal ek chit mein guest ka asli address likh kar deta hai. Par chit koi guest khud bhi bana kar la sakta hai, isliye bharosa sirf marshal ki likhi chit par. Ab asli naam.
+Do server hain, do public address. User ko kaun sa dein? Pehla de diya aur wo gir gaya, to doosra theek hone ke bawajood user ke liye site band hai. Chahiye ek hi address, jo peeche chalte servers mein request bhej sake.
 
-## Ab Asli Naam: Load Balancer ke Teen Kaam
+## Load Balancer ke Teen Kaam
 
-Marshal load balancer hai. Uske teen kaam hain. Ek, load baantna, taaki koi ek instance overload na ho. Do, health check: wo har instance se ek chhoti request bhejta rehta hai, aur jo fail ho use traffic nahi bhejta. Teen, ek hi address: users ek hi naam par aate hain, aur peeche instances badalte, badhte aur ghat-te rehte hain. Isliye load balancer aur Auto Scaling hamesha saath chalte hain: ek instances ki ginti sambhalta hai aur doosra traffic ka raasta. AWS mein is service ka naam Elastic Load Balancing, ELB, hai, aur wo ek saath kai Availability Zones mein phailti hai.
+AWS mein ye service Elastic Load Balancing hai. Teen kaam. Ek, requests ko instances mein baantna. Do, health check: har instance ko baar baar chhoti request bhejna, aur jo fail ho use traffic se hatana. Teen, users ko ek hi DNS naam dena, jabki peeche instances badalte, badhte aur ghat-te rehte hain. Load balancer kai Availability Zones mein chalta hai, isliye ek zone ki dikkat se poori site band nahi hoti. Auto Scaling ginti sambhalta hai, load balancer traffic ka raasta.
 
-## Baantne ke Tareeke aur Sticky Sessions
+## Baantne ke Tareeke aur Stickiness
 
-Load balancer requests ko kai tareekon se baant sakta hai. Baari baari se, yaani round robin. Ya us instance ko jisme sabse kam requests chal rahi hain. Kabhi kabhi ek user ko ek hi instance par chipkana padta hai, jaise jab uska session usi instance ki memory mein rakha ho. Ise sticky session kehte hain, aur ye ek cookie se hota hai. Par sticky sessions scaling ko mushkil banate hain: wo instance gaya to user ka session gaya. Behtar design: instance mein session mat rakho. Session ko database ya cache mein rakho, taaki koi bhi instance kisi bhi user ko sambhal sake. Session 10 mein humne ise stateless kaha tha.
+ALB default mein round robin karta hai, baari baari. Doosra tareeka: jis instance par sabse kam requests chal rahi hain. Aur agar user ka session ek instance ki memory mein rakha hai, to sticky session, ek cookie se, use usi instance par bhejta rehta hai. Dikkat ye hai ki wo instance gaya to session bhi gaya. Behtar: session database ya cache mein rakho, taaki koi bhi instance kisi bhi user ko sambhal le.
 
-## Client ka Asli IP: X-Forwarded-For
+## Logs mein Sabka IP Ek Jaisa?
 
-Ek chhoti par aham baat. Jab load balancer request ko instance tak bhejta hai, to instance ko request load balancer ke IP se aati dikhti hai, client se nahi. Isliye access log mein har request ka IP load balancer ka hi hota hai. Client ka asli IP load balancer ek header mein likh kar bhejta hai, jiska naam X-Forwarded-For hai. Nginx ya app ko wo header padhna aur log mein likhna sikhana padta hai. Ye security aur debugging dono ke liye zaroori hai, kyunki warna "koi bahut requests bhej raha hai" ka pata hi nahi chalta ki wo kaun hai. Ek aur dhyaan: ye header koi bhi client khud bhi bhej sakta hai, isliye usme bharosemand sirf wahi hissa maano jo aapke apne load balancer ne joda.
+Load balancer lagate hi access log mein har request ek private IP se aati dikhegi: wo load balancer ka hai, user ka nahi. User ka asli IP ALB X-Forwarded-For header mein bhejta hai. Nginx ke log format mein use jodna padta hai. Dhyaan: ye header client khud bhi bhej sakta hai. ALB apna wala sabse aakhir mein jodta hai, isliye bharosa us aakhri value par karo, pehli par nahi.
 
 ## Lab: Do Instances, Do Pages
 
-Lab ki taiyaari. Do instances launch karo, alag alag AZs mein. User data wahi jo Session 8 mein tha, par page mein instance ka hostname:
+Is session ka ticket, ATITHI-011. Mrs. Mehta kehti hain: "Guests ko ek hi address pata ho, aur ek server kharab ho jaye to guests ko pata na chale." Done when: do instances requests baantein, instances sirf load balancer se sunein, aur kharab instance apne aap badle.
 
-Is session ka ticket, ATITHI-011. Mrs. Mehta kehti hain: "Guests ko ek hi address pata ho, aur ek server kharab ho jaye to guests ko pata na chale." Done when: load balancer active ho aur das requests do instances mein paanch paanch baantein, instances sirf load balancer se hi sunein, ek instance ka nginx band karo to kuch der baad saari requests doosre se aayein, aur group use badal de. Ant mein handover note likhna aur ye bhi ki kuch second ke liye 502 dikh sakta hai.
-
-Security group mein 80 kholo. Dono ke public address do alag tabs mein kholo: do alag naam dikhne chahiye. Agle episodes mein inhi ke aage load balancer lagayenge. Abhi in dono ko chalta rehne do.
+Lab. Do Ubuntu instances, do alag AZs mein, ye user data, aur security group mein 80. Dono ke public address do tabs mein kholo. Do alag hostname dikhne chahiye. Yahi do server agle episodes mein load balancer ke peeche jaayenge. Aaj hi aage nahi badh rahe, to abhi terminate kar do aur baad mein dobara banao.
 
 ## Recap aur Bridge
 
-Recap: load balancer kya karta hai, kyun, aur client ka asli IP kahan milta hai. Ab AWS ke options: ALB aur NLB, aur kab kaun. Kahaani mein agla kadam: do tarah ke marshal.
+Recap: load balancer baantta hai, jaanchta hai, aur ek naam deta hai. AWS mein iske do mukhya prakaar hain. Kaun sa kab? Agle episode mein.
 
 ---
 
 # EPISODE 2: ALB vs NLB
 
-## Do Tarah ke Marshal (sirf kahaani)
+## Galat Load Balancer Chun Liya
 
-Marshal do tarah ke hote hain. Pehla har guest ka letter kholta hai, padhta hai ki guest kahan jaana chahta hai, bookings, photos ya admin, aur use sahi halls ke set tak bhejta hai. Uske paas ek numbered suchi hai: upar se neeche padhta hai, jo pehli line mile wahi chalti hai, aur sabse neeche ek line baaki sabko sambhalti hai. Doosra marshal kuch nahi kholta. Wo sealed parcels ko bahut tez aage badhata hai, aur har campus mein uska ek pakka address plate hota hai, jise guest apni list mein likh sakte hain. Aur dono ka kiraya lagta hai: jitne ghante khade rahe, aur jitni baat-cheet sambhali. Ek marshal ke paas paanch lines sasti padti hain, paanch alag marshal mehnge, par ek line ki galti paanchon par asar karti hai. Ab asli naam.
+Requirement thi: /api ek service ko, /photos doosri ko. Kisi ne Network Load Balancer bana diya, aur usme path likhne ki jagah hi nahi. Prakaar pehle samajhna padta hai.
 
-## Ab Asli Naam: Application Load Balancer
+## Application Load Balancer
 
-Letter kholne wala marshal Application Load Balancer, ALB, hai. Wo OSI ki layer 7 par kaam karta hai, yaani HTTP aur HTTPS samajhta hai. Wo request ka path, host naam, header ya query dekhkar routing karta hai. Jaise /api/* booking ki API wale instances ko, /photos/* photo wale instances ko, aur admin.atithi.example admin wale instances ko. Ek hi ALB ke peeche kai alag services chal sakti hain, isliye microservices aur containers ke liye ALB natural choice hai. Wo WebSocket aur HTTP/2 jaise naye tareeke bhi sambhalta hai. Aur wo apne aap kai AZs mein cross-zone baantta hai.
+Application Load Balancer, ALB, layer 7 par kaam karta hai, yaani HTTP samajhta hai. Path, host naam, header ya query dekh kar routing karta hai. /api/* ek set ko, /photos/* doosre ko, admin.atithi.example teesre ko. Ek ALB ke peeche kai services chal sakti hain, isliye microservices aur containers ke liye aam chunav yahi hai. HTTPS, HTTP/2, WebSocket aur gRPC bhi sambhalta hai.
 
-## Network Load Balancer aur Baaki
+## Network Load Balancer
 
-Network Load Balancer, NLB, request ke andar nahi dekhta. Wo layer 4 par TCP aur UDP ko bahut tez, bahut kam deri ke saath forward karta hai. Har AZ ke liye ek static IP mil sakta hai, jo tab kaam aata hai jab client ko firewall mein ek fixed address likhna ho. Aur wo client ka asli IP instance tak le jaata hai. Gateway Load Balancer ek aur prakaar hai, jo security appliances, jaise inspection wale firewalls, ke liye hai. Classic Load Balancer purana hai aur naye kaam ke liye nahi chuna jaata. Seedha niyam: web aur HTTP ke liye ALB. Bahut tez ya non-HTTP traffic ke liye, ya fixed address ke liye, NLB.
+Network Load Balancer, NLB, request ke andar HTTP nahi padhta. Wo layer 4 par TCP, UDP aur TLS connections bahut tez aur kam deri se aage bhejta hai. Har AZ mein ek static IP milta hai, jo tab kaam aata hai jab client ko firewall mein fixed address likhna ho. Instance targets ke saath client ka IP aam taur par waisa hi pahunchta hai. Gateway Load Balancer security appliances ke liye hai, aur Classic Load Balancer purana hai. Seedha niyam: HTTP ke liye ALB; non-HTTP, bahut tez traffic ya fixed address ke liye NLB.
 
 ## Listener aur Rules
 
-Listener batata hai load balancer kaun se port par sunega, jaise 80 ya 443. Listener ke andar rules: pehla rule, agar path /api/ se shuru ho to API wale target group ko. Doosra rule, agar host admin ka ho to admin ko. Aur ek default rule, jo baaki sabko sambhalta hai. Rules ko ek tay kram mein dekha jaata hai, pehla jo milta hai wahi chalta hai, isliye kram ka dhyaan rakho. Ye wahi case ka tareeka hai jo Session 6 mein dekha tha: ek lambi if ki chain ki jagah saaf suchi.
+Listener batata hai kis port aur protocol par suno, jaise 80 ya 443. Uske andar rules, aur har rule ki ek priority number. Chhota number pehle dekha jaata hai, aur pehla match chal jaata hai. Koi match na ho to default rule. Isliye khaas rules upar rakho aur chaude rules neeche, warna chaudi condition sab kuch pakad legi.
 
-## Load Balancer ka Kharch: Ek ya Kai?
+## Kharcha: Ek ALB ya Paanch?
 
-Load balancer ka bhi bill aata hai: ek hissa ghante ka, jab tak wo bana hua hai, aur ek hissa is par ki kitni capacity use hui, jise LCU kehte hain. Isliye agar Atithi ki paanch chhoti services hain, aur aap har ek ke liye alag ALB bana do, to paanch ghante ke charge lagte hain. Ek ALB ke paanch rules sasta padta hai. Par iske apne sauda hain: ek rule ki galti paanchon services ko hila sakti hai. Isliye bade ya alag teams ke liye kabhi kabhi alag ALB hi theek hota hai. Ek aur jaankari: jis load balancer ka koi target nahi bacha, wo bhi bill banata hai. Isliye lab ke baad hamesha use hatao.
+ALB ka bill do hisson mein aata hai: jitne ghante wo bana raha, aur jitni capacity use hui, jise LCU kehte hain. Paanch chhoti services ke paanch ALB yaani paanch ghante wale charge. Ek ALB ke paanch rules sasta padta hai, par ek galat rule sab par asar kar sakta hai. Alag teams ke liye alag ALB bhi sahi ho sakta hai. Aur khaali ALB bhi bill banata hai.
 
-## Lab: Faisla Karo (Kagaz par)
+## Lab: Faisla Karo
 
-Lab (kagaz par). Chhe situations ke liye tay karo ALB ya NLB. Path ke hisaab se routing: ALB. UDP par game server: NLB. Client ko ek fixed address chahiye: NLB. Normal website ke liye HTTP routing: ALB. Bahut zyada TCP traffic, HTTP samajhne ki zaroorat nahi: NLB. WebSocket wala chat app: ALB. Har jawab ke saath ek line likho ki kyun. Ye "kyun" hi interview mein poochha jaata hai, aur asli design meeting mein bhi. Ek ulta sawaal bhi socho: ALB ke saath fixed address chahiye to? Uske aage NLB ya Global Accelerator naam ki service lagti hai. Abhi bas ye yaad rakho ki jawab maujood hai.
+Lab, kagaz par. Chhe cases, har ek ke saath ek line mein wajah likho. Path ke hisaab se routing. UDP wala game server. Client ko fixed address chahiye. Aam website, HTTP routing ke saath. Bahut zyada TCP traffic, HTTP padhne ki zaroorat nahi. WebSocket chat app. Video roko aur pehle khud likho. Jawab: ALB, NLB, NLB, ALB, NLB, ALB. Ek ulta sawaal: ALB bhi chahiye aur fixed address bhi? Aage NLB laga sakte ho, ya Global Accelerator. Interview mein jawab se zyada wajah poochhi jaati hai.
 
 ## Recap aur Bridge
 
-Recap: ALB aur NLB, listener aur rules. Ab andar ke hisse: target group, health check, HTTPS, aur domain ka naam. Kahaani mein agla kadam: marshal ka messenger, sealed envelope, aur directory.
+Recap: ALB aur NLB, listener aur rules. Ab andar ke hisse: target kab healthy maana jaata hai, HTTPS, aur apna domain.
 
 ---
 
 # EPISODE 3: Target Groups, Health Checks, TLS aur Route 53
 
-## Messenger, Sealed Envelope aur Directory (sirf kahaani)
+## Instance Running, Target Unhealthy
 
-Marshal ke paas halls ki ek list hai. Ek chhota messenger har kuch second mein har hall se poochhta hai: "kya aap khule ho?" Jo hall do baar lagataar jawab na de, wo list mein grey ho jaata hai, aur jab wo phir kuch baar jawab de, to wapas aa jaata hai. Achha jawab sirf "haan" nahi hota: hall ye bhi dekhta hai ki records office se baat ho rahi hai ya nahi. Par sawaal itna bhaari bhi na ho ki khud messenger hi bojh ban jaaye. Ab guest ki baat-cheet. Guest aur marshal ke beech baat ek sealed envelope mein hoti hai. Marshal ke paas ek bharosemand daftar ki di hui mohar hai, jisse guest ko pata chalta hai ki ye sach mein Atithi ka gate hai, aur envelope gate par hi khulta hai. Jo guest bina envelope ke aaye, use sealed entrance ki taraf bhej diya jaata hai. Aur guest gate tak pahunchta kaise hai? Directory se. Atithi ke naam ka ek register hai, jise chaar directory offices sambhalte hain. Usme ek entry marshal ki taraf ishaara karti hai, naam se, aur marshal ka address badle to bhi wo entry sahi jagah le jaati hai. Ab asli naam.
+EC2 console kehta hai instance running hai. Target group kehta hai unhealthy. Dono sach hain. Running ka matlab machine chalu hai, healthy ka matlab application sahi jawab de rahi hai.
 
-## Ab Asli Naam: Target Group, Health Check, TLS aur Route 53
+## Target Group aur Health Check
 
-Marshal ki list target group hai: instances, IP addresses ya Lambda functions ka wo set jise load balancer traffic bhejta hai. Messenger health check hai. Usme aap path dete ho, jaise /health, interval, aur kitni baar lagataar fail ya pass hone par target unhealthy ya healthy maana jaye. Console mein iske default dikhte hain, unhe dekh kar hi tay karo. Achha health endpoint sirf "200 OK" nahi deta. Wo ye bhi dekhta hai ki zaroori hisse, jaise database ka connection, kaam kar rahe hain. Par ise bhaari mat banao: agar har health check ek lamba kaam kare, to khud health check load ban jaata hai. Aur agar saare targets ek saath unhealthy dikhein, to ALB sabko phir se traffic bhejne lagta hai, kyunki sab band hone se behtar hai ki kuch to kaam kare. Sealed envelope TLS hai, mohar ACM ka certificate, aur directory DNS, jo AWS mein Route 53 hai. Teeno ab detail mein.
+Target group wo set hai jise load balancer traffic bhejta hai: instances, IP addresses ya Lambda function. Health check mein path, interval aur ginti hoti hai. Hamare run mein defaults: path slash, har tees second jaanch, paanch baar pass to healthy, do baar fail to unhealthy, aur paanch second ka timeout. Achha health endpoint zaroori hisse bhi dekhta hai, par halka rehta hai. Aur dhyaan: database check jodoge to database girne par saare targets ek saath fail honge. Aisi haalat mein ALB sab targets ko traffic bhejta rehta hai, band nahi karta.
 
-## TLS aur ACM Certificate
+## HTTPS aur ACM
 
-HTTPS ke liye certificate chahiye. Browser aur ALB ke beech baat TLS se encrypt hoti hai. AWS Certificate Manager, ACM, mein aap certificate le sakte ho, aur ALB ke 443 wale listener par laga sakte ho. Isse TLS termination kehte hain: TLS ALB par khatam hota hai, aur peeche instances ko ya to seedha HTTP ya naye setup mein phir HTTPS bheja jaata hai. Port 80 par ek listener rakho jo browser ko 443 par redirect kare, taaki koi bina encryption ke na reh jaaye. Certificate ek domain ke naam par hota hai, aur ACM ye pakka karne ke liye DNS validation maangta hai, yaani aapko dikhana padta hai ki wo domain aapka hai. Isliye is hisse ko tabhi chalao jab aapke paas apna domain ho.
+HTTPS ke liye certificate chahiye. AWS Certificate Manager, ACM, se certificate lo aur ALB ke 443 listener par lagao. Encryption ALB par khulta hai, ise TLS termination kehte hain. Peeche instances tak HTTP bhej sakte ho, ya zaroorat ho to dobara HTTPS. Port 80 ka listener 443 par redirect karo. Certificate ek domain ke naam par milta hai, aur ACM sabit karwata hai ki domain aapka hai, aam taur par ek DNS record se. Isliye ye hissa apne domain ke saath hi chalega.
 
-## Domain ka Naam: Route 53
+## Apna Domain: Route 53
 
-Ab tak users ko ALB ka lamba sa DNS naam dena padta tha. Asli users ko www.atithi.example chahiye. Naam se IP address ka kaam DNS karta hai, aur AWS ki DNS service Route 53 hai. Domain registrar se milta hai. Route 53 mein ek hosted zone banate ho, yaani us domain ke records ka register. Zone aapko chaar name servers deta hai, aur registrar ko batana padta hai ki ab ye chaar is domain ke liye jawab denge. Phir ALB ke liye ek alias record: type A, target aapka ALB. Alias isliye ki ALB ke IP badalte rehte hain, aur Route 53 unhe khud follow karta hai. CNAME bhi ek naam ko doosre naam se jod sakta hai, par zone ke sabse upar wale naam, yaani atithi.example, par CNAME ban hi nahi sakta, aur Route 53 AWS ke resources ki alias queries ka charge nahi leta. Isliye ALB, CloudFront aur S3 website ke liye alias. Route 53 mein routing policy bhi hoti hai: simple, weighted, latency, failover, aur health check bhi. Lab, agar apna domain hai: www ke liye A alias banao, target mein ALB chuno, aur dig www.atithi.example ya nslookup se jawab dekho. Domain nahi hai to ALB ka DNS naam kaafi hai.
+Users ko ALB ka lamba naam nahi, www wala naam chahiye. AWS ki DNS service Route 53 hai. Us mein domain ka hosted zone banao, yaani us domain ke records ki jagah. Zone chaar name servers deta hai; unhe domain registrar par daalo. Phir www ke liye A record, alias on, target ALB. Alias isliye ki ALB ke IP badalte rehte hain aur Route 53 unhe khud follow karta hai. Zone ke sabse upar wale naam, atithi.example, par CNAME nahi ban sakta; alias ban sakta hai. Route 53 mein weighted, latency aur failover routing bhi hai. Ye hissa humne khud test nahi kiya.
 
-## Health Check Fail Hone par Kya Dekhein
+## Unhealthy ki Wajah Padho
 
-Health check fail ho to console mein target ke saamne ek wajah likhi hoti hai. Usse seedha sahi jagah jao. Timeout aaye, to health check instance tak pahuncha hi nahi: instance ke security group ne load balancer ko roka, ya port galat hai. Galat status code aaye, jaise 404 jab 200 chahiye tha, to ya to path galat hai ya app ne jawab galat diya. Connection refused aaye, to instance mil gaya par us port par koi service sun hi nahi rahi. Ye wahi layer-by-layer soch hai jo Session 5 aur Session 8 mein thi: kaun si layer tak pahunche aur kahan ruke.
+Target ke saamne wajah likhi hoti hai. Timeout ho to jaanch pahunchi hi nahi: security group ya port dekho. Galat status code ho to path ya application. FailedHealthChecks ho to instance ke andar jao: service chal rahi hai, sahi port par sun rahi hai? curl localhost se pehle andar se jaancho, phir bahar ki taraf badho.
 
 ## Lab: ALB Banao
 
-Lab. Pehle target group web-tg: protocol HTTP, port 80, health check path /, aur Episode 1 ke do instances register karo. Phir ek Application Load Balancer banao: internet-facing, do alag AZs ke subnets, aur uska apna naya security group jisme 80 duniya ke liye khula ho. Listener 80 ko web-tg par forward karo. Provisioning ke baad ALB ka DNS naam browser mein kholo, aur baar baar refresh karo: instance ka hostname badalta dikhega. Ab ek instance par sudo systemctl stop nginx chalao. Kuch der mein uska target unhealthy dikhega, aur saari requests sirf doosre instance ko jaayengi. Phir nginx wapas chalu karo aur dekho ki target phir healthy ho jaata hai.
+Lab. Target group web-tg, HTTP 80, path slash, aur dono instances register karo. Phir Application Load Balancer: internet-facing, do AZs ke subnets, apna alag security group jisme 80 sabke liye. Listener 80 se web-tg par forward. Hamare run mein load balancer lagbhag do minute mein active hua, aur targets uske do minute baad healthy. Das requests bhejo aur hostname gino: paanch aur paanch. Ye round robin aapne khud dekha. Dhyaan: load balancer har ghante paisa leta hai. Episode 4 aaj nahi karna to load balancer, target group aur instances abhi delete karo.
 
 ## Recap aur Bridge
 
-Recap: target group, health check, HTTPS, aur Route 53 ka alias record. Ab sab ko jodte hain: load balancer ke peeche Auto Scaling Group, aur jab sab toote to kya dekhein. Kahaani mein agla kadam: marshal ke peeche apne aap badhte aur theek hote halls.
+Recap: target group, health check, HTTPS aur Route 53. Ab server jaan boojh kar todenge, aur dekhenge user ko kya dikhta hai.
 
 ---
 
 # EPISODE 4: ALB + ASG aur Debugging
 
-## Khud Theek, Khud Badhne Wala Intezaam (sirf kahaani)
+## Kuch Requests 502
 
-Ab Atithi wo intezaam banata hai jo badi companies chalati hain. Gate par marshal, aur uske peeche apne aap book hone wale halls, do campus mein. Ek hall bimar ho jaaye, to marshal use list mein grey karta hai aur booking ke intezaam ko batata hai, jo us hall ko chhod kar naya book kar deta hai. Jo guests us hall ke andar pehle se hain, unhe kaam poora karne diya jaata hai, phir hall jaata hai. Guards ki ek zanjeer bhi hai. Marshal ka guard har guest ko andar aane deta hai. Par har hall ka guard sirf unhe andar aane deta hai jinhe marshal ke guard ne bheja ho. Koi seedha hall ke darwaze par aaye, to wapas. Aur jab hall ka naya version aaye, to marshal pehle sau mein se sirf dus guests ko naye hall ki taraf bhejta hai. Sab theek raha to aur, warna ek pal mein sab wapas purane par. Ab asli naam.
+Site chal bhi rahi hai aur nahi bhi. Kuch requests 200, kuch 502. Ek instance ka nginx band hai, aur load balancer ko abhi pata nahi chala. Aaj ye khud dekhenge, aur kharab server ko apne aap badalwayenge.
 
-## Ab Asli Naam: ALB + ASG aur Security Group Chain
+## Security Group Chain
 
-Apne aap book hone wale halls Auto Scaling Group hain, aur guards ki zanjeer security groups ki chain. Ek achha pattern: ALB ke security group mein 80 aur 443 poori duniya ke liye kholo. Instances ke security group mein port 80 sirf ALB ke security group se allow karo. Yahan source mein IP range nahi, balki ALB ka security group likho. Isse instances seedha internet se nahi, sirf load balancer ke raaste se hi milte hain. Ye defence in depth ka seedha udaharan hai, aur isse instances ke public IP ki zaroorat bhi kam ho jaati hai. Session 14 mein hum instances ko private subnet mein rakhne tak ye soch le jayenge.
+Instances ko seedha internet se milne ki zaroorat nahi. ALB ke security group mein 80 aur 443 sabke liye. Instances ke group mein port 80 ka source IP range nahi, ALB ka security group likho. Hamare run mein instance ke public address par seedhi request timeout ho gayi, aur ALB ke raaste site chalti rahi. Session 14 mein instances ko private subnet mein le jaayenge.
 
-## ASG ko Target Group se Jodna
+## ASG ko Target Group se Jodo
 
-ASG ko target group se attach karo. Ab ek zaroori setting: health check type ko EC2 se ELB karo. EC2 type tabhi instance badalta hai jab instance khud fail ho jaye. ELB type tab bhi badalta hai jab load balancer use unhealthy dekhe, chahe instance chal raha ho par site na chal rahi ho. Saath mein ek grace period do, taaki naye instance ko boot hone ka samay mile, aur wo turant unhealthy na maana jaye. Aur jab instance hataya jaata hai, to load balancer pehle chal rahi requests ko khatam hone deta hai. Isko deregistration delay kehte hain, jo by default kuch minute hota hai. Isse user ki request beech mein nahi kat-ti.
+ASG ko target group se attach karo, to naye instances khud register hote hain. Phir health check type mein ELB chalu karo. Sirf EC2 check se group machine ki kharabi pakadta hai; nginx band ho aur machine chalu ho to use theek maanta hai. ELB check ke saath load balancer ka unhealthy bhi gina jaata hai. Grace period do, taaki boot hota instance turant na hataya jaye. Aur hataate waqt deregistration delay chal rahi requests ko poora hone deta hai; default paanch minute.
 
-## Gadbad ho to: 502, 503, 504
+## 502, 503, 504
 
-Load balancer ke error numbers samjho, kyunki wahi raasta dikhate hain. 502: ALB ko target se aisa jawab mila jo wo samajh nahi paya, ya target ne beech mein connection band kar diya. App ke logs dekho, aur ye ki app crash to nahi hui. 503: ALB ke paas bhejne ke liye koi registered healthy target hi nahi hai. Target group khaali to nahi, ya ASG ne kuch register kiya hi nahi? 504: target ne samay par jawab nahi diya. App dheema hai, ya security group beech mein hai, ya ALB ka idle timeout app ke kaam se chhota hai. Pehle target group mein health dekho, phir security groups, phir app ke logs. Aur ALB ka apna access log, jo ek S3 bucket mein likha ja sakta hai, har request ka nateeja aur wajah dikhata hai.
+Teen numbers, teen raaste. 502: ALB ko target se sahi jawab nahi mila; connection toota ya refuse hua. Service chal rahi hai ya nahi, dekho. 503: bhejne ke liye koi registered target hi nahi. Target group khaali to nahi? 504: target ne samay par jawab nahi diya. App dheema hai, raasta ruka hai, ya timeout chhota hai. Pehle target health, phir security group, phir app logs. ALB access logs S3 mein chalu kiye hon to har request ka hisaab wahan milega.
 
-## Naya Version Dheere Dheere: Weighted Target Groups
+## Naya Version Thoda Thoda: Weighted Target Groups
 
-ALB ek aur kaam kar sakta hai: ek rule ke andar do target groups ko alag alag hissa de sakta hai. Maan lo booking page ka naya version web-v2 taiyaar hai. Pehle sirf dus percent requests use do, nabbe purane ko. Agar naye ke errors nahi badhe, to pachaas, phir sau. Aur agar kuch bigde, to ek hi badlaav mein sab wapas purane par. Isko canary release kehte hain: ek chhoti tukdi pehle. Aage Jenkins aur Kubernetes ke sessions mein hum yahi sochenge, par yahan ye ALB ki taakat dikhne ka sabse saaf udaharan hai. Aur isse yaad aata hai ki ALB ka kaam sirf baantna nahi, deploy ko surakshit banana bhi hai.
+Ek rule do target groups mein traffic baant sakta hai. Naye version ko pehle das percent do, errors aur response time dekho, phir badhao. Kuch bigde to weight wapas, naya server banane ki zaroorat nahi. Ise canary release kehte hain. Ye humne khud test nahi kiya.
 
-## Lab: Instance Todo aur Dekho
+## Lab: Server Todo aur Dekho
 
-Lab. Session 10 ke AMI se ek launch template aur ek ASG banao: minimum 2, maximum 4, web-tg se attached, health check type ELB. Episode 1 ke do haath se banaye instances ko ab target group se hata do aur terminate kar do. Ab ASG ke naye instances dikhenge, aur ALB ka DNS naam kholne par page chalega. Ek instance ko haath se terminate karo, aur dekho ki ASG naya bana deta hai, aur target group mein healthy count wapas do ho jaata hai. Phir ek instance par nginx band karke dekho ki ALB use unhealthy maanta hai, aur ASG, jiska health check type ELB hai, use badal deta hai. Aakhir mein safai ka kram: ASG, phir ALB, phir target group, phir AMI aur uska snapshot. ALB ghante ke hisaab se chalta hai, isliye ise sabse pehle mat bhoolna.
+Lab. Session 10 wale tareeke se launch template aur ASG: minimum do, maximum chaar, do subnets, web-tg se attached, health check type ELB, grace period. Image nahi bachi to Ubuntu aur Episode 1 wali user data se template banao. Haath wale do instances hatao aur terminate karo. Ab ek ASG instance par nginx band karo aur doosre terminal se har second request bhejo. Hamare run mein lagbhag chalees second tak kuch 502 aaye, phir target unhealthy hua aur sab 200. Lagbhag nabbe second par group ne use badalna shuru kiya: purana draining, naya initial, phir healthy. Handover note mein likho ki user ko thodi der error dikh sakta hai. Safai ka kram: ASG, load balancer, target group, launch template, phir image aur snapshot.
 
 ## Recap aur Bridge
 
-Recap: ek highly available web architecture: ALB, Auto Scaling, security groups ki chain, aur error numbers. Par booking site ki photos aur brochures ke liye EC2 ki EBS volume mehngi aur seemit hai. Agla session S3 ka hai: object storage, jahan files internet ke paimane par rakhi jaati hain, server par nahi. Aur cleanup: ALB aur ASG delete karna na bhoolna. Kahaani mein agla kadam: landlord ka anant warehouse, aur uski display window.
+Recap: security group chain, self-healing aur error numbers. Ab ek nayi dikkat: photos ek server ki disk par hain to doosre server ko nahi dikhti. Unki sahi jagah hai object storage. Agla session S3 ka.
