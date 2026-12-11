@@ -874,3 +874,4 @@
 - 2026-12-11: Session 09 script rewritten technical-first and teleprompter text regenerated. Results taken from the lab guide, not re-run.
 - 2026-12-11: Session 09 episode pictures (scene-ep1 to ep4) on a new landlord's office base picture (account-base.png). Base picture approved.
 - 2026-12-11: Session 10 script rewritten technical-first and teleprompter text regenerated. Results taken from the lab guide, not re-run. Corrected the old claim that t3 throttles at zero credits (t3 defaults to unlimited).
+- 2026-12-11: Session 10 episode pictures (scene-ep1 to ep4) on a new storage base picture (storage-base.png). Base picture approved.

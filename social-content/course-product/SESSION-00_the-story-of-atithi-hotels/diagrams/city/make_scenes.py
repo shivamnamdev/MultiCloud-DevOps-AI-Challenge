@@ -208,3 +208,21 @@ scene(S9 + "scene-ep3.jpg", "account-base.png", "S09 · Ep 3: Roles aur temporar
 scene(S9 + "scene-ep4.jpg", "account-base.png", "S09 · Ep 4: Access keys aur leak", [KEYS, LOG],
       [(340, 625, "Access keys", R), (1440, 655, "CloudTrail: kya hua", P)],
       [(860, 860, "pehle Inactive"), (860, 930, "phir jaanch, delete"), (925, 100, "credential report"), (925, 170, "key code mein nahi")], None)
+
+# ---- Session 10: disks, snapshots, images, scaling ----
+S10 = "SESSION-10_aws-ec2-storage-and-scaling/diagrams/"
+DISK = (55, 230, 545, 360); PHOTO = (625, 150, 305, 325); ARCHIVE = (1005, 35, 775, 570)
+PLATE = (400, 615, 160, 250); THREE = (855, 550, 890, 495)
+
+scene(S10 + "scene-ep1.jpg", "storage-base.png", "S10 · Ep 1: Instance type aur EBS", [DISK],
+      [(180, 235, "EC2 instance", B), (440, 300, "EBS volume", G)],
+      [(730, 640, "volume: usi AZ mein"), (730, 710, "blkid khaali, tab mkfs"), (730, 780, "fstab mein nofail"), (270, 950, "instance store: stop par gaya")], HALL)
+scene(S10 + "scene-ep2.jpg", "storage-base.png", "S10 · Ep 2: Snapshot aur Elastic IP", [PHOTO, ARCHIVE, PLATE],
+      [(775, 155, "snapshot lo", G), (1390, 60, "Snapshots: incremental", P), (480, 620, "Elastic IP", B)],
+      [(775, 520, "restore karke jaancho"), (270, 950, "public IP badal sakta hai"), (270, 1020, "khaali IP bhi paisa")], HALL)
+scene(S10 + "scene-ep3.jpg", "storage-base.png", "S10 · Ep 3: Custom AMI", [DISK, THREE],
+      [(240, 235, "set-up instance", B), (1300, 560, "usi AMI se naye instance", G)],
+      [(730, 530, "pehle safai, phir image"), (730, 640, "hostname image mein"), (730, 710, "jam jaata hai"), (270, 950, "deregister, phir"), (270, 1020, "snapshot delete")], HALL)
+scene(S10 + "scene-ep4.jpg", "storage-base.png", "S10 · Ep 4: Launch Template aur ASG", [THREE],
+      [(1300, 560, "Auto Scaling Group", G)],
+      [(660, 560, "min 1 · max 2"), (660, 630, "CPU target 40%"), (660, 700, "mara to naya"), (660, 770, "do AZs mein"), (270, 950, "safai: group zero,"), (270, 1020, "phir delete")], HALL)
