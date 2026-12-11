@@ -877,3 +877,4 @@
 - 2026-12-11: Session 10 episode pictures (scene-ep1 to ep4) on a new storage base picture (storage-base.png). Base picture approved.
 - 2026-12-11: Session 11 script rewritten technical-first and teleprompter text regenerated. Results taken from the lab guide, not re-run. Corrected 503 (no registered targets; all-unhealthy fails open).
 - 2026-12-11: Session 11 episode pictures (scene-ep1 to ep4) on the campus base picture.
+- 2026-12-11: Session 12 script rewritten technical-first and teleprompter text regenerated. Results taken from the lab guide, not re-run. Object size limit updated to 50 TB (AWS, December 2025).
