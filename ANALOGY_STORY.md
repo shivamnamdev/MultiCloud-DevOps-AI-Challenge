@@ -5,6 +5,10 @@ Every session in this course is taught as part of one story: you run a hotel com
 - This file is the master story and the locked vocabulary. **Version 2, live from 2026-12-03** (piloted in Sessions 00 and 03; version 1 with buildings and trucks is in git history).
 - [ANALOGY_SESSION_MAP.md](ANALOGY_SESSION_MAP.md) gives the story beat for each of the 34 numbered sessions (plus 05B, 16B and the optional 31B) in [SYLLABUS_BLUEPRINT.md](SYLLABUS_BLUEPRINT.md).
 
+## Where the story is used (changed 2026-12-11, author's decision)
+
+Technical lessons are **technical-first**: a real problem, then command, output and next step. No story scenes, no "Ab asli naam" decoder scenes, no analogy beside commands. Session 00 (the course map) keeps the story; elsewhere only the client's one-line ticket remains. Done so far: Sessions 03 and 05. The other sessions still use the older pattern until rewritten.
+
 ## The first rule: the story never changes how things really work
 
 From the author, 2026-12-02: "Analogy shouldn't change the real idea or flow of how things actually work. Technicality should be maintained."

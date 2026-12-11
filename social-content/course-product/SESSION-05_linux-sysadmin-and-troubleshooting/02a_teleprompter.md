@@ -2,31 +2,37 @@
 
 *Extracted word-for-word from `02_script.md` by `tools/teleprompter/extract.py` (voiceover prose only; [VISUAL] directives, code fences and metadata removed; markdown stripped). If you edit spoken text, edit the script first, then re-run extraction. `teleprompter/` videos are built from this file.*
 
-**Spoken words:** ~3,152 · **Episodes:** 4
+**Spoken words:** ~1,763 · **Episodes:** 4
 
 ---
 
 # EPISODE 1: Server ki Sehat
 
-## Duty Manager ka Round (sirf kahaani)
+## Incident
 
-Pichhle session mein hall ki event team ko ID cards mile, folders par taale lage, aur back door par aapki apni chaabi lagi. Aaj subah subah phone aaya: guests keh rahe hain sab kuch bahut dheema hai. Sabse aasaan lagta hai poore hall ki bijli band karke dobara chalu kar dena. Par isse wajah kabhi pata nahi chalti, aur kal wahi problem phir aayegi. Achha duty manager pehle round lagata hai. Workforce kitni busy hai, aur kitna kaam line mein khada hai? Work desks bhari hain ya khaali? Jab saari desks bhar jaati hain, kaam ek dheeme overflow room mein bheja jaata hai; wo room to nahi bhar raha? Aur saaman rakhne ki jagah kitni bachi hai? Is session mein hum ye round seekhenge, aur phir ek bure din ko sambhalna. Ab asli naam.
+Booking API ka response 200 millisecond se 8 second ho gaya hai. Aap server par SSH karte ho. Pehla khayal aata hai: reboot. Mat karo. Reboot se symptom kuch der ke liye jaata hai aur saboot bhi chala jaata hai. Pehle chaar cheezein dekhni hain: CPU, memory, disk, aur kaun sa process. Isi order mein chalte hain.
 
-## Ab Asli Naam: CPU, RAM, Swap, Disk aur Round ki Commands
+## CPU aur load average
 
-Bijli band karke chalu karna server ka reboot hai. Workforce CPU hai, work desks RAM, overflow room swap, aur saaman ki jagah disk. Server par round ki pehli command uptime. Ye batati hai server kitni der se chal raha hai, aur load average: kitne processes chal rahe hain ya CPU ka intezaar kar rahe hain. Linux mein disk ka intezaar karne wale processes bhi isme gine jaate hain. nproc batata hai kitne CPU hain: load average ko isse milao, kyunki chaar CPU par load chaar ka matlab poora bhara, par ek CPU par wahi load chaar ka matlab teen kaam intezaar mein. top ek live board hai: kaun sa process sabse zyada CPU ya memory kha raha hai, wo sabse upar dikhta hai. free -h memory ka hisaab hai. Yahan "available" asli aankda hai, sirf "free" nahi. Usi mein swap ki line bhi hai: swap disk par bani dheemi memory hai, jo RAM bharne par kaam aati hai. Swap bharne lage to samjho RAM kam pad rahi hai. df -h batata hai disk mein jagah kitni bachi hai, aur du -sh * dikhata hai kaun sa folder bhaari hai. Disk sau percent bhar jaye to bahut saari cheezein ek saath toot jaati hain.
+uptime ke aakhri teen number load average hain: pichhle 1, 5 aur 15 minute. Load matlab wo tasks jo chal rahe hain ya CPU ka intezaar kar rahe hain, aur Linux isme disk I/O par atke tasks bhi ginta hai. Akela number kuch nahi batata, use nproc se milao. Yahan 4 CPU hain aur load 7.82 hai, yaani CPU ki capacity se lagbhag dugna kaam. Ab trend padho: 3.10 se 6.40 se 7.82. Problem purani nahi hai, pichhle pandrah minute mein badhi hai. Matlab sawaal banta hai: pandrah minute pehle kya badla?
 
-## Work Orders aur Token Numbers (sirf kahaani)
+Load high hai, par kyun? top ki CPU line dekho. us application code hai, sy kernel, id khaali, aur wa disk ka intezaar. Yahan us 91 hai: CPU sach mein application ke kaam mein laga hai. Agar load high hota aur wa high hota, to CPU nahi, disk dhoondhte. Ek hi load average, do bilkul alag problems.
 
-Hall mein har chalta kaam ek work order hai. Har work order ka ek token number hota hai, aur us supervisor ka token bhi, jisne ye kaam diya. Supervisor kaam aage baant bhi sakta hai, to work orders ka ek ped ban jaata hai, aur sabse upar shift supervisor hai, token number ek. Kaam khatm hone par worker apna nateeja supervisor ko deta hai, aur supervisor us work order ko register se kaat deta hai. Kabhi kaam ho jaata hai par supervisor us work order ko uthata hi nahi. Wo work order ab kuch kaam nahi karta, bas register mein ek line ghere rehta hai. Aur agar supervisor pehle chala jaaye, to uske adhoore kaam shift supervisor apne haath mein le leta hai. Kaam rokna ho to pehle kandhe par haath rakh kar kehte hain, "kaam samet lo". Na maane, to use usi pal desk se hata diya jaata hai, chahe kaam adhoora reh jaaye. Ab asli naam.
+## Memory
 
-## Ab Asli Naam: Process, PID, PPID aur States
+Naye engineer yahan ghabra jaate hain: free sirf 212 MB! Par Linux khaali RAM ko file cache mein use karta hai, aur zaroorat padne par wapas de deta hai. Dekhne wala column available hai: 2.3 GB. Swap zero used hai. Memory problem nahi hai. Agar available bahut kam hota aur swap lagataar bhar raha hota, tab memory suspect hoti, aur journalctl -k mein "Out of memory: Killed process" dhoondhte.
 
-Work order process hai, token number PID, aur supervisor ka token PPID, yaani parent process ID. Shift supervisor systemd hai, jiska PID 1 hai. ps -ef mein PID aur PPID dono columns dikhte hain. Aapka bash bhi ek process hai, aur usme chalayi har command uska child banti hai. Zindagi aisi chalti hai: parent ek child banata hai, child kaam karta hai, khatm hone par apna exit status parent ko deta hai, aur parent use padh kar process table se hata deta hai. ps aux mein STAT column haalat batata hai: R yaani chal raha hai, S yaani so raha hai aur kisi cheez ka intezaar kar raha hai, D yaani disk jaise kaam ka intezaar jo beech mein toota nahi ja sakta, T yaani roka gaya hai, aur Z yaani zombie. Zombie wo process hai jo khatm ho chuka hai, par parent ne abhi uska exit status padha nahi. Wo CPU ya memory nahi khaata, bas process table mein ek entry ghere rehta hai. Use kill nahi kar sakte, kyunki wo pehle hi khatm ho chuka hai; theek uske parent ko karna padta hai. Aur agar parent pehle khatm ho jaye to child orphan ban jaata hai, aur use PID 1 apna leta hai. Ye saari jaankari kernel /proc mein dikhata hai.
+## Disk
 
-## Signals: Pehle TERM, Phir KILL
+df -h mein root partition 63 percent par hai, theek hai. Do baatein yaad rakho. Ek: 100 percent par applications likh nahi paati aur error aata hai "No space left on device". Do: kabhi jagah khaali dikhti hai phir bhi yahi error aata hai, kyunki inodes khatam ho gaye hote hain, lakhon chhoti files se. Wo df -i se dikhta hai. Bhaari folder dhoondhna ho to sudo du -xh /var | sort -h | tail.
 
-Process ko rokna ho to use signal bheja jaata hai. ps aux | grep nginx se process dhoondho aur PID lo. kill PID SIGTERM bhejta hai, signal number 15. Process use pakad kar saaf-safai karke band ho sakta hai. Agar na maane to kill -9 PID, SIGKILL, signal number 9. Ise process pakad hi nahi sakta; kernel use turant khatm kar deta hai, aur kaam adhoora chhoot sakta hai. Pehle TERM, phir KILL, ye order yaad rakho. PID ki jagah naam se rokna ho to killall aur command ka naam. Aur ps ki TTY column batati hai process kis terminal se juda hai. Wahan sawaaliya nishaan ho to wo background ka process hai, jiska koi terminal nahi.
+## Process
+
+Ab mujrim dhoondhte hain. PID process ka number hai, PPID uske parent ka. Sabse upar report_export.py: 187 percent CPU, yaani lagbhag do poore core, aur 14 minute 52 second se chal raha hai. Wahi pandrah minute jo load average ne dikhaye the. Aur uska PPID 1201 hai, yaani use hamari booking app ne hi shuru kiya hai. Kisi ne report export dabaya, aur wo API wale server par hi chal raha hai.
+
+STAT column bhi padho. R chal raha hai. S kisi cheez ka intezaar kar raha hai. D disk jaise I/O mein atka hai, aur wo signal par bhi tab tak nahi rukta jab tak I/O lautta nahi. Z zombie hai: process khatam ho chuka, parent ne exit status padha nahi. Zombie ko kill -9 se nahi hata sakte, parent ko theek karna padta hai.
+
+Rokne se pehle pata karo ye kya hai aur rokne se kya tootega. Report dobara ban sakti hai, to kill 18342. Ye SIGTERM hai: process saaf-safai karke band ho sakta hai. Na maane tabhi kill -9, jo SIGKILL hai aur process ko koi mauka nahi deta. Phir uptime dobara: 1 minute wala load girna chahiye, aur API response wapas normal. Incident abhi khatam nahi hua. Asli fix ye hai ki report export API server par chale hi nahi, ya uski CPU limit ho. Wahi aapke handover note ki aakhri line hai.
 
 ## Lab: CPU Chadhao, Pakdo, Roko
 
@@ -36,90 +42,88 @@ Is session ka ticket, ATITHI-005. Mrs. Mehta kehti hain: "Kabhi site na khule ya
 
 ## Recap aur Bridge
 
-Recap: uptime, top, free aur df se sehat, process, PID aur PPID, process ki haalat, aur signals se control. Ab un programs ki baat jo hamesha chalte rehte hain: services, aur unke logs. Kahaani mein agla kadam: raat ko bijli gayi, aur subah sab khula, sirf front-of-house band.
+Recap: uptime, top, free aur df se sehat, process, PID aur PPID, process ki haalat, aur signals se control. Ab un programs ki baat jo hamesha chalte rehte hain: services, aur unke logs. Agla sawaal: server reboot hua aur website wapas nahi aayi. Kyun?
 
 ---
 
 # EPISODE 2: Services aur Logs
 
-## Subah Front-of-House Band (sirf kahaani)
+## Reboot ke Baad Website Gayab
 
-Raat ko bijli gayi. Subah hall dobara khula, shift supervisor ne apni list se departments khole, par front-of-house band pada hai. Wajah: kal kisi ne use haath se khola tha, par shift supervisor ki subah wali list mein uska naam likha hi nahi. Kuch departments hamesha khule rehne chahiye, aur unka naam us list mein hona zaroori hai. Duty manager sabse pehle do jagah dekhta hai: department ka haal, aur uski logbook. Logbook folder mein do clerk kaam karte hain. Ek seedhe-saade notebooks likhta hai, jo koi bhi khol kar padh le. Doosra ek seal band binder mein likhta hai, jo sirf ek khaas khidki se padha jaata hai. Aur logbooks bharti rahein to folder bhar jaayega, isliye har hafte naya register shuru hota hai, chaar purane rakhe jaate hain, aur paanchwa aate hi sabse purana hata diya jaata hai. Ab asli naam.
+Raat ko server reboot hua, aur website wapas nahi aayi. curl kehta hai port 80 par koi nahi hai. systemctl status nginx do baatein batata hai. Active: inactive, yaani abhi band. Aur Loaded line mein disabled, yaani boot par apne aap chalu nahi hoga. Yahi asli wajah hai: kisi ne ise haath se start kiya tha, enable nahi kiya.
 
-## Ab Asli Naam: systemd, Services aur Logs
+## systemctl: Start aur Enable
 
-Hamesha khula department ek service hai, aur front-of-house yahan web server, nginx. Shift supervisor systemd hai, aur usse baat karne ka tareeka hai systemctl. Haath se kholna systemctl start hai, aur subah ki list mein naam likhna systemctl enable. Server par yahi hota hai: reboot hua aur website wapas nahi aayi, kyunki service haath se start hui thi, boot par chalne ke liye enable nahi thi. Logbook folder /var/log hai. Notebook wala clerk rsyslog hai, aur seal wale binder wala systemd-journald, jise journalctl se padhte hain. Har hafte ka archive logrotate hai. Teeno ab detail mein.
+systemd services ko chalata hai aur systemctl usse baat karne ka tareeka hai. start abhi chalata hai, enable boot par chalne ke liye set karta hai, aur enable --now dono ek saath. stop, restart aur reload bhi yahin se. reload bina band kiye nayi config padhwata hai, isliye production mein jahan chale, wahi behtar. systemctl is-enabled se hamesha confirm karo.
 
-## systemctl ki Commands
+## Config Toot Gayi: Test aur Logs
 
-systemctl status nginx batata hai service chal rahi hai ya nahi, uska main PID kya hai, aur neeche uske aakhri kuch log lines. start aur stop chalu aur band. restart band karke chalu karta hai. reload bina band kiye nayi config padhwata hai, jo production ke liye behtar hai kyunki chalu connections nahi toot-te. Aur do alag cheezein yaad rakho: start service ko abhi chalata hai, enable use boot par chalne ke liye set karta hai. Dono alag hain, isliye aksar sudo systemctl enable --now nginx ek saath use hota hai. Yahi tareeka har service par chalta hai: sudo systemctl restart ssh SSH service ko dobara chalata hai. Red Hat family mein usi service ka naam sshd hai.
+Doosra aam case: config mein typo. nginx -t file aur line number batata hai. Line 3 likha hai, jabki semicolon line 2 se gaya tha, isliye ek line upar bhi dekho. Restart fail hota hai, aur wajah journalctl -u nginx mein hai. Aadat ye rakho: pehle config test, phir restart. Chalte server par bina test ke restart kiya to jo chal raha tha wo bhi band.
 
 ## journalctl, /var/log aur logrotate
 
-/var/log mein do tarah ke logs milte hain. rsyslog seedhi text files likhta hai. Kaun si baat kis file mein jaati hai, ye /etc/rsyslog.conf mein likha hai. Ubuntu par login ki entries auth.log mein milti hain, Red Hat family mein secure mein. systemd-journald ka journal text nahi hota, isliye use cat se nahi, journalctl se padhte hain. journalctl -u nginx -n 50 us service ki aakhri pachaas lines dikhata hai, -f live follow karta hai, -p err sirf errors, aur --since "1 hour ago" samay ka filter hai. Ek baat aur: journal agar /run/log/journal mein likha ja raha hai to reboot par chala jaata hai. /var/log/journal folder ho to disk par bachta hai, aur Ubuntu par aam taur par aisa hi hota hai. Ab logs bharte rahe to disk bhar jayegi. Isliye logrotate purane logs ko rotate karta hai. /etc/logrotate.conf mein do lines dekho: weekly, yaani har hafte nayi file, aur rotate 4, yaani chaar purani rakho. Paanchwi bante hi sabse purani hat jaati hai. Pehle service ka status, phir uska log: ye jodi aapko zyadatar problems ka jawab degi.
+journalctl systemd ka journal padhta hai: -u ek service, -f live, -p err sirf errors, --since samay ka filter. /var/log mein text files bhi hain, jaise syslog aur auth.log; Red Hat family mein messages aur secure. Logs badhte rahe to disk bharti hai, isliye logrotate unhe ghumata hai. Yahan weekly aur rotate 4: har hafte nayi file, chaar purani rakho.
 
 ## Lab: Service ko Todo aur Theek Karo
 
-Lab: nginx ki config mein jaan-boojh kar ek galti karo, jaise /etc/nginx/nginx.conf mein ek line ke aakhir ka ; hata do. sudo nginx -t se config test karo, wo file aur line number ke saath error batayega. Dhyaan: line number aksar us line ke agli line ka hota hai jahan ; chhoota; humare test mein doosri line tooti to error teesri line par aaya. Ab sudo systemctl restart nginx chalao, fail hoga. systemctl status nginx mein laal "failed" dikhega, aur journalctl -u nginx -n 20 mein wajah. Galti theek karo, nginx -t pass hoga, aur restart chalega. Seekh: pehle config test, phir restart, aur production mein reload ko prefer karo. Aur systemctl is-enabled nginx se pakka kar lo ki service boot par chalegi.
+Lab. Pehle config ka backup lo. Phir /etc/nginx/nginx.conf mein ek line ke ant ka ; hatao. sudo nginx -t, phir sudo systemctl restart nginx, fail hoga. systemctl status nginx aur journalctl -u nginx -n 20 mein wajah padho. Theek karo, nginx -t pass karao, restart karo. Aakhir mein systemctl is-enabled nginx.
 
 ## Recap aur Bridge
 
-Recap: systemctl se control, start aur enable ka farq, journalctl aur /var/log se jaanch, logrotate se purane logs ka hisaab, aur config test se bachav. Ab network: jab service chal rahi ho par bahar se koi pahunch na paaye. Kahaani mein agla kadam: front-of-house khula hai, par guest hall tak pahunch hi nahi pa raha.
+Recap: status, logs, config test, phir restart. start aur enable alag hain. Ab agla case: service chal rahi hai, par bahar se koi pahunch nahi pa raha.
 
 ---
 
 # EPISODE 3: Network ke Sawaal
 
-## Guest Pahunch Nahi Pa Raha (sirf kahaani)
+## Server Par Chalta Hai, Bahar Se Nahi
 
-Front-of-house khula hai, team baithi hai, phir bhi guest nahi pahunch raha. Ab problem hall ke andar nahi, raaste mein ho sakti hai. Guest pehle ek directory mein Atithi ka naam dhoondhta hai aur hall ka address paata hai. Phir public roads aur junctions se hote hue us address tak aata hai. Hall ke darwaze par ek guard hai, jiske paas list hai ki kaun se darwaze tak aane ki ijaazat hai. Aur front-of-house ek tay darwaze ke peeche baitha hai, darwaza number 80. In mein se kahin bhi gadbad ho sakti hai, isliye duty manager andar se bahar ki taraf chalta hai. Pehle: front-of-house sahi darwaze par hai? Phir: guard rok to nahi raha? Phir: raasta theek hai? Aur aakhir mein: directory sahi address de rahi hai? Ek baat aur. Agar hall ka address har subah badal jaaye, to guest use dhoondhega kaise? Isliye kuch halls ko pakka address chahiye. Par landlord ke campus mein address landlord deta hai; andar se use badla to aap khud bahar reh jaoge. Ab asli naam.
+Server ke andar 200 OK, bahar se timeout. Matlab application theek hai, problem raaste mein hai. Hum andar se bahar chalenge: app, port, firewall, route, DNS. Aur ek farak yaad rakho. Turant Couldn't connect aaye to aksar us port par koi sun nahi raha. Der tak atak kar timed out aaye to aksar firewall packet gira raha hai.
 
-## Ab Asli Naam: DNS, IP, Route, Firewall aur Port
+## Port: Kaun Sun Raha Hai?
 
-Directory DNS hai, jo naam ko IP address mein badalta hai. Hall ka address IP address hai. Roads aur junctions internet aur routes hain, aur hall se bahar nikalne ka pehla junction default gateway hai. Door guard firewall hai, aur numbered door port. Front-of-house nginx hai jo port 80 par sun raha hai. Roz badalne wala address DHCP se milta hai, aur pakka address static IP hai. Browser kehta hai "This site can't be reached", to hum isi order mein jaanch karte hain: app, port, firewall, route, DNS. Har kadam ki command ab.
+ss -tulpn batata hai kaun sa process kis port par LISTEN kar raha hai. 0.0.0.0:80 matlab har interface par. Agar yahan 127.0.0.1 dikhe, to app sirf isi machine se baat karega, bahar se kabhi nahi, chahe firewall khula ho. Common ports: 22 SSH, 80 HTTP, 443 HTTPS.
 
-## ip, ss aur ping
+## Firewall
 
-ip a aapke interfaces aur unke IP addresses dikhata hai. ip route batata hai traffic kis raaste se bahar jayega. Usme default via wali line aapka default gateway hai. ss -tulpn dikhata hai kaun sa process kis port par LISTEN kar raha hai. Agar aapka app 8080 par sunna chahiye aur ss mein wo dikh hi nahi raha, to app ki problem hai, network ki nahi. ping batata hai ki doosri machine tak pahunch hai ya nahi. Lekin kai servers ping band rakhte hain, to ping na chale iska matlab hamesha down nahi hota.
+Firewall chalu hai aur port 80 ki koi rule nahi, isliye packet gir rahe the. ufw allow 80/tcp, aur bahar se jawab aa gaya. Ubuntu par enable karne se pehle ufw allow OpenSSH zaroor, warna apna SSH band. Red Hat family mein firewall-cmd hai: rule --permanent ke saath, phir --reload. Aur cloud par VM ke bahar ek firewall aur hota hai, security group.
+
+## IP, Route aur DNS
+
+ip a interfaces aur IP dikhata hai; dekho UP hai ya nahi. ip route ki default via line gateway hai, bahar jaane ka raasta; wo na ho to server internet tak nahi pahunchega. dig +short naam ka IP deta hai. Khaali ya galat jawab matlab DNS ki problem. ping se pahunch check hoti hai, par bahut servers ping band rakhte hain.
 
 ## Static IP
 
-Aam taur par machine ko IP address apne aap milta hai, DHCP se, aur wo badal bhi sakta hai. Server ka address badalta rahe to log use dhoondhenge kaise? Isliye server ko static IP dete hain. Iske liye teen cheezein chahiye: address, gateway, jo ip route se milta hai, aur DNS server. Ubuntu server par ye /etc/netplan ke andar ek YAML file mein likha jaata hai, aur sudo netplan try use lagata hai. try ki khoobi ye hai ki agar aapka connection toot jaye to wo kuch der mein purani setting wapas le aata hai. Red Hat family mein ye kaam NetworkManager karta hai, aur uske teen raaste hain: nmtui, jo ek menu wala screen hai; nmcli, jo command line hai; ya seedha connection ki config file badalna. Teeno ke baad connection ko dobara uthana padta hai, tabhi nayi setting lagti hai. Ek chetavni: ye abhyas sirf apne laptop ki local VM par karo. Cloud VM ka private IP cloud provider deta hai. Wahan andar se address badla to aapka SSH toot jayega aur aap khud bahar ho jaoge.
+IP DHCP se milta hai aur badal sakta hai. Local server ko pakka IP dena ho to address, gateway aur DNS chahiye. Ubuntu par /etc/netplan ki YAML file, aur sudo netplan try, jo connection tootne par purani setting wapas laata hai. Red Hat family mein nmtui ya nmcli. Ye sirf local VM par karo. Cloud VM ka IP provider deta hai; andar se badla to SSH gaya.
 
-## curl aur DNS
+## Lab: Layer by Layer Debug
 
-curl se aap khud client ban kar server se baat kar sakte ho. curl -I sirf headers lata hai, curl -v poori baat-cheet dikhata hai. Agar app localhost par curl se chal raha hai par bahar se nahi, to firewall dekho. dig example.com +short domain ka IP batata hai. Agar IP galat ya khaali hai, to problem DNS ki hai, server ki nahi. Common ports yaad rakho: 22 SSH, 80 HTTP, aur 443 HTTPS.
-
-## Lab: Firewall aur Layer by Layer Debug
-
-Ubuntu par firewall ka aasaan tool ufw hai. Lab: sabse pehle apna SSH bachao. sudo ufw allow OpenSSH chalao, phir sudo ufw enable, warna aap SSH se hi bahar ho sakte ho. Ab nginx chalu rakho aur andar se bahar chalo. Ek: ss -tulpn | grep :80, nginx port 80 par sun raha hai? Do: curl localhost, andar se jawab aata hai? Teen: sudo ufw status, list mein 80 hai? Chaar: apne laptop se curl http://SERVER_IP. Ye fail hoga. Ab sudo ufw allow 80/tcp chalao aur chautha kadam dobara karo, is baar chalega. Red Hat family mein firewall firewalld hai, aur uski command firewall-cmd. Wo interfaces aur sources ko zones mein baant-ta hai, aur har zone ke alag rules hote hain. Wahan ek aadat chahiye: --permanent ke saath rule likho, phir --reload karo, warna rule reload ya reboot par chala jaata hai. Use hum agle session, 05B, mein haath se chalayenge. Aur cloud par ek firewall aur hota hai, security group, jo VM ke bahar cloud provider chalata hai.
+Lab, apni local VM par. Pehle sudo ufw allow OpenSSH, phir sudo ufw enable. Ab chaar kadam: ss -tulpn | grep :80, curl localhost, sudo ufw status, aur apne laptop se curl http://SERVER_IP. Chautha fail hoga. sudo ufw allow 80/tcp karo aur dobara chalao.
 
 ## Recap aur Bridge
 
-Recap: ip se address aur gateway, ss se ports, static IP, curl aur dig se bahar ki jaanch, aur firewall ke rules. Hamesha ek hi order: andar se bahar. Ab in sabko ek method mein baandhte hain, aur apni pehli health-check script likhte hain. Kahaani mein agla kadam: ek bura din, aur do duty managers.
+Recap: hamesha andar se bahar. curl, ss, ufw, ip, dig. Ab in sab ko ek method mein baandhte hain aur ek health-check script likhte hain.
 
 ---
 
 # EPISODE 4: Troubleshooting ka Tareeka aur Health-Check Script
 
-## Ek Bura Din (sirf kahaani)
+## Site Down Hai
 
-Aaj Atithi ka bura din hai: guests shikayat kar rahe hain aur teen phone ek saath baj rahe hain. Ek duty manager ghabra kar idhar udhar daudta hai aur jo switch dikhe use dabata hai. Ek aur galti ho jaati hai. Doosra duty manager pehle notebook kholta hai aur likhta hai: kya dikh raha hai, kya badla, kahan se shuru karein. Wo ek baar mein ek hi cheez badalta hai, aur jo kaam aaya use likh leta hai, taaki agli baar kisi aur ko itni der na lage. Wajah pehle doosre ko milti hai. Ab asli naam.
+"Site down hai." Ghabrahat mein log random services restart karte hain, teen cheezein ek saath badalte hain, aur phir pata nahi chalta kisse theek hua ya aur bigda. Isliye paanch kadam, har incident par.
 
-## Ab Asli Naam: 5-Step Troubleshooting Method
+## Paanch Kadam
 
-Random switch dabana random commands chalana hai, aur notebook incident notes hain, jo baad mein runbook ban jaate hain. Method ke paanch kadam hain. Ek, symptom ko saaf shabdon mein likho: kya ho raha hai, kab se, aur kis par asar hai. "Site down hai" kaafi nahi; "checkout page do baje se 502 de raha hai" kaam ki baat hai. Do, pata karo kya badla: naya deploy, config, traffic, ya koi certificate jo expire ho gaya. Teen, logs aur metrics dekho. Yahan is session ka poora round kaam aata hai: top aur df -h se sehat, systemctl status aur journalctl se service, ss aur curl se network. Chaar, ek hi hypothesis chuno aur ek hi cheez badal kar test karo, ek saath kai cheezein nahi, warna pata nahi chalega kisse theek hua. Paanch, fix ke baad verify karo ki problem sach mein gayi, aur kya hua wo likh lo. Yahi likhi hui baat agli baar ka runbook ban jaati hai. Aur AI assistant yahan madad kar sakta hai: use log ki lines do aur poochho ki inka matlab kya ho sakta hai. Par command chalane se pehle use khud samjho.
+Ek, symptom saaf likho: "checkout page do baje se 502 de raha hai", sirf "site down" nahi. Do, kya badla: deploy, config, traffic, ya expire hua certificate. Teen, logs aur metrics: top, df -h, systemctl status, journalctl, ss, curl. Chaar, ek hypothesis, ek badlaav, phir test. Paanch, verify karo aur likho. Wahi note agli baar ka runbook hai. AI assistant se log ka matlab poochh sakte ho, par command samajh kar hi chalao.
 
-## Health-Check Script ka Design
+## Health-Check Script
 
-Jo checks aap roz haath se karte ho, unhe ek script mein likh do. Ek health-check script ye dekhegi: disk kitna bhara hai, memory kitni bachi hai, zaroori service chal rahi hai ya nahi, aur port khula hai ya nahi. Output saaf hona chahiye: OK, WARN ya FAIL. Aur exit code bhi, taaki monitoring ya cron ise apne aap samajh sake: sab theek hai to 0, warna non-zero.
+Jo check roz haath se karte ho, use script bana do. Pehli line disk ka percent nikalti hai, 90 se upar ho to FAIL. Doosra check: nginx active hai ya nahi. Aur sabse zaroori aakhri line, exit code. Sab theek to 0, warna 1. Insaan output padhta hai; cron aur monitoring exit code padhte hain.
 
-## Lab: Pehli Health-Check Script
+## Lab: Script Chalao aur Todo
 
-Lab. Ye script likho:
-
-chmod +x healthcheck.sh karke ./healthcheck.sh chalao. Phir sudo systemctl stop nginx karke dobara chalao, ek FAIL dikhega aur exit code 1 hoga, echo $? se dekho. Aakhir mein nginx ko wapas start kar do. Aap Session 6 mein is script ko Bash ki poori taakat ke saath sudharoge.
+Lab. Script likho, chmod +x healthcheck.sh, aur chalao. Phir nginx rok kar dobara chalao: ek FAIL aur exit code 1. Nginx wapas start karna mat bhoolna. Session 6 mein is script ko Bash ki poori taakat se sudharenge.
 
 ## Recap aur Bridge
 
-Recap: CPU, memory, disk, processes, services, logs aur network ki jaanch, aur bure din ke liye paanch kadam ka tareeka. Aur jo roz karo wo script mein daalo. Ab ek Linux server chalana aapko aata hai. Abhi teen cheezein baaki hain: naye disk ko kaam laayak kaise banate hain, yaani partitions, filesystems aur LVM; web server kaise chalate hain, yaani Apache; aur permissions ke upar ki doosri suraksha, yaani SELinux. Ye sab agle session, 05B, mein. Kahaani mein agla kadam: hall ki jagah khatm, ek khaali storeroom, guests ke liye front-of-house, aur ek doosra guard jo chaabi nahi, badge dekhta hai.
+Recap: process, service, logs aur network ki jaanch, paanch kadam, aur ek script. Teen cheezein baaki hain: naye disk ko LVM se taiyaar karna, Apache web server, aur SELinux. Wo sab agle session, 05B, mein.

@@ -138,10 +138,11 @@ Then bring this file to the **build chat** and say "apply the feedback". The bui
 
 ### Feedback waiting
 
-(none yet)
+- **2026-12-11, all sessions:** the analogy is over-used in every episode, even around commands. **Approved:** the technical-first style; Sessions 03 and 05 done (see Feedback handled). The other sessions are still to be rewritten.
 
 ### Feedback handled
 
+- **2026-12-11, Sessions 03 and 05 (scripts):** all four episodes rewritten technical-first with captured terminal output (S05 Episode 1 incident output is illustrative); teleprompter text re-extracted; command map added per session. Videos: only Episode 1 rendered.
 - **2026-12-07, Session 00 Episode 2 (script):** "Doesn't sound realistic; reads like pick-and-put; not like teaching a friend." **Changed:** Episode 2 rewritten around two real situations instead of a list of labels: a 2 AM "site down" call solved inside one hall (back door, desk, running work, master key with register, "jagah nahi bachi", full storeroom, logbook folder, three-ring lock, archiving), and the Diwali-sale morning that needs the whole campus (each AWS piece arrives as an answer to one question). A desi opener (nobody builds a banquet hall for one wedding; the hall's team and its panel of companies) introduces cloud and the operating system. Story first, real names in a separate scene, Content-Creation checklist applied (open loop before 1:00, "Imagine karo", micro-loops, binge bridge). Length grew from about 9 to about 15 minutes (909 to about 1,500 spoken words). Teleprompter text re-extracted; videos not rebuilt.
 
 ---
