@@ -872,3 +872,4 @@
 - 2026-12-11: S08 02_script.md rewritten technical-first from the real-AWS results in its lab guide; retimed, teleprompter re-extracted. Campus base picture being regenerated. Not committed.
 - 2026-12-11: New campus base picture (one campus = one AZ) and Session 08 episode pictures (scene-ep1 to ep4) built with make_scenes.py. Campus picture approved.
 - 2026-12-11: Session 09 script rewritten technical-first and teleprompter text regenerated. Results taken from the lab guide, not re-run.
+- 2026-12-11: Session 09 episode pictures (scene-ep1 to ep4) on a new landlord's office base picture (account-base.png). Base picture approved.

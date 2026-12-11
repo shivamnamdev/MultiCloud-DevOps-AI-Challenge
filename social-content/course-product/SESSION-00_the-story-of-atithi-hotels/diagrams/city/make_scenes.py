@@ -188,3 +188,23 @@ o += [pill(650, 790, "app do AZ mein: chalti rahe"), pill(1330, 790, "har Region
       pill(960, 960, "Edge locations: CloudFront, user ke paas"),
       f'<text x="960" y="1060" font-size="34" fill="#111827" text-anchor="middle">Region chuno: latency · kanoon · daam</text></svg>']
 render(S8 + "scene-ep2.jpg", "".join(o))
+
+# ---- Session 09: the landlord's office = the AWS account (IAM) ----
+S9 = "SESSION-09_aws-iam/diagrams/"
+DESKS = (95, 225, 625, 360); KEYS = (105, 620, 475, 410); COUNTER = (660, 405, 460, 395)
+BOARD = (1130, 40, 690, 575); LOG = (1140, 650, 600, 400)
+
+scene(S9 + "scene-ep1.jpg", "account-base.png", "S09 · Ep 1: User, Group, Policy", [DESKS, BOARD],
+      [(405, 170, "IAM users, ek group", B), (1475, 75, "Policy group par", G)],
+      [(925, 100, "kaun ho: authentication"), (925, 170, "kya kar sakte ho?"), (925, 240, "(authorization)"),
+       (860, 880, "simulator: allowed"), (860, 950, "ya implicitDeny")], None)
+scene(S9 + "scene-ep2.jpg", "account-base.png", "S09 · Ep 2: Policy ka JSON", [BOARD],
+      [(1475, 75, "Policy: JSON document", B)],
+      [(925, 100, "Effect · Action"), (925, 170, "Resource · Condition"), (925, 270, "default: Deny"), (925, 340, "Deny sabse upar"),
+       (1475, 650, "bucket ARN aur /* alag")], None)
+scene(S9 + "scene-ep3.jpg", "account-base.png", "S09 · Ep 3: Roles aur temporary credentials", [COUNTER],
+      [(890, 410, "STS: temporary pass", G)],
+      [(925, 100, "trust policy: kaun"), (925, 170, "permissions: kya"), (860, 880, "ASIA key + expiry"), (860, 950, "server par key nahi")], None)
+scene(S9 + "scene-ep4.jpg", "account-base.png", "S09 · Ep 4: Access keys aur leak", [KEYS, LOG],
+      [(340, 625, "Access keys", R), (1440, 655, "CloudTrail: kya hua", P)],
+      [(860, 860, "pehle Inactive"), (860, 930, "phir jaanch, delete"), (925, 100, "credential report"), (925, 170, "key code mein nahi")], None)
