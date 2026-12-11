@@ -871,3 +871,4 @@
 - 2026-12-11: 16 episode pictures added for S04, S05B, S06, S07 (`diagrams/scene-epN.jpg`, same make_scenes.py). Not committed.
 - 2026-12-11: S08 02_script.md rewritten technical-first from the real-AWS results in its lab guide; retimed, teleprompter re-extracted. Campus base picture being regenerated. Not committed.
 - 2026-12-11: New campus base picture (one campus = one AZ) and Session 08 episode pictures (scene-ep1 to ep4) built with make_scenes.py. Campus picture approved.
+- 2026-12-11: Session 09 script rewritten technical-first and teleprompter text regenerated. Results taken from the lab guide, not re-run.
