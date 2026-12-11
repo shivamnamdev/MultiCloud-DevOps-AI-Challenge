@@ -2,118 +2,122 @@
 
 *Extracted word-for-word from `02_script.md` by `tools/teleprompter/extract.py` (voiceover prose only; [VISUAL] directives, code fences and metadata removed; markdown stripped). If you edit spoken text, edit the script first, then re-run extraction. `teleprompter/` videos are built from this file.*
 
-**Spoken words:** ~3,055 · **Episodes:** 4
+**Spoken words:** ~1,483 · **Episodes:** 4
 
 ---
 
 # EPISODE 1: AWS Account
 
-## Bhoola Hua Hall, Bada Bill (sirf kahaani)
+## Bhoola Hua Instance, Bada Bill
 
-Ab tak hum ek hall ke andar the: event team, taale, logbooks, parchiyan. Wo hall landlord se book hua tha, aur aaj hum us landlord se milte hain. Atithi landlord ke office mein account kholta hai. Ek student ne seekhne ke liye ek bahut bada hall book kiya, aur chhodna bhool gaya. Mahine ke ant mein bill aaya to hosh ud gaye. Isliye kuch bhi book karne se pehle teen kaam. Ek: jis owner ne landlord ke saath dastakhat kiye, uski chaabi ek tijori mein, aur tijori par ek doosra taala. Roz ka kaam owner nahi, Atithi ka staff karega, apne seemit badge ke saath. Do: deewar par ek meter, jo mahine ke budget ka assi percent hote hi ghanti bajaye. Teen: saaf samajh ki kya landlord sambhalega aur kya Atithi. Campus, buildings, floors aur soundproof deewarein landlord ki zimmedari hain. Hall ke andar event team ke updates, darwaze ke guard ki list, Atithi ke staff ke account, aur guests ka data, ye sab Atithi ki zimmedari. Ab asli naam.
+Kisi ne "bas try karne ke liye" ek bada instance chalaya aur band karna bhool gaya. Pata chala mahine ke ant mein, bill se. Cloud mein jo chal raha hai, uska paisa lagta hai. Isliye kuch bhi banane se pehle teen cheezein: account ko surakshit karo, kharch par alert lagao, aur ye samjho ki kis cheez ki zimmedari kiski hai.
 
-## Ab Asli Naam: AWS Account, Root User aur MFA
+## Root User aur MFA
 
-Landlord AWS hai, Amazon Web Services, aur uska office aapka AWS account aur console. Owner root user hai: wahi email jisse aapne account banaya. Uske paas poora control hai, aur use kuch rok nahi sakta. Wo chaabi jitni kaam ki hai, utni hi khatarnaak. Isliye root par turant MFA lagao, yaani multi-factor authentication, ek authenticator app jo aapke phone par ek badalta hua code deta hai. Aur ek rule: root se roz ka kaam nahi karte. Roz ke kaam ke liye IAM user ya role, jo hum agle session mein detail se banayenge. Root ko sirf wo kaam do jo sirf root hi kar sakta hai, jaise account band karna. Root ki access keys, yaani code se AWS ko call karne wali keys, kabhi mat banao. Meter budget alert hai, aur zimmedari ka batwara shared responsibility model. Dono ab detail mein.
+Jis email se aapne AWS account banaya, wo root user hai. Uske paas poora control hai aur uski permissions aap ghata nahi sakte. Isliye pehla kaam: root par MFA, yaani multi-factor authentication, phone ke authenticator app se badalta hua code. Doosra niyam: root se roz ka kaam nahi. Uske liye IAM user ya role, jo agle session mein banayenge. Aur root ki access keys, yaani code se AWS call karne wali keys, kabhi mat banao.
 
-## Billing aur Free Tier
+## Billing Alert aur Free Tier
 
-Account mein sabse pehle Billing mein Budgets. Ek mahine ka budget tay karo, aur jab wo assi percent tak pahunche to email aaye. Alert se pehle bhi, kharch ka naksha dekhne ke liye Cost Explorer hai. Har resource par Owner aur Purpose tag lagao, aur billing mein un tags ko cost allocation ke liye ek baar activate karo, taaki Cost Explorer mein dikhe ki kharch kiska hai. Free tier ke rules aaj kal badalte rehte hain: kuch accounts ko credits milte hain, kuch ko purane tareeke se kuch ghante ka free usage. Isliye course ka koi number mat maano, wahi padho jo aapke apne account ke billing page par likha hai. Ek aur baat: kuch cheezein sirf chalti rehne par paise leti hain, jaise running instance, ek Elastic IP jo kisi instance se juda nahi, ya badi EBS volumes. AWS ab public IPv4 address par bhi ghante ke hisaab se charge karta hai, aur rate pricing page par hai. Alert lagao, aur kaam khatam hote hi safai karo.
+Billing mein Budgets kholo, ek monthly budget banao, aur assi percent par email alert. Cost Explorer dikhata hai paisa kahan gaya. Resources par Owner aur Purpose tag lagao, aur billing mein un tags ko cost allocation ke liye activate karo, tabhi kharch tag ke hisaab se dikhega. Free tier ke rules badalte rehte hain, to apne account ka billing page padho, kisi video ka number nahi. Aur dhyaan rahe: chalta instance, public IPv4 address aur padi hui EBS volume, teeno paise lete hain.
 
-## Shared Responsibility: AWS ki ya Aapki?
+## Shared Responsibility
 
-Agar kuch toota to kiski zimmedari hai? AWS ki zimmedari hai data centers, bijli, physical servers aur hypervisor. Ise security of the cloud kehte hain. Aapki zimmedari hai instance ke andar aur uske aas paas ki cheezein: operating system aur uske updates, security group ke rules, IAM ke users, aur application ka data. Ise security in the cloud kehte hain. Ye batwara AWS khud shared responsibility model kehta hai. Isliye jis instance mein aapne Ubuntu rakha, uske security updates aapko chalane hain, AWS nahi chalayega. Aur jis security group mein poori duniya ke liye SSH khol diya, uska dosh AWS ka nahi. Aage RDS aur S3 mein ye line thodi upar khiskegi, kyunki wahan AWS zyada kaam sambhalta hai, par ye batwara hamesha rahega.
+Kuch toota to kiski zimmedari? AWS ki: data centres, bijli, physical servers aur hypervisor. Ise security of the cloud kehte hain. Aapki: instance ka operating system aur uske updates, security group ke rules, IAM users aur aapka data. Ye security in the cloud hai. Aapne SSH poori duniya ke liye khol diya, to galti AWS ki nahi. RDS aur S3 jaisi services mein AWS zyada sambhalta hai, par aapka data aur access hamesha aapki zimmedari.
 
-## Lab: Account ki Checklist
+## Lab: Account Checklist
 
-Lab: apne account par ye checklist poori karo. Ek: root user par MFA. Do: ek monthly budget banao jo assi percent par email bheje. Teen: Cost Explorer chalu karo. Chaar: ek Region chuno jisme aap kaam karoge, aur har console page ke upar kone mein wahi dikh raha hai ye confirm karo. Paanch: account ka ek alias banao, taaki login URL yaad rakhna aasaan ho. Ye dus minute ka kaam hai. Har kadam ka screenshot apni notebook mein rakho. Ye aapko bade bill aur bade risk, dono se bachata hai.
+Lab. Paanch kaam: root par MFA, assi percent wala monthly budget, Cost Explorer chalu, ek Region tay karo aur console ke upar kone mein wahi confirm karo, aur account alias banao taaki sign-in URL yaad rahe. Har kadam ka note rakho, par account number screenshot mein chhupa do.
 
 ## Recap aur Bridge
 
-Recap: root par MFA, roz ka kaam root se nahi, root ki keys kabhi nahi, budget alert, aur shared responsibility. Ab sawaal: AWS ke data centers kahan kahan hain, aur ye aapke design ko kaise badalta hai? Agle episode mein. Kahaani mein agla kadam: landlord ka sheher, uske alag alag campus, aur ek campus mein baadh.
+Recap: root par MFA, root se roz ka kaam nahi, budget alert, aur shared responsibility. Agla sawaal: aapka server duniya mein kahan chalega, aur wo jagah band ho jaaye to? Agle episode mein.
 
 ---
 
 # EPISODE 2: Region, Availability Zone aur Edge
 
-## Ek Campus mein Baadh (sirf kahaani)
+## Mera Instance Gayab Ho Gaya
 
-Landlord ke kai sheher hain. Har sheher mein kai alag campus, har ek ki apni bijli aur apna intezaam, aur sheher ke andar tez private sadkon se jude hue. Maan lo Atithi ke saare halls ek hi campus mein hain, aur us campus mein baadh aa gayi. Poora business band. Agar Atithi ne ek hall doosre campus mein bhi book kiya hota, to wo chalta rehta. Landlord ke paas ek aur cheez hai: bahut saare shehron mein chhote pickup counters, jahan se guests brochure apne ghar ke paas se le lete hain. Aur sheher kaise chunein? Teen sawaal: guests kitne paas hain, kanoon kya kehta hai, aur kiraya kitna hai. Ek sheher ki booking doosre sheher ke office mein dikhti bhi nahi. Ab asli naam.
+Kal instance banaya tha, aaj list khaali hai. Delete ho gaya? Aksar nahi. Console ke upar kone mein Region badla hua hai. Har Region ki cheezein alag hoti hain. Ye samajhna design ke liye bhi zaroori hai.
 
-## Ab Asli Naam: Region, Availability Zone aur Edge Location
+## Region, AZ aur Edge Location
 
-Sheher Region hai, jaise Mumbai ya Frankfurt. Har Region mein kai Availability Zones hote hain: har AZ ek ya zyada data centers hai, apni bijli aur apne network ke saath, aur Region ke andar tez, kam latency wale links se juda. Ek AZ gira to doosra chalta rehta hai. Isliye app ko do AZs mein chalane se wo ek AZ ke girne par bhi zinda rehti hai. Isi ko high availability ki pehli seedhi kehte hain. Edge locations chhote points hain jo bahut saare shehron mein hain. Wo CloudFront jaisi services ke liye kaam aate hain, jo content ko user ke paas se deti hain, aur jinhe hum S3 ke session mein dekhenge. Aur ek zaroori baat: ek Region ki cheezein doosre Region mein nahi dikhtin. Har Region apne aap mein alag hai.
+Region ek bhaugolik ilaaka hai, jaise Mumbai, ap-south-1. Har Region mein kai Availability Zones: har AZ ek ya zyada data centres, apni bijli aur network ke saath, aur aapas mein tez links se jude. App ek hi AZ mein hai aur wo AZ gira, to app band. Do AZ mein hai to chalti reh sakti hai. High availability ki pehli seedhi yahi hai. Edge locations bahut saare shehron mein chhote points hain, jahan se CloudFront content user ke paas se deta hai.
 
-## Region Chunne ke Teen Sawaal
+## Region Kaise Chunein
 
-Region chunna sirf doori ka sawaal nahi. Teen sawaal poochho. Ek, users kitne paas hain? Kareeb ka Region jawab jaldi deta hai. Do, kanoon kya kehta hai? Kuch data ko apne desh ke andar hi rakhna hota hai. Teen, daam kya hai? Wahi instance type alag Regions mein alag daam par milta hai. Aur ek chhoti baat: har nayi service har Region mein ek saath nahi aati. Seekhne ke liye ek hi Region mein kaam karo, taaki cheezein bikhri na rahein. Ek aam galti: instance ek Region mein banaya, aur doosre Region ka console khol kar dhoondh rahe ho, aur lagta hai ki gayab ho gaya.
+Teen sawaal. Users kahan hain? Paas ka Region jaldi jawab deta hai. Kanoon kya kehta hai? Kuch data desh se bahar nahi ja sakta. Daam kya hai? Wahi instance type alag Region mein alag daam ka. Aur check karo ki jo service chahiye wo us Region mein hai. Seekhte waqt ek hi Region use karo.
 
-## AWS CLI ki Chhoti Adatein
+## AWS CLI ki Chaar Aadatein
 
-AWS CLI ki chaar chhoti adatein roz kaam aati hain. Pehli: aws sts get-caller-identity. Ye batata hai ki aap abhi kaun ho aur kis account mein. Jab bhi koi command ajeeb chale, pehle ye chalao. Doosri: --output. Wahi jawab table, text ya json mein dekh sakte ho. Teesri: --query, jo jawab mein se sirf wo hissa chunta hai jo aapko chahiye, jaise "Regions[].RegionName". Is chhoti bhasha ka naam JMESPath hai, aur Session 7 ka boto3 isi jawab ko Python mein dictionary bana kar deta hai. Chauthi: profile. aws configure --profile atithi ek alag naam se alag keys rakhta hai, aur command ke saath --profile atithi ya export AWS_PROFILE=atithi lagane se wahi use hoti hain. Isse test aur production ke accounts aapas mein nahi milte.
+Pehli: get-caller-identity, yaani main kaun hoon aur kis account mein. Kuch ajeeb lage to sabse pehle ye. Root ka ARN dikhe to ruk jao. Doosri: --output se table, text ya json. Teesri: --query se jawab ka sirf zaroori hissa; iski bhasha JMESPath hai. Chauthi: profile, taaki test aur production ki keys alag rahein. Keys credentials file mein jaati hain, Git mein kabhi nahi.
 
-## Lab: Regions aur AZs Khud Dekho
+## Lab: Regions aur AZs Dekho
 
-Lab. Console ke upar kone mein Region ka chunav dekho, aur ek do baar badal kar dekho ki page badal jaata hai. Ab command line se. Sabse aasaan tareeka hai AWS CloudShell: console mein ek chhota terminal-icon hai, jo browser ke andar ek terminal kholta hai, aur wahan AWS ke tool pehle se lage hain, aur aapke login ke saath chalte hain. Wahan aws ec2 describe-regions --query "Regions[].RegionName" --output text chalao: Regions ki list. Phir aws ec2 describe-availability-zones --region ap-south-1 --query "AvailabilityZones[].ZoneName": Mumbai ke AZs. Gino kitne hain. Agar apne laptop se chalana chahte ho to AWS CLI install karke aws configure chalana hoga, jisme IAM user ki keys lagti hain. Wo keys hum agle session mein banayenge. Root ki keys kabhi nahi. Ye jaankari tab kaam aayegi jab hum load balancer aur Auto Scaling lagayenge.
+Lab. Console mein Region badal kar dekho ki list badalti hai. Phir CloudShell kholo, browser ke andar ka terminal jisme AWS CLI pehle se hai. Regions ki list nikalo, phir apne Region ke AZs ginno. Ye output hamare practice emulator ka hai, apne account par khud chala kar milao. Laptop par CLI ke liye IAM user ki keys chahiye, wo agle session mein.
 
 ## Recap aur Bridge
 
-Recap: Region, Availability Zone aur edge location. Ab asli kaam: pehla EC2 instance. Kahaani mein agla kadam: Atithi apna pehla hall khud book karta hai.
+Recap: Region, AZ, edge location aur CLI ki aadatein. Ab asli kaam: pehla EC2 instance.
 
 ---
 
 # EPISODE 3: Pehla EC2 Instance
 
-## Pehla Hall Book Karna (sirf kahaani)
+## Ticket: Server Aaj Chahiye
 
-Atithi apna pehla hall khud book karta hai. Booking form mein paanch faisle hain. Ek: hall par naam ki parchi, aur kiska hai. Do: kaun sa set-up hall photocopy karna hai, jisme kisi event company ki team pehle se briefed hai. Teen: hall ka size, ek chhote meeting room se ballroom tak, aur uska kaam: aam hall, bahut saari working teams wala, lambi tables wala, ya storage wala. Chaar: hall ke darwaze ki chaabi, jo counter par sirf ek baar milti hai. Paanch: darwaze par ek guard, jiske paas list hai. Back door, number 22, sirf aapke apne address se. Public door, number 80, sabke liye. Jo darwaza list mein nahi, wo band. Aur guard yaad rakhta hai ki kaun bahar gaya, isliye uska jawab wapas andar aane deta hai. Booking ke tareeke bhi alag hain: ghante ke hisaab se; lambe vaade par kam kiraya; landlord ke khaali pade halls badi chhoot par, jo wo do minute ki notice par wapas le sakta hai; ya ek poora floor sirf aapke liye. Ab asli naam.
+EC2, Elastic Compute Cloud, se kuch minute mein ek virtual server milta hai. Launch form chhota lagta hai, par do defaults aapko pareshan kar sakte hain. Har section dhyaan se bharte hain.
 
-## Ab Asli Naam: EC2, AMI, Instance Type, Key Pair aur Security Group
+## AMI, Instance Type aur Key Pair
 
-EC2, yaani Elastic Compute Cloud, AWS ki wo service hai jisse aap ek virtual server lete ho: ek EC2 instance. Ek button dabao aur kuch minute mein ek Linux machine aapke saamne hoti hai, bilkul waisi jisse aap pichhle sessions mein khelte aaye ho. Launch form ke paanch faisle. Ek, naam aur tags: ek Name aur ek Owner, taaki baad mein pata chale ki ye instance kiska hai. Do, AMI, yaani Amazon Machine Image: operating system aur setup ki ek image jisse instance banta hai, jaise Ubuntu ya Amazon Linux. Teen, instance type, jaise t3.micro. Naam ko ek line mein padho: t family hai, 3 generation hai, aur micro size hai. Isse CPU aur RAM tay hoti hai. Chaar, key pair, jisse aap SSH se login karoge. Paanch, network aur security group, jo instance ka virtual firewall hai. Seekhne ke liye wo type chuno jis par console khud "free tier eligible" likhta hai. Ek jodi ka dhyaan: AMI ki architecture aur instance type ki architecture milni chahiye. t3 x86 hai aur t4g ARM (Graviton). ARM wali AMI ko t3.micro par chalane ki koshish karo to error aata hai; humne emulator mein yahi dekha.
+Naam aur tags: Name aur Owner. AMI, Amazon Machine Image, matlab operating system ki image. Dhyaan: console mein pehle se Amazon Linux chuna hota hai. Ubuntu chahiye to badlo, kyunki login user alag hai: Ubuntu par ubuntu, Amazon Linux par ec2-user. Instance type t3.micro: t family, 3 generation, micro size. AMI aur type ka architecture milna chahiye: t3 x86 hai, t4g ARM. Key pair ka dialog Launch se pehle poora karo; private key sirf ek baar download hoti hai.
 
-## Security Group: Instance ka Firewall
+## Security Group
 
-Security group instance ka virtual firewall hai, rules ki ek list. Inbound rules batate hain ki andar kaun aa sakta hai. SSH ke liye port 22, jo sirf aapke apne IP ke liye kholo. Console mein ek option hai "My IP", use chuno, poori duniya ke liye nahi. Web ke liye 80 ya 443 sabke liye khola ja sakta hai. Jo port list mein nahi hai, wo by default band hai. Outbound rules by default sab kuch bahar jaane dete hain. Aur security group stateful hai. Jo request andar aane di, uska jawab bahar jaane ke liye alag rule nahi likhna padta. Security group us connection ko yaad rakhta hai.
+Security group instance ka virtual firewall hai. Inbound mein jo likha hai wahi andar aata hai, baaki sab band. Doosra default yahi hai: SSH ka source "Anywhere" chuna hota hai. Use "My IP" karo. HTTP 80 sabke liye theek hai. Aur security group stateful hai: andar aane di hui request ka jawab apne aap bahar jaata hai.
 
-## EC2 ke Pricing Models
+## Paise Dene ke Tareeke
 
-Instance ka size jaise tay hota hai, waise hi paise dene ke tareeke bhi alag hain. On-Demand: jab chaho chalao, jab chaho band karo, aur sirf us samay ka paisa do. Seekhne aur naye kaam ke liye yahi theek hai. Savings Plan ya Reserved: aap ek ya teen saal ka vaada karte ho, aur daam kam ho jaata hai. Ye tab sahi hai jab aapko pakka pata ho ki instance hamesha chalega. Spot: AWS ki khaali padi capacity, badi chhoot par. Par AWS kabhi bhi use wapas le sakta hai, do minute ki notice par. To Spot un kaamon ke liye hai jo beech mein rukne par bhi kharab nahi hote. Aur Dedicated Host mein ek poora physical server sirf aapka hota hai, jo kuch kanooni ya license ki zaroorat mein kaam aata hai. Instance type ki family bhi dekho: t kabhi kabhi tez chalne wale chhote kaam ke liye, m aam kaam ke liye, c zyada CPU ke liye, r zyada memory ke liye. Seekhne mein t family kaafi hai.
+On-Demand: jab chalao tab ka paisa, seekhne ke liye yahi. Savings Plan ya Reserved: ek ya teen saal ka commitment, daam kam. Spot: khaali capacity badi chhoot par, par AWS do minute ke notice par wapas le sakta hai, to sirf wo kaam jo beech mein ruk sake. Dedicated Host: poora physical server aapka, license ya compliance ke liye. Families: t chhota burst wala kaam, m aam, c CPU, r memory.
 
 ## Lab: Launch aur SSH
 
-Lab. Ek Ubuntu ya Amazon Linux instance launch karo. Naam atithi-web-1, tag Owner mein apna naam. Key pair banao, aur .pem file download hogi. Wo key sirf ek hi baar milti hai, use surakshit rakho. Laptop par chmod 400 atithi-key.pem, warna SSH khud mana kar dega. Security group mein 22 sirf My IP ke liye. Instance Running hote hi public IPv4 address copy karo aur ssh -i atithi-key.pem ubuntu@IP chalao. Amazon Linux par user ka naam ec2-user hota hai. Andar pahunch kar uname -a aur df -h chalao. Ye wahi Linux hai jise Session 3 se Session 5B tak aapne seekha, bas ab ye AWS ke data center mein chal raha hai. Aapne abhi cloud mein ek asli server banaya.
+Lab. Ubuntu instance, naam atithi-web-1, tag Owner mein apna naam, t3.micro, nayi key pair, aur security group mein 22 sirf My IP se. Running hote hi public IPv4 copy karo. chmod 400, warna SSH key ko mana kar dega. Login karke uname -a aur df -h. Ye wahi Linux hai jo aapne ab tak seekha, bas AWS ke data centre mein.
 
 ## Recap aur Bridge
 
-Recap: AMI, instance type, key pair, security group aur SSH. Ab is instance par kaam: bina haath lagaye setup, aur sabse zaroori, safai. Kahaani mein agla kadam: har naye hall ki pehli opening par event team ko ek likhi hui parchi.
+Recap: AMI, instance type, key pair, security group aur SSH. Ek server haath se set up ho gaya. Das hue to? Aur band kiye bina bill kaise rukega? Agle episode mein.
 
 ---
 
 # EPISODE 4: User Data, Metadata aur Safai
 
-## Har Hall mein Wahi Setup? (sirf kahaani)
+## Page Ki Jagah "Welcome to nginx"
 
-Ek hall haath se set up karna theek hai. Par dus halls? Pagalpan. Isliye landlord ek suvidha deta hai: hall ki pehli opening par event team ko ek likhi hui parchi de do. Team use ek baar padh kar hall khud taiyaar kar deti hai, aapke andar aaye bina. Hall ke andar deewar par ek chhota info board bhi hai. Wo sirf hall ke andar walon ko jawab deta hai, aur pehle ek taaza token maangta hai. Us board par hall ki apni jaankari hai, aur hall ka duty badge bhi, isliye us tak pahunch sambhal kar deni chahiye. Aur hall ki teen haalat samjho. Khula hall ka kiraya lagta hai. Thodi der ke liye band kiya, to hall ka kiraya ruk jaata hai, par us se jude storeroom ka chalta rehta hai, aur dobara kholne par hall ka sadak wala address badal jaata hai. Aur booking chhod di, to hall hamesha ke liye gaya. Ab asli naam.
+Instance launch kiya, setup script di, aur browser mein apne page ki jagah nginx ka default page. Humare saath yahi hua. Script ki aakhri line galat save hui thi. Is episode mein user data, use kaise jaanchein, aur kaam ke baad safai.
 
-## Ab Asli Naam: User Data aur IMDSv2
+## User Data
 
-Pehli opening wali parchi user data hai: ek shell script jo instance ke pehle boot par root ke taur par chalti hai.
+User data ek script hai jo pehle boot par root ban kar chalti hai. Ye Ubuntu wali hai; Amazon Linux par dnf lagega. Sabse zaroori baat: sirf pehle boot par. Baad mein user data badalne se dobara nahi chalegi; server par haath se theek karo ya naya instance banao. Page galat ho to nginx ko dosh dene se pehle saved user data wapas padho, aur cloud-init-output.log dekho.
 
-Ye Ubuntu ke liye hai. Amazon Linux par apt-get ki jagah dnf aur nginx ka apna package chalega. Do cheezein yaad rakho. Ye script by default sirf pehle boot par chalti hai. Aur uska output /var/log/cloud-init-output.log mein milta hai, jahan galti dhoondhni ho to wahin jao. Isse har naya instance khud taiyaar hota hai, aur ye wahi soch hai jo aage Auto Scaling aur infrastructure as code mein baar baar dikhegi. Info board instance metadata service hai, jo instance ke andar se hi ek khaas address, 169.254.169.254, par milti hai. Naye tareeke, IMDSv2, mein pehle PUT se ek chhota token maangte ho, phir us token ke saath poochte ho, jaise instance-id. Isi service se instance ko diye gaye IAM role ke temporary credentials bhi milte hain, isliye us address tak ki pahunch sambhal kar deni chahiye.
+## Instance Metadata: IMDSv2
+
+Instance apne baare mein ek khaas address se pooch sakta hai: 169.254.169.254. IMDSv2 mein pehle PUT se token, phir token ke saath GET. Bina token 401, aur token ke saath jawab. Launch ke Advanced mein metadata version "V2 only" chuno. Instance ko IAM role mila ho to uske temporary credentials bhi yahin se milte hain, isliye is raaste ko halke mein mat lo.
 
 ## Stop, Terminate aur Paisa
 
-Instance ki haalat samjho. Running mein compute ka paisa lagta hai. Stop karne par instance band ho jaata hai aur compute ka paisa ruk jaata hai, par us se judi EBS volume ka paisa chalta rehta hai. Terminate yaani instance hamesha ke liye gaya, aur by default uski root volume bhi. Ek baat aur: instance ka public IP, jo by default milta hai, stop aur start ke baad badal jaata hai. Pakka address chahiye to Elastic IP lena padta hai, aur wo bhi paise leta hai. Isliye test ke baad stop nahi, terminate karo. Aur phir dekho ki koi volume ya Elastic IP bacha to nahi.
+Stop: compute ka paisa band, par EBS volume ka chalu. Start karoge to public IP naya milega; humne yahi dekha. Pakka address chahiye to Elastic IP, jo instance na ho tab bhi paise leta hai, to kaam khatam hote hi release karo. Terminate: instance hamesha ke liye gaya, aur default setting mein root volume bhi. Lab ke baad stop nahi, terminate.
 
-## SSH Na Chale to: Teen Error, Teen Layer
+## SSH Na Chale to
 
-SSH na chale to error ka text hi aapko sahi jagah bhejta hai. Pehla: Connection timed out. Packet ko jawab hi nahi mila. Raaste mein kuch roka hua hai: security group mein 22 nahi hai, ya aapka IP badal gaya hai aur My IP wala rule purana hai, ya aapne galat public IP daala. Doosra: Permission denied (publickey). Aap sshd tak pahunche, par key ya user ka naam galat hai. Galat .pem, galat user, jaise Ubuntu par ubuntu aur Amazon Linux par ec2-user, ya -i bhoolna. Teesra: Connection refused. Instance tak pahunche, security group ne roka bhi nahi, par port 22 par koi sun hi nahi raha: ssh service andar band hai. Aur ek chautha: UNPROTECTED PRIVATE KEY FILE. Matlab .pem ke permissions khule hain, chmod 400 lagao. Ye wahi layer-by-layer soch hai jo Session 5 mein thi: kaun si layer tak pahunche aur kahan ruke.
+Error ka text batata hai kahan dekhna hai. Timed out: jawab hi nahi aaya; security group, galat IP, ya public address hai hi nahi. Permission denied: server tak pahunche, par key ya user galat. Refused: machine ne jawab diya, par us port par koi sun nahi raha. Aur unprotected key: chmod 400. Web ke liye bhi yahi farq: nginx band kiya to port 80 par refused, aur security group mein jo port nahi, wahan request latakti rahi.
 
-## Lab: Web Server wala Instance aur Safai
+## Lab: Web Server aur Safai
 
-Is lab ka ticket, ATITHI-008. Mrs. Mehta kehti hain: "Pehla server aaj hi live ho jaye. Bas ek simple page dikhna chahiye, aur sirf meri team andar ja sake." Done when: browser mein page dikhe, SSH sirf aapke apne IP se chale, aur har cheez par tag lagi ho. Lab. Ek naya instance launch karo, naam atithi-web-2. Advanced mein user data ke andar upar wali script daalo. Security group mein 22 My IP ke liye aur 80 sabke liye. Do teen minute baad browser mein http://PUBLIC_IP kholo: Atithi ka page, aur neeche instance ka hostname. Dhyaan rahe, browser kabhi kabhi https jodne ki koshish karta hai. Ye abhi sirf http par chalega. Agar na dikhe to teen jagah dekho. Pehla, instance Running hai aur status checks poore hue? Doosra, security group mein 80 hai? Teesra, cloud-init-output.log, jo SSH karke padho. Ye wahi tareeka hai jo Session 5 mein tha, andar se bahar. Kaam khatam hote hi dono instances ko terminate karo, aur EC2 ke Volumes aur Elastic IPs ke pages par dekho ki kuch bacha to nahi. Ab handover note likho: kya banaya, kaise pahunchenge, kitna kharcha, kaise undo karte hain, aur known gaps. Yahan gaps ye hain: ek hi server hai, sirf http hai, aur setup haath se kiya gaya hai. Ye gaps aage ke sessions bharenge.
+Is session ka ticket, ATITHI-008. Mrs. Mehta kehti hain: "Pehla server aaj hi live ho jaye. Bas ek simple page dikhna chahiye, aur sirf meri team andar ja sake." Done when: browser mein page dikhe, SSH sirf aapke apne IP se chale, aur har cheez par tag lagi ho.
+
+Lab. atithi-web-2, Ubuntu, upar wali user data, 22 sirf My IP, 80 sabke liye, metadata V2 only. Browser mein http://PUBLIC_IP kholo, https nahi. Humare real run mein page instance running hone ke lagbhag 36 second baad aa gaya. Phir dono instances terminate karo, security group aur key pair alag se delete karo, aur Volumes, Elastic IPs aur Snapshots dekho. Handover note mein gaps likho: ek hi server, sirf HTTP, haath se setup.
 
 ## Recap aur Bridge
 
-Recap: user data se apne aap setup, IMDSv2, instance ki haalat aur safai. Ab ek bada sawaal: account mein aap akele ho, par Atithi mein kai log kaam karenge. AWS account mein kaun kya kar sakta hai? Agla session isi ke baare mein hai: IAM. Kahaani mein agla kadam: landlord ke office mein Atithi ka staff, unke permission letters, aur duty badges.
+Recap: user data, IMDSv2, instance states, error padhna aur safai. Ab tak account mein aap akele the. Team mein das log aayein to kaun kya kar sakta hai? Agle session mein IAM.

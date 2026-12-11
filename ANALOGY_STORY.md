@@ -7,7 +7,7 @@ Every session in this course is taught as part of one story: you run a hotel com
 
 ## Where the story is used (changed 2026-12-11, author's decision)
 
-Technical lessons are **technical-first**: a real problem, then command, output and next step. No story scenes, no "Ab asli naam" decoder scenes, no analogy beside commands. Session 00 (the course map) keeps the story; elsewhere only the client's one-line ticket remains. Done so far: Sessions 03, 04, 05, 05B, 06 and 07. The other sessions still use the older pattern until rewritten.
+Technical lessons are **technical-first**: a real problem, then command, output and next step. No story scenes, no "Ab asli naam" decoder scenes, no analogy beside commands. Session 00 (the course map) keeps the story; elsewhere only the client's one-line ticket remains. Done so far: Sessions 03, 04, 05, 05B, 06, 07 and 08. The other sessions still use the older pattern until rewritten.
 
 ## The first rule: the story never changes how things really work
 
