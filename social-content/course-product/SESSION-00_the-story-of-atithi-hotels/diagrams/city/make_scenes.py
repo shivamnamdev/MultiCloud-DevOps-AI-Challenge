@@ -242,3 +242,19 @@ scene(S11 + "scene-ep3.jpg", "campus-base.png", "S11 · Ep 3: Target group aur h
 scene(S11 + "scene-ep4.jpg", "campus-base.png", "S11 · Ep 4: ALB + ASG aur debugging", [GATE, LEFT, RIGHT],
       [(545, 970, "SG: andar sirf ALB se", R), (370, 390, "nginx band: 502", R), (1040, 635, "ASG ka naya instance", G)],
       [(900, 420, "502: jawab nahi mila"), (900, 490, "503: koi target nahi"), (900, 560, "504: der ho gayi"), (1500, 760, "health check type: ELB")], HALL)
+
+# ---- Session 12: S3 and CloudFront (reuses the storage base) ----
+S12 = "SESSION-12_aws-s3/diagrams/"
+
+scene(S12 + "scene-ep1.jpg", "storage-base.png", "S12 · Ep 1: S3: bucket, object, key", [DISK, PHOTO],
+      [(300, 235, "S3 bucket", B), (775, 155, "object: data + metadata", G)],
+      [(730, 640, "key: rooms/101/front.jpg"), (730, 710, "folder nahi, prefix"), (730, 780, "poora object replace"), (270, 950, "sync --delete se pehle"), (270, 1020, "--dryrun")], HALL)
+scene(S12 + "scene-ep2.jpg", "storage-base.png", "S12 · Ep 2: Classes, lifecycle, versioning", [DISK, ARCHIVE],
+      [(300, 235, "Standard: roz ka data", B), (1390, 60, "Glacier: sasta, dheema", P)],
+      [(730, 640, "30 din: Standard-IA"), (730, 710, "delete = delete marker"), (730, 780, "marker hata: file wapas"), (270, 950, "purane versions bhi"), (270, 1020, "expire karo")], HALL)
+scene(S12 + "scene-ep3.jpg", "storage-base.png", "S12 · Ep 3: Access control", [DISK, PLATE],
+      [(300, 235, "private bucket: 403", R), (480, 620, "presigned URL", G)],
+      [(790, 640, "Block Public Access: on"), (790, 710, "Deny hamesha jeetta hai"), (790, 780, "http par: AccessDenied"), (270, 950, "link expire:"), (270, 1020, "Request has expired")], HALL)
+scene(S12 + "scene-ep4.jpg", "storage-base.png", "S12 · Ep 4: Static site aur CloudFront", [DISK, THREE],
+      [(300, 235, "private S3 origin", B), (1300, 560, "CloudFront edge locations", G)],
+      [(730, 640, "OAC: sirf CloudFront"), (730, 710, "missing page: 403"), (730, 780, "naya page: invalidation"), (270, 950, "ACM: us-east-1"), (270, 1020, "safai: disable, phir delete")], HALL)
