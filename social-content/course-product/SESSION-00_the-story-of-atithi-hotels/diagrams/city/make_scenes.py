@@ -42,13 +42,18 @@ def scene(out, base, title, spots, tags, pills, here, ellipses=False):
     o += [tag(*t) for t in tags] + [pill(*p) for p in pills]
     o.append('</g>')
     o.append(f'<text x="40" y="70" font-size="40" font-weight="bold" fill="#fff">{e(title)}</text>')
-    # inset: where this sits in the Atithi city
-    o.append(f'<svg x="1730" y="6" width="176" height="100" viewBox="0 0 {W} {H}"><image href="{uri("city-base.png")}" width="{W}" height="{H}"/>'
-             f'<ellipse cx="{here[0]}" cy="{here[1]}" rx="{here[2]}" ry="{here[3]}" fill="none" stroke="#dc2626" stroke-width="40"/></svg>')
-    o.append(f'<text x="1715" y="66" font-size="24" fill="#cbd5e1" text-anchor="end">City mein yahan</text></svg>')
+    if here:  # inset: where this sits in the Atithi city
+        o.append(f'<svg x="1730" y="6" width="176" height="100" viewBox="0 0 {W} {H}"><image href="{uri("city-base.png")}" width="{W}" height="{H}"/>'
+                 f'<ellipse cx="{here[0]}" cy="{here[1]}" rx="{here[2]}" ry="{here[3]}" fill="none" stroke="#dc2626" stroke-width="40"/></svg>')
+        o.append(f'<text x="1715" y="66" font-size="24" fill="#cbd5e1" text-anchor="end">City mein yahan</text>')
+    o.append('</svg>')
+    render(out, "".join(o))
+
+
+def render(out, markup):
     with tempfile.TemporaryDirectory() as d:
         svg, png = Path(d) / "s.svg", Path(d) / "s.png"
-        svg.write_text("".join(o))
+        svg.write_text(markup)
         subprocess.run([CHROME, "--headless", "--disable-gpu", "--hide-scrollbars", f"--window-size={W},{H+HEAD}",
                         f"--screenshot={png}", svg.as_uri()], capture_output=True, check=True)
         dest = ROOT / out
@@ -153,3 +158,33 @@ scene(S7 + "scene-ep3.jpg", "city-base.png", "S07 · Ep 3: boto3, Python se AWS"
 scene(S7 + "scene-ep4.jpg", "hall-base.png", "S07 · Ep 4: Bharosemand automation", [GAUGES, SHELF2],
       [(870, 55, "Report tool", G), (1665, 105, "Logs", P)],
       [(870, 470, "argparse · sys.exit"), (870, 540, "subprocess.run([...])"), (870, 610, "pytest"), (1620, 560, "logging"), (1620, 630, "try/except · retry")], HALL)
+
+# ---- Session 08: one campus = one Availability Zone ----
+S8 = "SESSION-08_aws-ec2-basics/diagrams/"
+LEFT = (150, 390, 440, 330); RIGHT = (800, 635, 480, 335); GATE = (380, 705, 330, 265)
+
+scene(S8 + "scene-ep1.jpg", "campus-base.png", "S08 · Ep 1: Account pehle surakshit karo", [GATE, LEFT],
+      [(545, 970, "Account ka gate", R), (370, 390, "Andar ka sab: aapka", B)],
+      [(900, 450, "root par MFA"), (900, 520, "root keys kabhi nahi"), (900, 590, "budget alert 80%"), (1500, 640, "AWS: hardware, bijli")], HALL)
+scene(S8 + "scene-ep3.jpg", "campus-base.png", "S08 · Ep 3: Pehla EC2 instance", [LEFT],
+      [(370, 390, "EC2 instance", B)],
+      [(880, 420, "AMI · t3.micro"), (880, 490, "key pair · chmod 400"), (880, 560, "SG: 22 My IP, 80 sab"), (880, 630, "ssh -i key.pem ubuntu@IP")], HALL)
+scene(S8 + "scene-ep4.jpg", "campus-base.png", "S08 · Ep 4: User data, metadata aur safai", [LEFT, RIGHT],
+      [(370, 390, "user data se setup", G), (1040, 635, "wahi script, naya instance", G)],
+      [(880, 400, "user data: sirf pehla boot"), (880, 470, "cloud-init-output.log"), (1500, 700, "IMDSv2: pehle token"), (1500, 770, "stop ≠ terminate"), (1500, 840, "bacha hua check karo")], HALL)
+
+o = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H+HEAD}" font-family="Helvetica,Arial,sans-serif">',
+     f'<rect width="{W}" height="{H+HEAD}" fill="#fff"/><rect width="{W}" height="{HEAD}" fill="#111827"/>',
+     '<text x="40" y="70" font-size="40" font-weight="bold" fill="#fff">S08 · Ep 2: Region aur Availability Zone</text>',
+     f'<rect x="20" y="230" width="1880" height="640" rx="36" fill="#eef2ff" stroke="{B}" stroke-width="6"/>',
+     tag(960, 230, "Region ap-south-1 (Mumbai) = ek sheher", B)]
+for i, zone in enumerate("abc"):
+    x = 45 + i * 620
+    o.append(f'<rect x="{x}" y="360" width="590" height="350" rx="20" fill="#fff"/><image href="{uri("campus-base.png")}" x="{x+5}" y="368" width="580" height="329"/>')
+    if zone == "a":
+        o.append(f'<rect x="{x}" y="360" width="590" height="350" rx="20" fill="#0b1020" opacity="0.62"/>' + tag(x + 295, 535, "AZ down", R))
+    o.append(tag(x + 295, 360, "AZ ap-south-1" + zone, R if zone == "a" else G))
+o += [pill(650, 790, "app do AZ mein: chalti rahe"), pill(1330, 790, "har Region alag: selector dekho"),
+      pill(960, 960, "Edge locations: CloudFront, user ke paas"),
+      f'<text x="960" y="1060" font-size="34" fill="#111827" text-anchor="middle">Region chuno: latency · kanoon · daam</text></svg>']
+render(S8 + "scene-ep2.jpg", "".join(o))

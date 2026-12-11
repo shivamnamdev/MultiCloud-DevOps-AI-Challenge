@@ -870,3 +870,4 @@
 - 2026-12-11: S04, S05B, S06 and S07 02_script.md rewritten technical-first (all 16 episodes, handouts without the story table), scenes retimed, 02a_teleprompter.md re-extracted. S04 outputs captured fresh in a systemd container; S05B, S06, S07 use the recorded results in each 03_lab_guide.md. Not committed. No videos or episode pictures for these yet.
 - 2026-12-11: 16 episode pictures added for S04, S05B, S06, S07 (`diagrams/scene-epN.jpg`, same make_scenes.py). Not committed.
 - 2026-12-11: S08 02_script.md rewritten technical-first from the real-AWS results in its lab guide; retimed, teleprompter re-extracted. Campus base picture being regenerated. Not committed.
+- 2026-12-11: New campus base picture (one campus = one AZ) and Session 08 episode pictures (scene-ep1 to ep4) built with make_scenes.py. Campus picture approved.
