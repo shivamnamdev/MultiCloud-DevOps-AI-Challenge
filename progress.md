@@ -879,3 +879,5 @@
 - 2026-12-11: Session 11 episode pictures (scene-ep1 to ep4) on the campus base picture.
 - 2026-12-11: Session 12 script rewritten technical-first and teleprompter text regenerated. Results taken from the lab guide, not re-run. Object size limit updated to 50 TB (AWS, December 2025).
 - 2026-12-11: Session 12 episode pictures (scene-ep1 to ep4), reusing the storage base picture.
+
+- 2026-12-11: Session 00 episode pictures (scene-ep1 to ep4) built with make_scenes.py on city, hall, office and campus base art. Labels keep story = real name because S00 is the story session. Not committed.

@@ -26,17 +26,19 @@ def pill(x, y, text):
     return (f'<rect x="{x-w/2}" y="{y-27}" width="{w}" height="54" rx="27" fill="#facc15" stroke="#111827" stroke-width="3"/>'
             f'<text x="{x}" y="{y+9}" font-size="26" font-weight="bold" font-family="Menlo,monospace" fill="#111827" text-anchor="middle">{e(text)}</text>')
 
-def scene(out, base, title, spots, tags, pills, here, ellipses=False):
+def scene(out, base, title, spots, tags, pills, here, ellipses=False, dim=True):
     o = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H+HEAD}" font-family="Helvetica,Arial,sans-serif">',
          f'<rect width="{W}" height="{H+HEAD}" fill="#111827"/>',
          f'<g transform="translate(0,{HEAD})"><image href="{uri(base)}" width="{W}" height="{H}"/>']
     if base == "city-base.png":  # cover the garbled sign the art model drew on the gate
         o.append('<g transform="rotate(-25 354 707)"><rect x="282" y="688" width="146" height="40" rx="6" fill="#facc15" stroke="#111827" stroke-width="3"/>'
                  '<text x="355" y="716" font-size="26" font-weight="bold" fill="#111827" text-anchor="middle">ATITHI</text></g>')
+    if not dim:
+        spots = []
     holes = "".join(f'<ellipse cx="{a}" cy="{b}" rx="{c}" ry="{d}" fill="black"/>' if ellipses else
                     f'<rect x="{a}" y="{b}" width="{c}" height="{d}" rx="28" fill="black"/>' for a, b, c, d in spots)
     o.append(f'<mask id="m"><rect width="{W}" height="{H}" fill="white"/>{holes}</mask>'
-             f'<rect width="{W}" height="{H}" fill="#0b1020" opacity="0.62" mask="url(#m)"/>')
+             + (f'<rect width="{W}" height="{H}" fill="#0b1020" opacity="0.62" mask="url(#m)"/>' if dim else ''))
     if not ellipses:
         o += [f'<rect x="{a}" y="{b}" width="{c}" height="{d}" rx="28" fill="none" stroke="#facc15" stroke-width="6"/>' for a, b, c, d in spots]
     o += [tag(*t) for t in tags] + [pill(*p) for p in pills]
@@ -258,3 +260,41 @@ scene(S12 + "scene-ep3.jpg", "storage-base.png", "S12 · Ep 3: Access control", 
 scene(S12 + "scene-ep4.jpg", "storage-base.png", "S12 · Ep 4: Static site aur CloudFront", [DISK, THREE],
       [(300, 235, "private S3 origin", B), (1300, 560, "CloudFront edge locations", G)],
       [(730, 640, "OAC: sirf CloudFront"), (730, 710, "missing page: 403"), (730, 780, "naya page: invalidation"), (270, 950, "ACM: us-east-1"), (270, 1020, "safai: disable, phir delete")], HALL)
+
+# ---- Session 00: the whole story (story word = real name) ----
+S0 = "SESSION-00_the-story-of-atithi-hotels/diagrams/"
+BOOKC = (95, 855, 190, 200); GATEC = (235, 610, 315, 275); HALLC = (645, 335, 830, 610)
+TOWERC = (695, 25, 215, 400); WAREC = (1135, 125, 740, 530); OFFC = (65, 125, 590, 430)
+
+scene(S0 + "scene-ep1.jpg", "city-base.png", "S00 · Ep 1: Ek guest ki yatra", [BOOKC, GATEC, HALLC, TOWERC, WAREC, OFFC],
+      [(190, 855, "Directory = DNS", B), (390, 615, "Gate = internet gateway", B), (1060, 340, "Hall = VM, event = app", G),
+       (805, 45, "Control room = monitoring", P), (1500, 130, "Warehouse = object storage", "#d97706"), (360, 130, "Records office = database", "#d97706")],
+      [(1480, 1000, "ek guest, ek raasta"), (1480, 1060, "Marshal = load balancer"), (1000, 1060, "Book Now: DNS dobara nahi")], None, dim=False)
+
+# Episode 2: two zoom levels side by side
+o = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H+HEAD}" font-family="Helvetica,Arial,sans-serif">',
+     f'<rect width="{W}" height="{H+HEAD}" fill="#111827"/>',
+     '<text x="40" y="70" font-size="40" font-weight="bold" fill="#fff">S00 · Ep 2: Ek hall aur kiraye ka campus</text>']
+for i, (img, ttl, col, rows) in enumerate([
+        ("hall-base.png", "Zoom 1: ek hall ke andar (Linux)", B,
+         ["SSH + key: peechla darwaza", "shell: instruction desk", "ps, top: chalte kaam", "df -h: storeroom meter", "/var/log aur logrotate", "root, sudo: master key"]),
+        ("campus-base.png", "Zoom 2: landlord ka campus (cloud)", G,
+         ["Region, AZ: shehar, campus", "EC2, AMI, Auto Scaling", "Load balancer, RDS, S3", "VPC: public aur private", "IAM, CloudWatch, Lambda"])]):
+    x = 15 + i * 950
+    o.append(f'<rect x="{x}" y="{HEAD+75}" width="940" height="533" rx="22" fill="#fff"/>'
+             f'<image href="{uri(img)}" x="{x+5}" y="{HEAD+80}" width="930" height="523"/>' + tag(x + 470, HEAD + 75, ttl, col))
+    o += [pill(x + 470, HEAD + 685 + k * 68, r) for k, r in enumerate(rows)]
+o.append('</svg>')
+render(S0 + "scene-ep2.jpg", "".join(o))
+
+VAULT = (225, 145, 270, 360); DESKSO = (0, 400, 700, 650); CONV = (570, 290, 920, 650)
+INSP = (850, 670, 250, 300); VANO = (1215, 140, 690, 490)
+scene(S0 + "scene-ep3.jpg", "office-base.png", "S00 · Ep 3: Head office: design se guest tak", [VAULT, DESKSO, CONV, INSP, VANO],
+      [(360, 150, "Vault = Git, GitHub", P), (350, 405, "Designers: design = code", B), (1030, 295, "Conveyor = Jenkins pipeline", G),
+       (975, 670, "Inspector = tests, DevSecOps", R), (1560, 145, "Van: stall design → halls", P)],
+      [(1500, 720, "stall = container (Docker)"), (1500, 790, "coordinator = Kubernetes"), (1500, 860, "control room = Grafana"), (1500, 930, "Sessions 16 se 26")], None, dim=False)
+
+scene(S0 + "scene-ep4.jpg", "campus-base.png", "S00 · Ep 4: Document se campus, aur Day 0", [LEFT, RIGHT, GATE],
+      [(370, 390, "Ansible: hall tayaar", B), (1040, 635, "Ansible: har hall ek jaisa", B), (545, 970, "Terraform: campus", G)],
+      [(900, 420, "Terraform: poora campus ek document"), (900, 490, "Azure: doosra landlord (S30)"), (900, 560, "AI assistant (S2, 32, 33)"),
+       (1500, 760, "Grand opening: S31"), (1500, 830, "Day 0: accounts"), (1500, 900, "billing alert ON")], HALL)
